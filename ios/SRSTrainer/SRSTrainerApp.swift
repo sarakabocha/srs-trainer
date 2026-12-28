@@ -1,0 +1,32 @@
+import SwiftUI
+
+@main
+struct SRSTrainerApp: App {
+    @State private var model = TrainerModel()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView().environment(model)
+        }
+    }
+}
+
+struct RootView: View {
+    @Environment(TrainerModel.self) private var model
+    @Environment(\.scenePhase) private var phase
+    @State private var window = CGSize.zero
+
+    var body: some View {
+        @Bindable var model = model
+        ZStack {
+            if model.session != nil { SessionScreen().transition(.opacity) } else { TodayScreen().transition(.opacity) }
+        }
+        .animation(.snappy, value: model.session == nil)
+        .environment(\.windowSize, window)
+        .background { Color.clear.onGeometryChange(for: CGSize.self, of: \.size) { window = $0 }.ignoresSafeArea() }
+        .tint(.black)
+        .onChange(of: phase) { if phase == .active { model.refreshDay() } }
+        .alert(model.notice?.title ?? "", isPresented: Binding { model.notice != nil } set: { if !$0 { model.notice = nil } }) {
+        } message: { Text(model.notice?.message ?? "") }
+    }
+}

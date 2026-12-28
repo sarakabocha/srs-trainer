@@ -1,0 +1,213 @@
+import Foundation
+import Testing
+@testable import TrainerCore
+
+private let calendar: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "America/New_York")!
+    c.firstWeekday = 1
+    return c
+}()
+private let sunday = "2026-12-27"
+
+private func library(_ count: Int, limit: Int = 10) -> Library {
+    var l = Library()
+    l.weeklyLimit = limit
+    for i in 0..<count { l.add("단어\(i)", "word \(i)", on: sunday) }
+    return l
+}
+
+@Suite struct PaceTests {
+    @Test func aBigListStillGivesOnlyTheWeeksWords() {
+        var l = library(200)
+        var perDay: [Int] = []
+        for d in 0..<7 {
+            let day = Days.adding(d, to: sunday, calendar: calendar)
+            let new = l.plan(on: day, calendar: calendar).new
+            perDay.append(new.count)
+            for w in new { l.rate(w.ko, .good, on: day, calendar: calendar) }
+        }
+        #expect(perDay == [2, 2, 2, 2, 2, 0, 0])
+        #expect(l.plan(on: "2027-01-03", calendar: calendar).new.count == 2)
+    }
+
+    @Test func extraWordsStopAtTheLimit() {
+        var l = library(50, limit: 12)
+        var total = 0
+        while case let new = l.extra(on: sunday, calendar: calendar).new, !new.isEmpty {
+            total += new.count
+            for w in new { l.introduce(w.ko, on: sunday) }
+        }
+        #expect(total == 12)
+        #expect(l.plan(on: sunday, calendar: calendar).new.isEmpty)
+    }
+
+    @Test func limitCannotPassTwelve() {
+        var l = Library()
+        l.weeklyLimit = 40
+        #expect(l.weeklyLimit == 12)
+    }
+
+    @Test func wordsComeInTheOrderAdded() {
+        var l = library(12)
+        #expect(l.waiting.prefix(3).map(\.ko) == ["단어0", "단어1", "단어2"])
+        l.moveToFront("단어7")
+        #expect(l.waiting.first?.ko == "단어7")
+    }
+
+    @Test func reviewsAreCappedAfterABreak() {
+        var l = library(60)
+        for w in l.waiting { l.introduce(w.ko, on: "2026-11-01") }
+        #expect(l.plan(on: sunday, calendar: calendar).reviews.count == Library.reviewsPerDay)
+    }
+}
+
+@Suite struct ScheduleTests {
+    @Test func knownWordsMoveAway() {
+        var w = Word(ko: "막상", en: "actually", added: sunday)
+        var gaps: [Int] = []
+        for _ in 0..<8 {
+            Schedule.rate(&w, .good, on: sunday, calendar: calendar)
+            let days = calendar.dateComponents([.day], from: Days.date(of: sunday, calendar: calendar)!, to: Days.date(of: w.nextReview!, calendar: calendar)!).day!
+            gaps.append(days)
+        }
+        #expect(gaps == [3, 7, 14, 30, 60, 120, 240, 240])
+    }
+
+    @Test func forgottenWordsComeBackTomorrow() {
+        var w = Word(ko: "막상", en: "actually", added: sunday)
+        w.level = 3
+        Schedule.rate(&w, .hard, on: sunday, calendar: calendar)
+        #expect(w.level == 2 && w.hardCount == 1 && w.nextReview == "2026-12-28")
+    }
+
+    @Test func daysSurviveClockChanges() {
+        #expect(Days.adding(1, to: "2026-10-31", calendar: calendar) == "2026-11-01")
+        #expect(Days.adding(1, to: "2026-11-01", calendar: calendar) == "2026-11-02")
+        #expect(Days.adding(1, to: "2026-12-31", calendar: calendar) == "2027-01-01")
+    }
+}
+
+@Suite struct ImportTests {
+    let web = Data("""
+    {"progress":{"words":{
+      "생존하다":{"ko":"생존하다","en":"survive","level":3,"hardCount":0,"nextReview":"2026-03-24","added":"2026-03-01","theme":"life"},
+      "인원만큼":{"ko":"인원만큼","en":"by headcount","level":0,"hardCount":0,"nextReview":"2026-03-22","added":"2026-03-22"},
+      "최근":{"ko":"최근","en":"recent","level":2,"hardCount":1,"nextReview":"2026-12-30","added":"2026-12-01"},
+      "고장":{"ko":"고장"}
+    },"sessions":14,"streak":3,"lastDate":"2026-03-21"},
+    "stories":[{"id":1774000000000,"date":"2026-03-21","korean":"**생존하다** 이야기","english":"A story","words":[]}]}
+    """.utf8)
+
+    @Test func overdueWebWordsWaitAndKeepTheirLevel() throws {
+        var l = Library()
+        let r = l.merge(try Backup(data: web), on: sunday, calendar: calendar)
+        #expect(r == .init(added: 3, unreadable: 1, stories: 1, paced: 1))
+        #expect(l.due(on: sunday).isEmpty)
+        #expect(l.words["생존하다"]?.level == 3 && l.words["생존하다"]?.isWaiting == true)
+        #expect(l.words["최근"]?.isWaiting == false)
+        #expect(l.sessions == 14)
+    }
+
+    @Test func returningWords() throws {
+        var l = Library()
+        _ = l.merge(try Backup(data: web), on: sunday, calendar: calendar)
+        var known = l
+        known.rate("생존하다", .good, on: sunday, calendar: calendar)
+        #expect(known.words["생존하다"]?.nextReview == "2027-01-26")
+        l.rate("생존하다", .hard, on: sunday, calendar: calendar)
+        #expect(l.words["생존하다"]?.level == 0)
+        #expect(l.introducedThisWeek(on: sunday, calendar: calendar) == 1)
+    }
+
+    @Test func importingTwiceChangesNothing() throws {
+        var l = Library()
+        _ = l.merge(try Backup(data: web), on: sunday, calendar: calendar)
+        l.rate("인원만큼", .good, on: sunday, calendar: calendar)
+        let before = l
+        let r = l.merge(try Backup(data: web), on: sunday, calendar: calendar)
+        #expect(l == before && r.added == 0 && r.skipped == 3)
+    }
+
+    @Test func ownFileRoundTrips() throws {
+        var l = library(5, limit: 7)
+        l.rate("단어1", .ok, on: sunday, calendar: calendar)
+        l.setCollocations(.init(ko: "단어2", wrong: .init(ko: "c", en: "c"), options: ["a", "b", "c", "d"].map { .init(ko: $0, en: $0) }))
+        l.finishSession(on: sunday, calendar: calendar)
+        #expect(Library(restoring: try Backup(data: l.encoded())) == l)
+        var fresh = Library()
+        _ = fresh.merge(try Backup(data: l.encoded()), on: "2027-06-01", calendar: calendar)
+        #expect(fresh.weeklyLimit == 7 && fresh.learning.map(\.ko) == ["단어1"])
+    }
+
+    @Test func otherFiles() throws {
+        #expect(throws: Backup.Problem.self) { try Backup(data: Data("{\"a\":1}".utf8)) }
+        #expect(throws: Backup.Problem.self) { try Backup(data: Data("hello".utf8)) }
+        let trailing = Data("{\"words\":{\"막상\":{\"ko\":\"막상\",\"en\":\"actually\"},},\"sessions\":1}".utf8)
+        #expect(try Backup(data: trailing).words.count == 1)
+    }
+
+    @Test func damagedFileIsKept() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = LibraryFile(url: folder.appending(path: "library.json"))
+        try Data("{broken".utf8).write(to: file.url)
+        #expect(throws: (any Error).self) { try file.load() }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 2)
+    }
+}
+
+@Suite struct ListTests {
+    @Test func separators() {
+        let r = WordList.parse("갑자기 suddenly\n눈치 보다 - to read the room, tread carefully\n막상: actually\n은근히—subtly\n\nhello\n설레다")
+        #expect(r.entries.map(\.ko) == ["갑자기", "눈치 보다", "막상", "은근히"])
+        #expect(r.entries.map(\.en) == ["suddenly", "to read the room, tread carefully", "actually", "subtly"])
+        #expect(r.unreadable == ["hello", "설레다"])
+    }
+
+    @Test func answers() {
+        #expect(Answer.matches("눈치보다 ", "눈치 보다"))
+        #expect(!Answer.matches("눈치", "눈치 보다"))
+        #expect(!Answer.matches("", "~"))
+    }
+
+    @Test func editing() {
+        var l = library(3)
+        l.rate("단어0", .good, on: sunday, calendar: calendar)
+        let renamed = l.edit("단어0", ko: "단어", en: "word")
+        #expect(renamed)
+        #expect(l.words["단어"]?.level == 1 && l.words["단어0"] == nil)
+        let clash = l.edit("단어", ko: "단어1", en: "x")
+        #expect(!clash)
+        #expect(l.words.count == 3)
+    }
+}
+
+@Suite struct SessionTests {
+    @Test func rounds() {
+        let l = library(2)
+        let s = Session(l.plan(on: sunday, calendar: calendar), rounds: [.say, .pair, .use]) { $0 }
+        #expect(s.cards.map(\.round) == [.meet, .meet, .see, .see, .say, .say, .use, .use])
+    }
+
+    @Test func forgottenWordsRepeatAndOnlyTheFirstRatingCounts() {
+        let l = library(2)
+        var s = Session(l.plan(on: sunday, calendar: calendar), rounds: [.say]) { $0 }
+        s.advance(); s.advance()
+        let first = s.rate(.hard)
+        _ = s.rate(.good)
+        #expect(first && s.current?.ko == "단어0" && s.current?.round == .see)
+        let again = s.rate(.good)
+        #expect(!again && s.ratings["단어0"] == .hard && s.current?.round == .say)
+    }
+
+    @Test func latePairs() {
+        let l = library(2)
+        var s = Session(l.plan(on: sunday, calendar: calendar), rounds: [.say, .pair, .use]) { $0 }
+        s.addPairs(["단어1", "없음"])
+        #expect(s.cards.map(\.round) == [.meet, .meet, .see, .see, .say, .say, .pair, .use, .use])
+        while s.current?.round != .use { s.advance() }
+        s.addPairs(["단어0"])
+        #expect(s.cards.count { $0.round == .pair } == 1)
+    }
+}

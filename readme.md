@@ -31,6 +31,14 @@ Add an Anthropic API key in the `···` menu to unlock:
 
 Your data lives in the browser. Use **export/import** in the `···` menu to move your progress between devices.
 
+## iPhone app
+
+`ios/` holds a native version for iPhone and iPhone Duo. It introduces at most 10 new words a week (up to 12, in Settings); the rest wait in line.
+
+To move over: use **export progress** (and **export stories**) in the web app's `···` menu, get the files onto the phone (AirDrop or iCloud Drive), then use **Import a file** in the app for each one. The two don't sync after that.
+
+To run it, open `ios/SRSTrainer.xcodeproj` in Xcode. Tests: `cd ios/TrainerCore && swift test`.
+
 ## Running locally
 
 ```bash

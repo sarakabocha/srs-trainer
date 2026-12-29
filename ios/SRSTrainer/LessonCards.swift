@@ -4,6 +4,7 @@ import TrainerCore
 /// A scene with this week's words left out, and a bank to fill them from.
 struct SceneCard: View {
     @Environment(TrainerModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var width
     let scene: TrainerCore.Scene
     /// Kept from the first appearance, or it would be shuffled again.
     @State private var bank: [String]
@@ -37,7 +38,7 @@ struct SceneCard: View {
                         Button("Try again", action: clearWrong).buttonStyle(BigButton())
                     }
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
+                    LazyVGrid(columns: columns, spacing: 8) {
                         ForEach(bank.indices, id: \.self) { i in
                             Button(bank[i]) { place(i) }.buttonStyle(Chip()).disabled(filled.contains(i))
                         }
@@ -47,6 +48,13 @@ struct SceneCard: View {
             }
         }
         .onDisappear { reader.stop() }
+    }
+
+    /// On the open iPhone Duo a few words share the whole width, instead of leaving the end of the row empty.
+    private var columns: [GridItem] {
+        width == .regular
+            ? Array(repeating: GridItem(.flexible(), spacing: 8), count: min(max(bank.count, 1), 6))
+            : [GridItem(.adaptive(minimum: 92), spacing: 8)]
     }
 
     private var text: some View {

@@ -286,11 +286,9 @@ private struct DoneView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 PageTitle("Done")
-                Halves {
-                    VStack(spacing: 14) { summary; if model.needsBackup { backupCard } }
-                } second: {
-                    Button("Finish") { model.closeSession() }.buttonStyle(BigButton())
-                }
+                summary
+                if model.needsBackup { backupCard }
+                Button("Finish") { model.closeSession() }.buttonStyle(BigButton())
             }
             .padding(.horizontal, Style.margin).padding(.vertical, 8)
         }

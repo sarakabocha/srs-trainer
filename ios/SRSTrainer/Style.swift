@@ -81,9 +81,10 @@ extension EnvironmentValues {
     @Entry var windowSize = CGSize.zero
 }
 
-/// Two halves that keep clear of the fold on the open iPhone Duo: side by side when the screen is wide, one above the
-/// other when it's turned. The rail takes space on one side only, so the halves are measured from the window's middle,
-/// not from their own. On a narrow screen they simply stack.
+/// Two parts of a screen, laid out for the open iPhone Duo. Today's go side by side when the screen is wide, clear of the
+/// fold. The rail takes space on one side only, so they are measured from the window's middle, not from their own.
+/// A lesson (`fills`) always has its card above its buttons, at full width; when the screen is turned, they keep to
+/// either side of the fold. On a narrow screen both simply stack.
 struct Halves<First: View, Second: View>: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.windowSize) private var window
@@ -97,8 +98,9 @@ struct Halves<First: View, Second: View>: View {
 
     var body: some View {
         let isLarge = width == .regular && window.width > 0
-        let isWide = isLarge && window.width > window.height
-        let isTall = isLarge && !isWide && fills
+        let isLandscape = window.width > window.height
+        let isWide = isLarge && isLandscape && !fills
+        let isTall = isLarge && !isLandscape && fills
         let layout = isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: gap)) : AnyLayout(VStackLayout(spacing: isTall ? gap : 14))
         layout {
             first
@@ -106,7 +108,7 @@ struct Halves<First: View, Second: View>: View {
                 .frame(height: isTall ? max(window.height / 2 - origin.y - gap / 2, 0) : nil)
                 .frame(maxWidth: isWide ? nil : .infinity, maxHeight: fills && !isTall ? .infinity : nil, alignment: .top)
             second
-                .frame(maxWidth: .infinity, maxHeight: fills && isLarge ? .infinity : nil, alignment: fills && isLarge ? .bottom : .top)
+                .frame(maxWidth: .infinity, maxHeight: isTall ? .infinity : nil, alignment: isTall ? .bottom : .top)
         }
         .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { new in
             // Scrolling moves the content, but the columns only depend on x

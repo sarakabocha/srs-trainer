@@ -35,9 +35,23 @@ Your data lives in the browser. Use **export/import** in the `···` menu to mo
 
 `ios/` holds a native version for iPhone and iPhone Duo. It introduces at most 10 new words a week (up to 12, in Settings); the rest wait in line. In place of **Pair it** and **Use it**, it has a weekly story to fill in and sentences to complete, both written by Claude with your API key.
 
+It also has:
+
+- **Guess the word** — work out new words from Hanja you already know
+- **Memory hooks** — add a sound-alike or odd picture to a word, or ask Claude for ideas (requires API key)
+- **Practice all** — go through every word you've started, even when nothing is due
+- **Meaning lookup** — fill in a word's meaning from the built-in dictionary
+
 To move over: use **export progress** (and **export stories**) in the web app's `···` menu, get the files onto the phone (AirDrop or iCloud Drive), then use **Import a file** in the app for each one. The two don't sync after that.
 
-To run it, open `ios/SRSTrainer.xcodeproj` in Xcode. Tests: `cd ios/TrainerCore && swift test`.
+To run it, open `ios/SRSTrainer.xcodeproj` in Xcode. To run the tests:
+
+```bash
+(cd ios/TrainerCore && swift test)
+(cd ios/LookupCore && swift test)
+```
+
+Dictionary meanings, Hanja and the Korean example sentences in Guess the word come from the Basic Korean Dictionary (National Institute of Korean Language), shortened and adapted under [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/). Details are in [ios/LookupCore/README.md](ios/LookupCore/README.md).
 
 ## Running locally
 

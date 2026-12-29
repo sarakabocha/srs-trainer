@@ -17,7 +17,12 @@ struct TodayScreen: View {
                     PageTitle("Today")
                     if model.library.words.isEmpty { welcome } else {
                         Halves {
-                            VStack(spacing: 14) { todayCard; weekCard }
+                            VStack(spacing: 14) {
+                                todayCard
+                                weekCard
+                                storyCard
+                                if model.canGuess { guessCard }
+                            }
                         } second: { nextCard }
                     }
                 }
@@ -107,9 +112,47 @@ struct TodayScreen: View {
                 }
             }
             .accessibilityHidden(true)
-            if done >= limit { Text("That’s the week’s limit. New words start again next week.").note() }
+            if !model.library.learning.isEmpty {
+                Button("Practice all") { model.practiceAll() }.buttonStyle(BigButton(isMain: false, isOnCard: true)).padding(.top, 6)
+                    .accessibilityHint("Goes through every word you’ve started")
+            }
         }
         .padding(Style.inset).frame(maxWidth: .infinity, alignment: .leading).card()
+    }
+
+    @ViewBuilder private var storyCard: some View {
+        if model.rounds.contains(.scene) {
+            if model.isWritingStory {
+                row("This week’s story", "Writing it takes about a minute") { ProgressView() }.card()
+            } else if let scene = model.scene {
+                action("This week’s story", "Next scene: \(scene.title)") { model.startScene() }
+            } else if model.lacksStory {
+                action("This week’s story", model.storyProblem ?? "Write one with the words you’ve met") { Task { await model.writeStory() } }
+            }
+        }
+    }
+
+    private var guessCard: some View {
+        action("Guess the word", "New words from Hanja you’ve met") { model.startGuessing() }
+    }
+
+    private func action(_ title: String, _ note: String, run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            row(title, note) { Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Style.secondary) }
+        }
+        .buttonStyle(.plain).card()
+    }
+
+    private func row(_ title: String, _ note: String, @ViewBuilder trailing: () -> some View) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline.bold())
+                Text(note).note()
+            }
+            Spacer()
+            trailing()
+        }
+        .padding(.horizontal, Style.inset).padding(.vertical, 18).contentShape(.rect)
     }
 
     private var nextCard: some View {

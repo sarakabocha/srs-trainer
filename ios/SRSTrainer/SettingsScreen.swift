@@ -22,10 +22,11 @@ struct SettingsScreen: View {
             Section {
                 LabeledContent("See it", value: "Always on")
                 toggle("Say it", .say)
-                toggle("Pair it", .pair)
-                toggle("Use it", .use)
+                toggle("Fill the scene", .scene)
+                toggle("Type it", .type)
+                Toggle("Guess the word", isOn: Binding { model.endsWithGuesses } set: { model.endsWithGuesses = $0 }).tint(Style.accent)
             } header: { Text("Rounds") } footer: {
-                Text("Say it: recall the Korean. Pair it: spot the word that doesn’t fit. Use it: reply to a text with the word.\(model.hasKey ? "" : " Use it, and new Pair it questions, need a Claude API key.")")
+                Text("Say it: recall the Korean. Fill the scene: put the week’s words into a story. Type it: type the word missing from a sentence. Guess the word: work out two new words from Hanja in yours. It isn’t scored.\(model.hasKey ? "" : " Scenes and sentences need a Claude API key.")")
             }
 
             Section {
@@ -41,7 +42,7 @@ struct SettingsScreen: View {
                     .foregroundStyle(key.isEmpty ? Style.secondary : .black).disabled(key.isEmpty)
                 }
             } header: { Text("AI features") } footer: {
-                Text("Adds word pairs, sentence feedback, stories, and meanings the dictionary doesn’t have. The key stays in this iPhone’s Keychain and is never put in a backup. Your words and sentences are sent to Anthropic when these are used.")
+                Text("Adds the week’s story, sentences to complete, ideas for memory hooks, and meanings the dictionary doesn’t have. The key stays in this iPhone’s Keychain and is never put in a backup. Your words, their meanings and the week’s story are sent to Anthropic when these are used.")
             }
 
             Section {
@@ -52,7 +53,7 @@ struct SettingsScreen: View {
             }
 
             Section { Button("Delete all words and stories", role: .destructive) { isDeleting = true }.foregroundStyle(Style.wrong) } footer: {
-                Text("Meanings come from the Basic Korean Dictionary by the National Institute of Korean Language, shortened, under CC BY-SA 2.0 KR.")
+                Text("Meanings, Hanja and the sentences in Guess the word come from the Basic Korean Dictionary by the National Institute of Korean Language, shortened, under CC BY-SA 2.0 KR. The English of those sentences was written for this app.")
             }
         }
         .scrollContentBackground(.hidden).page()

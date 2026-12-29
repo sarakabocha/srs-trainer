@@ -1,0 +1,862 @@
+월급 月給 salary
+시장 市長 mayor
+사장 社長 company president
+회장 會長 chairperson
+교장 校長 principal
+동창 同窓 former schoolmate
+동시 同時 the same time
+식당 食堂 restaurant
+외식 外食 eating out
+식품 食品 food products
+간식 間食 snack between meals
+과식 過食 overeating
+식비 食費 food expenses
+생수 生水 bottled water
+냉수 冷水 cold water
+온수 溫水 hot water
+홍수 洪水 flood
+수도 水道 water supply
+수영 水泳 swimming
+수영장 水泳場 swimming pool
+수면 水面 surface of the water
+시간 時間 time
+시계 時計 clock, watch
+시기 時期 period of time
+학교 學校 school
+학생 學生 student
+학년 學年 school year
+학기 學期 semester
+학습 學習 learning
+학자 學者 scholar
+학비 學費 school expenses
+입학 入學 entering a school
+방학 放學 school vacation
+휴학 休學 leave of absence from school
+퇴학 退學 leaving school for good
+유학 留學 studying abroad
+개학 開學 start of school
+대학 大學 university
+수학 數學 mathematics
+문학 文學 literature
+의학 醫學 medical science
+독학 獨學 self-study
+전학 轉學 changing schools
+견학 見學 field trip
+등교 登校 going to school
+하교 下校 going home from school
+모교 母校 the school you graduated from
+교문 校門 school gate
+교복 校服 school uniform
+교실 敎室 classroom
+교사 敎師 teacher
+교재 敎材 teaching material
+교육 敎育 education
+교외 校外 outside school
+휴일 休日 day off
+휴가 休暇 vacation, leave
+휴식 休息 rest, a break
+연휴 連休 long weekend, consecutive holidays
+생일 生日 birthday
+매일 每日 every day
+일기 日記 diary
+일출 日出 sunrise
+일몰 日沒 sunset
+내일 來日 tomorrow
+기념일 紀念日 anniversary
+주말 週末 weekend
+연말 年末 end of the year
+월말 月末 end of the month
+연초 年初 beginning of the year
+내년 來年 next year
+작년 昨年 last year
+소년 少年 boy
+청년 靑年 young person
+노인 老人 elderly person
+미인 美人 beautiful person
+주인 主人 owner
+애인 愛人 lover, partner
+타인 他人 other people, strangers
+개인 個人 individual
+상인 商人 merchant
+군인 軍人 soldier
+시인 詩人 poet
+범인 犯人 criminal, culprit
+외국인 外國人 foreigner
+한국인 韓國人 Korean person
+인생 人生 human life
+인형 人形 doll
+인체 人體 human body
+외국 外國 foreign country
+국민 國民 people of a nation
+국제 國際 international
+국내 國內 domestic, within the country
+국어 國語 national language
+국립 國立 run by the nation
+국사 國史 national history
+귀국 歸國 returning to one's country
+출국 出國 leaving the country
+입국 入國 entering the country
+전국 全國 the whole country
+출구 出口 exit
+입구 入口 entrance
+출입구 出入口 doorway
+출발 出發 departure
+출근 出勤 going to work
+퇴근 退勤 leaving work
+출석 出席 attendance
+출산 出産 giving birth
+외출 外出 going out
+외모 外貌 outward appearance
+외부 外部 the outside
+내부 內部 the inside
+내복 內服 long underwear
+실내 室內 indoors
+실외 室外 outdoors
+야외 野外 the open air
+해외 海外 overseas
+시내 市內 downtown
+차내 車內 inside a vehicle
+시민 市民 citizen
+시청 市廳 city hall
+도시 都市 city
+시장 市場 market
+공장 工場 factory
+농장 農場 farm
+극장 劇場 theater
+운동장 運動場 playground, sports field
+주차장 駐車場 parking lot
+정류장 停留場 bus stop
+직장 職場 workplace
+입장 入場 entering a venue
+퇴장 退場 leaving a venue
+등장 登場 appearing on stage
+현장 現場 the scene, the site
+광장 廣場 plaza, square
+침실 寢室 bedroom
+욕실 浴室 bathroom
+온실 溫室 greenhouse
+병실 病室 hospital room
+사무실 事務室 office
+회의실 會議室 meeting room
+독서실 讀書室 reading room
+독서 讀書 reading books
+독자 讀者 reader
+서점 書店 bookstore
+도서관 圖書館 library
+상점 商店 store
+매점 賣店 snack bar, kiosk
+본점 本店 main store
+개점 開店 opening a store
+음식점 飮食店 restaurant
+백화점 百貨店 department store
+편의점 便宜店 convenience store
+전화 電話 telephone
+통화 通話 talking on the phone
+대화 對話 conversation
+회화 會話 conversation in a language
+수화 手話 sign language
+동화 童話 children's story
+신화 神話 myth
+전철 電鐵 electric railway, subway
+전등 電燈 electric light
+충전 充電 charging a battery
+정전 停電 power outage
+발전 發電 generating electricity
+발견 發見 discovery
+발음 發音 pronunciation
+음악 音樂 music
+음식 飮食 food
+음주 飮酒 drinking alcohol
+과음 過飮 drinking too much
+금주 禁酒 giving up alcohol
+소주 燒酒 soju
+맥주 麥酒 beer
+음성 音聲 voice
+소음 騷音 noise
+녹음 錄音 sound recording
+녹화 錄畫 video recording
+화가 畫家 painter
+작가 作家 writer
+음악가 音樂家 musician
+작품 作品 a work of art
+작곡 作曲 composing music
+작문 作文 writing a composition
+상품 商品 merchandise
+신제품 新製品 new product
+약품 藥品 medicines
+식료품 食料品 groceries
+물품 物品 goods
+용품 用品 supplies
+건물 建物 building
+동물 動物 animal
+식물 植物 plant
+동물원 動物園 zoo
+식물원 植物園 botanical garden
+공원 公園 park
+유물 遺物 relic, artifact
+보물 寶物 treasure
+화물 貨物 cargo
+괴물 怪物 monster
+해물 海物 seafood
+상업 商業 commerce
+농업 農業 agriculture
+농부 農夫 farmer
+농촌 農村 farming village
+어부 漁夫 fisherman
+산업 産業 industry
+직업 職業 occupation
+수업 授業 class, a lesson
+졸업 卒業 graduation
+영업 營業 being open for business
+휴업 休業 temporary closing of a business
+개업 開業 opening a business
+취업 就業 getting a job
+직원 職員 employee
+회원 會員 member
+회원증 會員證 membership card
+회비 會費 membership fee
+회의 會議 meeting
+대회 大會 competition, big event
+동창회 同窓會 class reunion
+음악회 音樂會 concert
+전시회 展示會 exhibition
+환영회 歡迎會 welcome party
+송별회 送別會 farewell party
+집회 集會 gathering, rally
+숙박비 宿泊費 lodging expenses
+소비 消費 spending
+소비자 消費者 consumer
+무료 無料 free of charge
+유료 有料 paid, not free
+요금 料金 fee, fare
+입금 入金 depositing money
+출금 出金 withdrawing money
+현금 現金 cash
+저금 貯金 saving money
+세금 稅金 tax
+벌금 罰金 a fine
+상금 賞金 prize money
+예금 預金 bank deposit
+송금 送金 wiring money
+임금 賃金 wages
+무시 無視 ignoring
+무선 無線 wireless
+무명 無名 nameless, unknown
+무인도 無人島 desert island
+무죄 無罪 innocence, not guilty
+유죄 有罪 guilt, guilty
+유명 有名 fame
+불편 不便 inconvenience
+불안 不安 anxiety
+불만 不滿 dissatisfaction
+불행 不幸 unhappiness
+불법 不法 illegality
+불가능 不可能 impossibility
+불리 不利 disadvantage
+불면증 不眠症 insomnia
+미래 未來 the future
+미혼 未婚 being unmarried
+기혼 旣婚 being married
+결혼 結婚 marriage
+이혼 離婚 divorce
+재혼 再婚 remarriage
+신혼 新婚 being newly married
+신혼여행 新婚旅行 honeymoon
+결혼식 結婚式 wedding
+졸업식 卒業式 graduation ceremony
+입학식 入學式 school entrance ceremony
+개회식 開會式 opening ceremony
+여행 旅行 travel
+여행사 旅行社 travel agency
+여행지 旅行地 travel destination
+비행기 飛行機 airplane
+항공 航空 aviation
+공항 空港 airport
+공군 空軍 air force
+해군 海軍 navy
+육군 陸軍 army
+공간 空間 space
+공백 空白 a blank
+빈부 貧富 rich and poor
+차도 車道 roadway
+인도 人道 sidewalk
+도로 道路 road
+철도 鐵道 railway
+보도 步道 sidewalk
+횡단보도 橫斷步道 crosswalk
+고속 高速 high speed
+고속도로 高速道路 expressway
+속도 速度 speed
+온도 溫度 temperature
+기온 氣溫 air temperature
+체온 體溫 body temperature
+체중 體重 body weight
+체력 體力 physical strength
+체육 體育 physical education
+체육관 體育館 gym
+신체 身體 body
+단체 團體 group, organization
+전체 全體 the whole
+실력 實力 ability, real skill
+시력 視力 eyesight
+청력 聽力 hearing
+화력 火力 firepower
+수력 水力 hydropower
+풍력 風力 wind power
+권력 權力 power, authority
+노력 努力 effort
+능력 能力 ability
+기억력 記憶力 memory
+화재 火災 a fire
+화산 火山 volcano
+등산 登山 mountain climbing
+소화기 消火器 fire extinguisher
+소방서 消防署 fire station
+소방관 消防官 firefighter
+소독 消毒 disinfection
+방화 放火 arson
+방송 放送 broadcast
+방송국 放送局 broadcasting station
+생방송 生放送 live broadcast
+송별 送別 seeing someone off
+우체국 郵遞局 post office
+일회용 一回用 disposable
+약국 藥局 pharmacy
+약사 藥師 pharmacist
+의사 醫師 doctor
+간호사 看護師 nurse
+변호사 辯護士 lawyer
+미용사 美容師 hairdresser
+미용실 美容室 hair salon
+병원 病院 hospital
+입원 入院 being hospitalized
+퇴원 退院 leaving the hospital
+대학원 大學院 graduate school
+학원 學院 private academy
+미술 美術 art
+미술관 美術館 art museum
+박물관 博物館 museum
+환자 患者 patient
+기자 記者 reporter
+기사 記事 news article
+기록 記錄 a record
+기억 記憶 memory
+암기 暗記 memorizing
+신문 新聞 newspaper
+신문사 新聞社 newspaper company
+신입 新入 newcomer
+신입생 新入生 new student
+신인 新人 rookie
+신상품 新商品 new product
+최신 最新 the latest
+최고 最高 the best, the highest
+최저 最低 the lowest
+최대 最大 the biggest
+최소 最少 the least
+최초 最初 the very first
+최후 最後 the very last
+최선 最善 one's best
+최악 最惡 the worst
+최근 最近 recently
+고급 高級 high-class
+초급 初級 beginner level
+중급 中級 intermediate level
+고온 高溫 high temperature
+저온 低溫 low temperature
+고가 高價 high price
+저가 低價 low price
+물가 物價 cost of living, prices
+정가 定價 list price
+평가 評價 evaluation
+고층 高層 high-rise
+고령 高齡 advanced age
+중학교 中學校 middle school
+초등학교 初等學校 elementary school
+대학교 大學校 university
+중심 中心 center
+중간 中間 the middle
+중지 中止 stopping partway
+중단 中斷 interruption
+중고 中古 second-hand
+중순 中旬 middle of the month
+집중 集中 concentration
+안심 安心 relief, peace of mind
+안전 安全 safety
+관심 關心 interest
+진심 眞心 sincerity
+결심 決心 making up one's mind
+욕심 慾心 greed
+효심 孝心 devotion to one's parents
+심리 心理 psychology
+감동 感動 being moved
+감정 感情 emotion
+감전 感電 electric shock
+동감 同感 feeling the same way
+자신감 自信感 self-confidence
+책임감 責任感 sense of responsibility
+불안감 不安感 anxious feeling
+자동 自動 automatic
+수동 手動 manual operation
+자동차 自動車 car
+자전거 自轉車 bicycle
+기차 汽車 train
+열차 列車 train
+승차 乘車 getting on a vehicle
+하차 下車 getting off a vehicle
+승객 乘客 passenger
+고객 顧客 customer
+관객 觀客 audience
+관광 觀光 sightseeing
+관광객 觀光客 tourist
+관광지 觀光地 tourist spot
+자기 自己 oneself
+자립 自立 standing on one's own
+독립 獨立 independence
+독신 獨身 being single
+고독 孤獨 loneliness
+자습 自習 studying on one's own
+복습 復習 reviewing a lesson
+예습 豫習 preparing for a lesson
+연습 練習 practice
+예약 豫約 reservation
+예보 豫報 forecast
+예방 豫防 prevention
+예산 豫算 budget
+예정 豫定 a plan, being scheduled
+예고 豫告 advance notice
+계약서 契約書 written contract
+신청서 申請書 application form
+설명 說明 explanation
+설명서 說明書 instruction manual
+전설 傳說 legend
+해설 解說 commentary
+학생증 學生證 student ID
+영수증 領收證 receipt
+면허증 免許證 license
+수첩 手帖 pocket notebook
+수술 手術 surgery
+수건 手巾 towel
+세수 洗手 washing one's face and hands
+세탁 洗濯 doing laundry
+세탁기 洗濯機 washing machine
+세탁소 洗濯所 laundry, dry cleaner's
+세차 洗車 washing a car
+세차장 洗車場 car wash
+세제 洗劑 detergent
+청소 淸掃 cleaning
+청소기 淸掃機 vacuum cleaner
+계산기 計算機 calculator
+냉장고 冷藏庫 refrigerator
+냉동 冷凍 freezing
+냉면 冷麵 cold noodles
+냉방 冷房 air conditioning
+난방 暖房 heating
+주방 廚房 kitchen
+주택 住宅 house
+주민 住民 resident
+주소 住所 address
+휴게소 休憩所 rest stop
+주유소 注油所 gas station
+안경 眼鏡 glasses
+안과 眼科 eye clinic
+치과 齒科 dental clinic
+치약 齒藥 toothpaste
+치통 齒痛 toothache
+두통 頭痛 headache
+복통 腹痛 stomachache
+고통 苦痛 pain, suffering
+진통제 鎭痛劑 painkiller
+내과 內科 internal medicine
+외과 外科 surgery department
+생물 生物 living thing
+생명 生命 life
+생선 生鮮 fish
+생존 生存 survival
+고생 苦生 hardship
+탄생 誕生 birth
+선생 先生 teacher
+선배 先輩 senior, someone ahead of you
+후배 後輩 junior, someone after you
+선불 先拂 paying in advance
+후불 後拂 paying later
+오전 午前 morning, a.m.
+오후 午後 afternoon, p.m.
+식전 食前 before a meal
+식후 食後 after a meal
+전후 前後 before and after
+사후 死後 after death
+생사 生死 life and death
+직후 直後 right after
+직전 直前 right before
+직선 直線 straight line
+직진 直進 going straight ahead
+직접 直接 directly
+전선 電線 electric wire
+노선 路線 route
+정답 正答 right answer
+오답 誤答 wrong answer
+오해 誤解 misunderstanding
+해결 解決 solving a problem
+대답 對答 answer
+질문 質問 question
+방문 訪問 visit
+방문객 訪問客 visitor
+정문 正門 main gate
+후문 後門 back gate
+창문 窓門 window
+대문 大門 front gate
+정확 正確 accuracy
+정직 正直 honesty
+비상 非常 emergency
+비상구 非常口 emergency exit
+반대 反對 opposition
+반성 反省 reflecting on one's behavior
+찬반 贊反 for and against
+성장 成長 growth
+성인 成人 adult
+완성 完成 completion
+완료 完了 completion
+종료 終了 end
+시작 始作 beginning
+종일 終日 all day
+종점 終點 last stop
+장기 長期 long term
+단기 短期 short term
+장남 長男 eldest son
+장녀 長女 eldest daughter
+장수 長壽 long life
+성장기 成長期 growing years
+남녀 男女 men and women
+남성 男性 male
+여성 女性 female
+여왕 女王 queen
+소녀 少女 girl
+미녀 美女 beautiful woman
+효녀 孝女 devoted daughter
+효자 孝子 devoted son
+왕자 王子 prince
+부자 富者 rich person
+부모 父母 parents
+부자 父子 father and son
+모녀 母女 mother and daughter
+모자 母子 mother and son
+부부 夫婦 married couple
+형제 兄弟 brothers
+자매 姊妹 sisters
+가족 家族 family
+가구 家具 furniture
+가사 家事 housework
+가출 家出 running away from home
+가정 家庭 household, home
+민족 民族 ethnic group
+민속 民俗 folk customs
+민요 民謠 folk song
+가요 歌謠 popular song
+축구 蹴球 soccer
+야구 野球 baseball
+농구 籠球 basketball
+배구 排球 volleyball
+탁구 卓球 table tennis
+지구 地球 the Earth
+지하 地下 underground
+지하철 地下鐵 subway
+지상 地上 above ground
+지도 地圖 map
+지진 地震 earthquake
+지명 地名 place name
+천재 天才 genius
+천사 天使 angel
+천국 天國 heaven
+천장 天障 ceiling
+동서 東西 east and west
+남북 南北 south and north
+동해 東海 the East Sea
+서양 西洋 the West
+동양 東洋 the East, Asia
+태양 太陽 the sun
+해변 海邊 seaside
+해양 海洋 the ocean
+해수욕 海水浴 swimming in the sea
+해산물 海産物 seafood
+수산물 水産物 marine products
+농산물 農産物 farm products
+산지 山地 mountainous area
+강산 江山 rivers and mountains
+강변 江邊 riverside
+강수량 降水量 precipitation
+폭우 暴雨 heavy rain
+폭설 暴雪 heavy snow
+폭력 暴力 violence
+우산 雨傘 umbrella
+우비 雨備 raincoat, rain gear
+사계절 四季節 the four seasons
+계절 季節 season
+춘추 春秋 spring and autumn
+야간 夜間 nighttime
+주간 晝間 daytime
+주간 週間 weekly period
+야경 夜景 night view
+풍경 風景 scenery
+야식 夜食 late-night snack
+심야 深夜 late at night
+명함 名銜 business card
+성명 姓名 full name
+명작 名作 masterpiece
+명소 名所 famous place
+명언 名言 famous saying
+별명 別名 nickname
+이별 離別 parting, breakup
+특기 特技 special skill
+특집 特輯 special feature
+구별 區別 telling apart
+비교 比較 comparison
+비율 比率 ratio
+비밀 祕密 secret
+비밀번호 秘密番號 password
+번호 番號 number
+전화번호 電話番號 phone number
+신뢰 信賴 trust
+불신 不信 distrust
+미신 迷信 superstition
+확신 確信 firm belief
+통행 通行 passing through
+통로 通路 passage, aisle
+유행 流行 being in fashion
+유행어 流行語 buzzword
+외국어 外國語 foreign language
+외래어 外來語 loanword
+모국어 母國語 mother tongue
+한국어 韓國語 Korean language
+단어 單語 word
+언어 言語 language
+발언 發言 speaking up
+유언 遺言 last words, a will
+유산 遺産 inheritance
+재산 財産 wealth, property
+부동산 不動産 real estate
+이동 移動 movement
+이민 移民 emigration
+활동 活動 activity
+생활 生活 daily life
+재활용 再活用 recycling
+재생 再生 playback, regeneration
+재회 再會 meeting again
+면회 面會 visiting someone in a hospital or prison
+면접 面接 interview
+화면 畫面 screen
+표면 表面 surface
+정면 正面 the front
+측면 側面 the side
+양면 兩面 both sides
+가면 假面 mask
+가발 假髮 wig
+백발 白髮 white hair
+백인 白人 white person
+흑인 黑人 Black person
+흑백 黑白 black and white
+홍차 紅茶 black tea
+녹차 綠茶 green tea
+녹색 綠色 green
+황금 黃金 gold
+청춘 靑春 youth
+청소년 靑少年 teenagers
+다수 多數 majority
+소수 少數 minority
+다양 多樣 variety
+과로 過勞 overwork
+과속 過速 speeding
+과거 過去 the past
+통과 通過 passing through
+노동 勞動 labor
+노동자 勞動者 worker
+근로자 勤勞者 worker
+피로 疲勞 fatigue
+증가 增加 increase
+감소 減少 decrease
+증감 增減 increase and decrease
+추가 追加 addition
+참가 參加 participation
+참석 參席 attending
+좌석 座席 seat
+결석 缺席 absence
+입석 立席 standing room
+수석 首席 top student
+수상 受賞 winning a prize
+승부 勝負 winning or losing
+전쟁 戰爭 war
+전투 戰鬪 battle
+경쟁 競爭 competition
+경기 競技 match, game
+경고 警告 warning
+경찰 警察 police
+경찰서 警察署 police station
+광고 廣告 advertisement
+보고 報告 report
+보고서 報告書 written report
+우정 友情 friendship
+애정 愛情 affection
+동정 同情 sympathy
+표정 表情 facial expression
+무정 無情 heartless
+무표정 無表情 expressionless
+구급차 救急車 ambulance
+응급실 應急室 emergency room
+급행 急行 express service
+위급 危急 critical, urgent
+위험 危險 danger
+보험 保險 insurance
+모험 冒險 adventure
+시험 試驗 exam
+실험 實驗 experiment
+체험 體驗 firsthand experience
+실패 失敗 failure
+실망 失望 disappointment
+실업 失業 unemployment
+실업자 失業者 unemployed person
+실종 失踪 disappearance
+실례 失禮 bad manners, excuse me
+분실 紛失 losing something
+분실물 紛失物 lost item
+절망 絕望 despair
+전망 展望 outlook, view
+전망대 展望臺 observation deck
+무대 舞臺 stage
+침대 寢臺 bed
+식탁 食卓 dining table
+사진 寫眞 photograph
+사진기 寫眞機 camera
+사진사 寫眞師 photographer
+화장 化粧 makeup
+변화 變化 change
+강화 強化 strengthening
+약화 弱化 weakening
+강약 強弱 strong and weak
+강풍 強風 strong wind
+태풍 颱風 typhoon
+선풍기 扇風機 electric fan
+온천 溫泉 hot spring
+목욕 沐浴 bath
+목욕탕 沐浴湯 public bath
+삼계탕 蔘鷄湯 ginseng chicken soup
+설탕 雪糖 sugar
+분유 粉乳 powdered milk
+우유 牛乳 milk
+두유 豆乳 soy milk
+두부 豆腐 tofu
+식용유 食用油 cooking oil
+석유 石油 petroleum
+유조선 油槽船 oil tanker
+어선 漁船 fishing boat
+승선 乘船 boarding a ship
+우주선 宇宙船 spaceship
+인공 人工 man-made
+인조 人造 artificial
+수입 輸入 import
+수출 輸出 export
+수입 收入 income
+지출 支出 spending, expenses
+수집 蒐集 collecting
+모집 募集 recruiting
+매출 賣出 sales
+매표소 賣票所 ticket office
+매진 賣盡 sold out
+매매 賣買 buying and selling
+판매 販賣 selling
+자판기 自販機 vending machine
+표시 標示 a mark
+목표 目標 goal
+과목 科目 school subject
+주목 注目 attention
+주의 注意 caution, attention
+주사 注射 injection
+주차 駐車 parking
+동의 同意 agreement
+합의 合意 mutual agreement
+의견 意見 opinion
+합창 合唱 singing together
+합계 合計 total
+통일 統一 unification
+전통 傳統 tradition
+대통령 大統領 president of a country
+교대 交代 taking turns
+교환 交換 exchange
+교류 交流 exchange, interaction
+외교 外交 diplomacy
+외교관 外交官 diplomat
+절교 絕交 ending a friendship
+공동 共同 shared, joint
+공통 共通 in common
+공통점 共通點 something in common
+공감 共感 empathy
+공무원 公務員 civil servant
+공중전화 公衆電話 public phone
+공개 公開 making public
+공연 公演 performance
+공연장 公演場 performance hall
+연기 演技 acting
+연극 演劇 a play
+연주 演奏 performing music
+연주회 演奏會 recital, concert
+강연 講演 lecture
+강당 講堂 auditorium
+휴강 休講 canceled lecture
+개강 開講 start of classes
+개방 開放 opening up
+해방 解放 liberation
+추방 追放 banishment
+학력 學歷 educational background
+정부 政府 government
+치료 治療 medical treatment
+법원 法院 court of law
+방법 方法 method
+방향 方向 direction
+문법 文法 grammar
+문자 文字 letters, text
+문장 文章 sentence
+한자 漢字 Chinese character
+숫자 數字 number, digit
+점수 點數 score
+점자 點字 braille
+출판 出版 publishing
+출판사 出版社 publishing company
+잡지 雜誌 magazine
+잡지사 雜誌社 magazine publisher
+잡음 雜音 static, noise
+잡담 雜談 small talk
+상담 相談 consultation
+회담 會談 formal talks
+농담 弄談 joke
+속담 俗談 proverb
+진담 眞談 serious talk
+진실 眞實 truth
+사실 事實 fact
+현실 現實 reality
+현재 現在 the present
+현대 現代 modern times
+고대 古代 ancient times
+현대인 現代人 modern people
+현지 現地 on-site, local area
+과제 課題 assignment, task
+방과 放課 end of the school day
+일과 日課 daily routine
+감시 監視 surveillance
+교감 校監 vice principal
+수도 首都 capital city
+아동 兒童 children
+동요 童謠 children's song
+동심 童心 childlike heart
+동시 童詩 children's poem
+시집 詩集 collection of poems
+도착 到着 arrival
+착륙 着陸 landing
+이륙 離陸 takeoff
+육지 陸地 land
+대륙 大陸 continent
+반도 半島 peninsula
+절반 折半 half
+전부 全部 all of it
+일부 一部 a part
+부분 部分 part
+분리 分離 separation
+분수 分數 fraction
+분단 分斷 division

@@ -132,7 +132,7 @@ private func library(_ count: Int, limit: Int = 10) -> Library {
     @Test func ownFileRoundTrips() throws {
         var l = library(5, limit: 7)
         l.rate("단어1", .ok, on: sunday, calendar: calendar)
-        l.setCollocations(.init(ko: "단어2", wrong: .init(ko: "c", en: "c"), options: ["a", "b", "c", "d"].map { .init(ko: $0, en: $0) }))
+        l.words["단어2"]?.collocations = (.init(ko: "단어2", wrong: .init(ko: "c", en: "c"), options: ["a", "b", "c", "d"].map { .init(ko: $0, en: $0) }))
         l.finishSession(on: sunday, calendar: calendar)
         #expect(Library(restoring: try Backup(data: l.encoded())) == l)
         var fresh = Library()
@@ -154,6 +154,59 @@ private func library(_ count: Int, limit: Int = 10) -> Library {
         try Data("{broken".utf8).write(to: file.url)
         #expect(throws: (any Error).self) { try file.load() }
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 2)
+    }
+}
+
+@Suite struct PracticeTests {
+    @Test func onlyForgottenWordsMove() {
+        var l = library(3)
+        for i in 0..<2 { l.rate("단어\(i)", .good, on: sunday, calendar: calendar) }
+        let before = l
+        let monday = Days.adding(1, to: sunday, calendar: calendar)
+        l.practice("단어0", .good, on: sunday, calendar: calendar)
+        l.practice("단어0", .ok, on: sunday, calendar: calendar)
+        l.practice("단어2", .hard, on: sunday, calendar: calendar) // not started
+        #expect(l == before)
+        l.practice("단어1", .hard, on: sunday, calendar: calendar)
+        #expect(l.words["단어1"]?.nextReview == monday && l.words["단어1"]?.hardCount == 1)
+        l.practice("단어1", .hard, on: sunday, calendar: calendar)
+        #expect(l.words["단어1"]?.hardCount == 1) // already coming back tomorrow
+    }
+
+    @Test func dueWordsAreRatedAsUsual() throws {
+        var l = library(1)
+        l.rate("단어0", .good, on: sunday, calendar: calendar)
+        let due = try #require(l.words["단어0"]?.nextReview)
+        var same = l
+        l.practice("단어0", .good, on: due, calendar: calendar)
+        same.rate("단어0", .good, on: due, calendar: calendar)
+        #expect(l == same && l.words["단어0"]?.nextReview != due)
+    }
+}
+
+@Suite struct HookTests {
+    @Test func hooksAreKeptThroughEditsAndBackups() throws {
+        var l = library(2)
+        l.setHook("단어0", "  a  word\nshop ")
+        #expect(l.words["단어0"]?.hook == "a word shop")
+        l.edit("단어0", ko: "단어0", en: "other")
+        l.guessed = ["월급", "동창"]
+        #expect(Library(restoring: try Backup(data: l.encoded())) == l)
+        var other = Library()
+        _ = other.merge(try Backup(data: l.encoded()), on: sunday, calendar: calendar)
+        #expect(other.words["단어0"]?.hook == "a word shop" && other.guessed == l.guessed)
+        l.setHook("단어0", " ")
+        #expect(l.words["단어0"]?.hook == nil)
+    }
+
+    @Test func askedForOnlyAfterTwoMisses() {
+        var l = library(1)
+        l.rate("단어0", .hard, on: sunday, calendar: calendar)
+        #expect(l.words["단어0"]?.needsHook == false)
+        l.rate("단어0", .hard, on: sunday, calendar: calendar)
+        #expect(l.words["단어0"]?.needsHook == true)
+        l.setHook("단어0", "x")
+        #expect(l.words["단어0"]?.needsHook == false)
     }
 }
 
@@ -186,8 +239,8 @@ private func library(_ count: Int, limit: Int = 10) -> Library {
 @Suite struct SessionTests {
     @Test func rounds() {
         let l = library(2)
-        let s = Session(l.plan(on: sunday, calendar: calendar), rounds: [.say, .pair, .use]) { $0 }
-        #expect(s.cards.map(\.round) == [.meet, .meet, .see, .see, .say, .say, .use, .use])
+        let s = Session(l.plan(on: sunday, calendar: calendar), rounds: [.say, .scene, .type], scene: "a", sentences: ["단어1"]) { $0 }
+        #expect(s.cards.map(\.round) == [.meet, .meet, .see, .see, .say, .say, .scene, .type])
     }
 
     @Test func forgottenWordsRepeatAndOnlyTheFirstRatingCounts() {
@@ -201,13 +254,97 @@ private func library(_ count: Int, limit: Int = 10) -> Library {
         #expect(!again && s.ratings["단어0"] == .hard && s.current?.round == .say)
     }
 
-    @Test func latePairs() {
+    @Test func lateArrivals() {
         let l = library(2)
-        var s = Session(l.plan(on: sunday, calendar: calendar), rounds: [.say, .pair, .use]) { $0 }
-        s.addPairs(["단어1", "없음"])
-        #expect(s.cards.map(\.round) == [.meet, .meet, .see, .see, .say, .say, .pair, .use, .use])
-        while s.current?.round != .use { s.advance() }
-        s.addPairs(["단어0"])
-        #expect(s.cards.count { $0.round == .pair } == 1)
+        var s = Session(l.plan(on: sunday, calendar: calendar), rounds: [.say]) { $0 }
+        s.addSentences(["단어1", "없음"])
+        s.addScene("a"); s.addScene("b")
+        #expect(s.cards.map(\.round) == [.meet, .meet, .see, .see, .say, .say, .scene, .type])
+        #expect(Set(s.cards.map(\.id)).count == s.cards.count)
+        s.advance(); s.advance()
+        _ = s.rate(.hard) // comes back, so its phase gets longer
+        #expect(s.phases.map(\.round) == [.meet, .see, .say, .scene, .type])
+        #expect(s.phases.map(\.done) == [2, 1, 0, 0, 0] && s.phases.map(\.total) == [2, 3, 2, 1, 1])
+        while !s.isFinished { s.advance() }
+        #expect(s.phases.allSatisfy { $0.done == $0.total })
+        s.addSentences(["단어0"]); s.addScene("c")
+        #expect(s.cards.count == 9)
+    }
+}
+
+private func scene(_ words: [String], id: String = "s", week: Day = sunday) -> Scene {
+    Scene(title: "t", lines: words.map { .init(speaker: "민지", ko: "이 **\($0)**를 봐.", en: "Look.", words: [$0]) }, allowed: Set(words), week: week, id: id)!
+}
+
+@Suite struct LessonTests {
+    @Test func scenesKeepOnlyBlanksThatCanBeFilled() throws {
+        let lines: [Scene.Line] = [
+            .init(speaker: "민지", ko: "**급식** 먹고 **수도** 옆에서 봐.", en: "See you.", words: ["급식", "수도"]),
+            .init(speaker: "", ko: "**급식**은 맛있다.", en: "Good.", words: ["급식"]), // twice
+            .init(speaker: "", ko: "**남방**을 **입고** 왔다.", en: "Came.", words: ["남방"]), // blanks and words don't match
+            .init(speaker: "", ko: "이건 **깨졌다", en: "Broken.", words: ["깨지다"]),
+            .init(speaker: "", ko: "수도가 **고장** 났다.", en: "Broke.", words: ["고장"]), // not asked for
+        ]
+        let s = try #require(Scene(title: "t", lines: lines, allowed: ["급식", "수도", "남방", "깨지다"], week: sunday))
+        #expect(s.words == ["급식", "수도"] && s.answers == ["급식", "수도"])
+        #expect(s.lines.map(\.ko) == ["**급식** 먹고 **수도** 옆에서 봐.", "급식은 맛있다.", "남방을 입고 왔다.", "이건 깨졌다", "수도가 고장 났다."])
+        #expect(Scene(title: "t", lines: lines, allowed: [], week: sunday) == nil)
+    }
+
+    @Test func answersInSentences() {
+        let s = PracticeSentence(ko: "나는 겨우 **살아남았**다.", en: "I barely **survived**.")
+        #expect(s.isUsable && s.answer == "살아남았")
+        #expect(s.check("살아남았", word: "살아남다") == .right && s.check("살아남았다", word: "살아남다") == .right)
+        #expect(s.check("살아남다", word: "살아남다") == .otherForm && s.check("죽었다", word: "살아남다") == .wrong && s.check("", word: "살아남다") == .wrong)
+        for bad in ["빈칸이 없다.", "**수도**", "**수도**와 수도", "**하나** **둘**", "**** 뭐"] { #expect(!PracticeSentence(ko: bad, en: "x").isUsable) }
+        #expect(!PracticeSentence(ko: "**수도**가 크다.", en: "").isUsable)
+    }
+
+    @Test func aScenesTurnComesOnceItsWordsAreMet() {
+        var l = library(6)
+        l.addScenes([scene(["단어0", "단어1"], id: "a"), scene(["단어1", "단어2"], id: "b")], on: sunday, calendar: calendar)
+        #expect(l.nextScene() == nil && l.nextScene(meeting: ["단어0"]) == nil && l.nextScene(meeting: ["단어0", "단어1"])?.id == "a")
+        l.introduce("단어0", on: sunday); l.introduce("단어1", on: sunday)
+        l.finishScene("a", on: sunday, storyID: 1)
+        l.finishScene("a", on: sunday, storyID: 2)
+        #expect(l.nextScene() == nil && l.stories.count == 1 && l.stories[0].korean == "민지: 이 **단어0**를 봐.\n민지: 이 **단어1**를 봐.")
+        l.remove("단어2") // a deleted word doesn't block its scene
+        #expect(l.nextScene()?.id == "b")
+        l.addScenes([], on: "2027-01-04", calendar: calendar) // next week: the finished one goes, the other stays
+        #expect(l.scenes.map(\.id) == ["b"])
+    }
+
+    @Test func groupsForTheWeek() {
+        var l = library(14)
+        #expect(l.scenesToWrite(on: sunday, calendar: calendar).isEmpty) // nothing met yet
+        #expect(l.scenesToWrite(meeting: ["단어0", "단어1"], on: sunday, calendar: calendar).map(\.count) == [2, 2, 2, 2, 2])
+        for w in l.waiting.prefix(10) { l.introduce(w.ko, on: sunday) }
+        let groups = l.scenesToWrite(on: sunday, calendar: calendar)
+        #expect(groups.map(\.count) == [4, 3, 3])
+        l.addScenes(groups.map { scene($0.map(\.ko), id: $0[0].ko) }, on: sunday, calendar: calendar)
+        #expect(l.scenesToWrite(on: sunday, calendar: calendar).isEmpty)
+    }
+
+    @Test func sentencesTakeTurns() throws {
+        var l = library(1)
+        let a = PracticeSentence(ko: "**가** 나", en: "a"), b = PracticeSentence(ko: "**다** 라", en: "b")
+        #expect(l.words["단어0"]?.needsSentences == true)
+        l.setSentences("단어0", [a, .init(ko: "없음", en: "x"), b])
+        l.useSentence("단어0", a)
+        #expect(l.words["단어0"]?.sentences == [b, a] && l.words["단어0"]?.needsSentences == false)
+        l.useSentence("단어0", b)
+        #expect(l.words["단어0"]?.needsSentences == true)
+        l.addScenes([scene(["단어0"])], on: sunday, calendar: calendar)
+        #expect(Library(restoring: try Backup(data: l.encoded())) == l)
+        l.edit("단어0", ko: "새말", en: "new")
+        #expect(l.words["새말"]?.sentences == nil)
+    }
+
+    @Test func aMissedSentenceBringsTheWordBackTomorrow() {
+        var l = library(2)
+        l.rate("단어0", .good, on: sunday, calendar: calendar)
+        l.bringBack("단어0", on: sunday, calendar: calendar)
+        l.bringBack("단어1", on: sunday, calendar: calendar)
+        #expect(l.words["단어0"]?.nextReview == "2026-12-28" && l.words["단어0"]?.level == 1 && l.words["단어1"]?.isWaiting == true)
     }
 }

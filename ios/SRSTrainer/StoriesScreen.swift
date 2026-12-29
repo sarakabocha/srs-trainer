@@ -17,6 +17,7 @@ struct StoriesScreen: View {
                             Button("Delete story", systemImage: "trash") { deleting = story }.labelStyle(.iconOnly)
                                 .foregroundStyle(Style.secondary).frame(width: 44, height: 44).contentShape(.rect).padding(-12)
                         }
+                        if let title = story.title { Text(title).font(.headline.bold()) }
                         StoryText(story: story)
                     }
                     .padding(Style.inset).card()

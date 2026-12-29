@@ -11,6 +11,7 @@ struct WordsScreen: View {
     @State private var openRow: String?
     @State private var search = ""
     @State private var editing: Word?
+    @State private var hooking: Word?
     @State private var deleting: Word?
     @State private var isAdding = false
 
@@ -53,6 +54,7 @@ struct WordsScreen: View {
             Button("Cancel", role: .cancel) {}
         }
         .sheet(item: $editing) { EditSheet(word: $0) }
+        .sheet(item: $hooking) { HookSheet(word: $0) }
         .sheet(isPresented: $isAdding) { AddSheet() }
     }
 
@@ -82,6 +84,12 @@ struct WordsScreen: View {
             .buttonStyle(.plain)
             .accessibilityHint(isOpen ? "Hides the actions" : "Shows the actions")
             if isOpen {
+                if word.hook != nil || !model.blocks(of: word).isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let hook = word.hook { HookText(hook) }
+                        BuiltFrom(word: word)
+                    }
+                }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { actions(word) }
                     VStack(alignment: .leading, spacing: 8) { actions(word) }
@@ -95,6 +103,7 @@ struct WordsScreen: View {
         if word.isWaiting, model.library.waiting.first?.id != word.id {
             chip("Learn next") { withAnimation(.snappy) { model.change { $0.moveToFront(word.ko) }; openRow = nil } }
         }
+        chip("Hook") { hooking = word }
         chip("Edit") { editing = word }
         chip("Delete", color: Style.wrong) { deleting = word }
     }

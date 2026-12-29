@@ -2,11 +2,18 @@ import Foundation
 
 /// One sitting: every word goes through one round before the next round starts.
 public struct Session: Equatable, Sendable {
-    public enum Round: String, Codable, CaseIterable, Sendable { case meet, see, say, pair, use }
+    public enum Round: String, Codable, CaseIterable, Sendable { case meet, see, say, scene, type }
     public struct Card: Identifiable, Equatable, Sendable {
         public let id: Int
+        /// The word, or the scene's id.
         public let ko: String
         public let round: Round
+    }
+
+    public struct Phase: Equatable, Sendable {
+        public let round: Round
+        public internal(set) var done: Int
+        public internal(set) var total: Int
     }
 
     public private(set) var cards: [Card] = []
@@ -15,22 +22,33 @@ public struct Session: Equatable, Sendable {
     public private(set) var ratings: [String: Rating] = [:]
     private var nextID = 0
 
-    public init(_ plan: Library.Plan, rounds: Set<Round>, shuffle: ([Word]) -> [Word] = { $0.shuffled() }) {
+    /// `scene` and the words in `sentences` can also be added later.
+    public init(_ plan: Library.Plan, rounds: Set<Round>, scene: String? = nil, sentences: Set<String> = [], shuffle: ([Word]) -> [Word] = { $0.shuffled() }) {
         // A word studied before is tested, not shown, to find out what's left of it
         for word in plan.new where !word.wasStudied { append(word.ko, .meet) }
         let words = shuffle(plan.reviews + plan.new)
         for word in words { append(word.ko, .see) }
-        for round in [Round.say, .pair, .use] where rounds.contains(round) {
-            for word in words where round != .pair || word.collocations?.isUsable == true { append(word.ko, round) }
-        }
+        if rounds.contains(.say) { for word in words { append(word.ko, .say) } }
+        if let scene, rounds.contains(.scene) { append(scene, .scene) }
+        if rounds.contains(.type) { for word in words where sentences.contains(word.ko) { append(word.ko, .type) } }
     }
+
+    /// Just a scene.
+    public init(scene: String) { append(scene, .scene) }
 
     public var current: Card? { position < cards.count ? cards[position] : nil }
     public var isFinished: Bool { position >= cards.count }
-    public var progress: Double { cards.isEmpty ? 1 : Double(position) / Double(cards.count) }
     public var words: [String] { cards.filter { $0.round == .see }.reduce(into: []) { if !$0.contains($1.ko) { $0.append($1.ko) } } }
-    /// Cards still to come in this round, with the current one.
-    public var leftInRound: Int { current.map { now in cards[position...].count { $0.round == now.round } } ?? 0 }
+    /// How far each round is, in the order they come.
+    public var phases: [Phase] {
+        cards.enumerated().reduce(into: []) { phases, item in
+            let (i, card) = item, done = i < position ? 1 : 0
+            if let at = phases.firstIndex(where: { $0.round == card.round }) {
+                phases[at].done += done
+                phases[at].total += 1
+            } else { phases.append(Phase(round: card.round, done: done, total: 1)) }
+        }
+    }
 
     public mutating func advance() { if !isFinished { position += 1 } }
 
@@ -52,12 +70,16 @@ public struct Session: Equatable, Sendable {
         cards.insert(make(card.ko, card.round), at: end)
     }
 
-    /// Word pairs can arrive after the session has begun. Too late for the round, they wait for next time.
-    public mutating func addPairs(_ words: [String]) {
-        let new = words.filter { ko in !cards.contains { $0.ko == ko && $0.round == .pair } && cards.contains { $0.ko == ko } }
-        let at = cards.firstIndex { $0.round == .use } ?? cards.count
-        guard !new.isEmpty, !isFinished, position < at else { return }
-        cards.insert(contentsOf: new.map { make($0, .pair) }, at: at)
+    /// A scene that arrives late goes before the sentences, unless those have begun.
+    public mutating func addScene(_ id: String) {
+        guard !isFinished, !cards.contains(where: { $0.round == .scene }) else { return }
+        let at = cards.firstIndex { $0.round == .type } ?? cards.count
+        cards.insert(make(id, .scene), at: position < at ? at : cards.count)
+    }
+
+    public mutating func addSentences(_ found: [String]) {
+        guard !isFinished else { return }
+        for ko in found where words.contains(ko) && !cards.contains(where: { $0.ko == ko && $0.round == .type }) { append(ko, .type) }
     }
 
     private mutating func make(_ ko: String, _ round: Round) -> Card {

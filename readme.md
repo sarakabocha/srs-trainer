@@ -33,7 +33,7 @@ Your data lives in the browser. Use **export/import** in the `···` menu to mo
 
 ## iPhone app
 
-`ios/` holds a native version for iPhone and iPhone Duo. It introduces at most 10 new words a week (up to 12, in Settings); the rest wait in line.
+`ios/` holds a native version for iPhone and iPhone Duo. It introduces at most 10 new words a week (up to 12, in Settings); the rest wait in line. In place of **Pair it** and **Use it**, it has a weekly story to fill in and sentences to complete, both written by Claude with your API key.
 
 To move over: use **export progress** (and **export stories**) in the web app's `···` menu, get the files onto the phone (AirDrop or iCloud Drive), then use **Import a file** in the app for each one. The two don't sync after that.
 

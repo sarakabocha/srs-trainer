@@ -2,7 +2,7 @@ import Foundation
 
 public enum Rating: String, Codable, Sendable, CaseIterable { case good, ok, hard }
 
-/// Three words that go with a word and one that doesn't.
+/// Three words that go with a word and one that doesn't. Only the web app uses these; they're kept for its files.
 public struct Collocations: Codable, Equatable, Sendable {
     public struct Option: Codable, Hashable, Sendable {
         public var ko: String
@@ -14,11 +14,6 @@ public struct Collocations: Codable, Equatable, Sendable {
     public var options: [Option]
 
     public init(ko: String, wrong: Option, options: [Option]) { self.ko = ko; self.wrong = wrong; self.options = options }
-
-    /// The odd one out has to be among the choices, or the question can't be answered.
-    public var isUsable: Bool {
-        options.count >= 3 && Set(options.map(\.ko)).count == options.count && options.contains { $0.ko == wrong.ko }
-    }
 }
 
 public struct Word: Codable, Identifiable, Equatable, Sendable {
@@ -35,10 +30,22 @@ public struct Word: Codable, Identifiable, Equatable, Sendable {
     /// Place in the waiting line, lowest first.
     public var order: Double?
 
+    /// What it reminds you of, in your own words.
+    public var hook: String?
+
+    /// The next one to practice comes first.
+    public var sentences: [PracticeSentence]?
+    public var sentencesUsed: Int?
+    /// Every sentence has had its turn, or there are none.
+    public var needsSentences: Bool { (sentences?.count ?? 0) <= (sentencesUsed ?? 0) }
+
     public var id: String { ko }
     public var isWaiting: Bool { introduced == nil }
     /// Reviewed at some point, perhaps long ago in the web app.
     public var wasStudied: Bool { level > 0 || hardCount > 0 || (nextReview ?? "") > added }
+
+    /// Missed often enough that a hook is worth asking for.
+    public var needsHook: Bool { hook == nil && hardCount >= 2 }
 
     public init(ko: String, en: String, added: Day, order: Double? = nil) {
         self.ko = ko; self.en = en; self.added = added; self.order = order
@@ -57,6 +64,9 @@ public struct Word: Codable, Identifiable, Equatable, Sendable {
         collocations = try? c.decodeIfPresent(Collocations.self, forKey: .collocations)
         introduced = try c.decodeIfPresent(Day.self, forKey: .introduced)
         order = try c.decodeIfPresent(Double.self, forKey: .order)
+        hook = try c.decodeIfPresent(String.self, forKey: .hook)
+        sentences = try? c.decodeIfPresent([PracticeSentence].self, forKey: .sentences)
+        sentencesUsed = try? c.decodeIfPresent(Int.self, forKey: .sentencesUsed)
     }
 }
 

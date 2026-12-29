@@ -8,6 +8,8 @@ public struct Backup: Sendable {
     public var streak = 0
     public var lastDate: Day?
     public var weeklyLimit: Int?
+    public var guessed: [String] = []
+    public var scenes: [Scene] = []
     /// Entries that made no sense and were left out.
     public var unreadable = 0
     public var isNative: Bool { weeklyLimit != nil }
@@ -28,6 +30,8 @@ public struct Backup: Sendable {
         var progress: Progress
         var stories: [Lossy<Story>]?
         var weeklyLimit: Int?
+        var guessed: [String]?
+        var scenes: [Lossy<Scene>]?
     }
 
     /// Reads any of the web app's exports (progress, progress & stories, or stories alone) and this app's own.
@@ -45,6 +49,8 @@ public struct Backup: Sendable {
             progress = bundle.progress
             stories = bundle.stories?.compactMap(\.value) ?? []
             weeklyLimit = bundle.weeklyLimit
+            guessed = bundle.guessed ?? []
+            scenes = bundle.scenes?.compactMap(\.value) ?? []
             unreadable = (bundle.stories?.count ?? 0) - stories.count
         } else if let plain = try? decoder.decode(Progress.self, from: data) {
             progress = plain
@@ -65,6 +71,8 @@ extension Library {
         var progress: Progress
         var stories: [Story]
         var weeklyLimit: Int
+        var guessed: [String]
+        var scenes: [Scene]
     }
 
     public func encoded() throws -> Data {
@@ -72,7 +80,7 @@ extension Library {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         // The web app treats a word without a review date as due, so waiting words need none
         return try encoder.encode(File(progress: .init(words: words, sessions: sessions, streak: streak, lastDate: lastDate),
-                                       stories: stories, weeklyLimit: weeklyLimit))
+                                       stories: stories, weeklyLimit: weeklyLimit, guessed: guessed.sorted(), scenes: scenes))
     }
 
     /// Restores exactly what was saved, with no pacing or renumbering.
@@ -83,6 +91,8 @@ extension Library {
         sessions = file.sessions
         streak = file.streak
         lastDate = file.lastDate
+        guessed = Set(file.guessed)
+        scenes = file.scenes
         weeklyLimit = min(max(file.weeklyLimit ?? 10, Self.weeklyRange.lowerBound), Self.weeklyRange.upperBound)
     }
 }

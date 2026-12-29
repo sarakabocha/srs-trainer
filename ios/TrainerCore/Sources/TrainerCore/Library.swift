@@ -9,13 +9,14 @@ public struct Story: Codable, Identifiable, Equatable, Sendable {
     }
     public var id: Double
     public var date: Day
+    public var title: String?
     /// Practiced words are marked **like this**.
     public var korean: String
     public var english: String
     public var words: [Sentence]?
 
-    public init(id: Double, date: Day, korean: String, english: String, words: [Sentence]) {
-        self.id = id; self.date = date; self.korean = korean; self.english = english; self.words = words
+    public init(id: Double, date: Day, title: String? = nil, korean: String, english: String, words: [Sentence]) {
+        self.id = id; self.date = date; self.title = title; self.korean = korean; self.english = english; self.words = words
     }
 }
 
@@ -31,6 +32,10 @@ public struct Library: Equatable, Sendable {
     public internal(set) var streak = 0
     public internal(set) var lastDate: Day?
     public var weeklyLimit = 10 { didSet { weeklyLimit = min(max(weeklyLimit, Self.weeklyRange.lowerBound), Self.weeklyRange.upperBound) } }
+
+    public internal(set) var scenes: [Scene] = []
+    /// Words worked out from their Hanja, so they aren't asked again.
+    public var guessed: Set<String> = []
 
     public init() {}
 
@@ -98,11 +103,17 @@ public struct Library: Equatable, Sendable {
     public mutating func edit(_ old: String, ko: String, en: String) -> Bool {
         let ko = Self.clean(ko), en = Self.clean(en)
         guard var word = words[old], !ko.isEmpty, !en.isEmpty, ko == old || words[ko] == nil else { return false }
-        if ko != old { word.collocations = nil }
+        if ko != old { (word.collocations, word.sentences, word.sentencesUsed) = (nil, nil, nil) }
         word.ko = ko; word.en = en
         words[old] = nil
         words[ko] = word
         return true
+    }
+
+    /// An empty hook removes it.
+    public mutating func setHook(_ ko: String, _ hook: String) {
+        let hook = Self.clean(hook)
+        words[ko]?.hook = hook.isEmpty ? nil : hook
     }
 
     /// Next in line.
@@ -126,9 +137,12 @@ public struct Library: Equatable, Sendable {
         words[ko] = word
     }
 
-    public mutating func setCollocations(_ found: Collocations) {
-        guard found.isUsable else { return }
-        words[found.ko]?.collocations = found
+    /// Practice ahead of time. Knowing a word early says little, so its review stays put; a forgotten one comes back tomorrow.
+    /// A word that's due anyway is rated as usual.
+    public mutating func practice(_ ko: String, _ rating: Rating, on day: Day, calendar: Calendar = .current) {
+        guard let word = words[ko], !word.isWaiting else { return }
+        let next = word.nextReview ?? "", tomorrow = Days.adding(1, to: day, calendar: calendar)
+        if next <= day || (rating == .hard && next > tomorrow) { rate(ko, rating, on: day, calendar: calendar) }
     }
 
     public mutating func finishSession(on day: Day, calendar: Calendar = .current) {
@@ -171,6 +185,9 @@ public struct Library: Equatable, Sendable {
         let new = file.stories.filter { !known.contains($0.id) }
         stories = (stories + new).sorted { $0.id > $1.id }
         result.stories = new.count
+        guessed.formUnion(file.guessed)
+        let current = Set(scenes.map(\.id))
+        scenes += file.scenes.filter { !current.contains($0.id) }
         sessions = max(sessions, file.sessions)
         if (file.lastDate ?? "") > (lastDate ?? "") { lastDate = file.lastDate; streak = file.streak }
         if wasEmpty, let limit = file.weeklyLimit { weeklyLimit = limit }

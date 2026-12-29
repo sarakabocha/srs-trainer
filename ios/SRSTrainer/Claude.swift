@@ -3,14 +3,6 @@ import LookupCore
 import Security
 import TrainerCore
 
-struct Feedback: Decodable, Equatable {
-    enum Score: String, Decodable { case great, good, needsWork = "needs work" }
-    let score: Score
-    let points: [String]
-    let suggestion: String
-    let suggestionEnglish: String
-}
-
 /// The optional AI features, called with the user's own key.
 enum Claude {
     struct Problem: LocalizedError {
@@ -21,47 +13,6 @@ enum Claude {
     private static let writer = "claude-sonnet-5-6"
     private static let quick = "claude-haiku-5-5"
 
-    static func collocations(for words: [Word]) async throws -> [Collocations] {
-        struct Reply: Decodable { let words: [Collocations] }
-        let option = object(["ko": string, "en": string])
-        let list = words.map { "\($0.ko) (\($0.en))" }.joined(separator: "\n")
-        let reply: Reply = try await ask(writer, """
-            For each Korean word below, give 3 natural collocations and 1 plausible but wrong one. The learner has to spot the odd one out. \
-            Use verb+noun, adjective+noun or adverb+verb patterns, whichever is most useful.
-
-            \(list)
-
-            - "ko" is the word exactly as written above.
-            - "options" holds all 4, in mixed order: the partner word only, not the whole phrase.
-            - "wrong" repeats the one that doesn't fit. It must be a real Korean word that is clearly unnatural with the target word.
-            - Keep the English to a few words.
-            """, schema: object(["words": array(object(["ko": string, "wrong": option, "options": array(option)]))]))
-        return reply.words
-    }
-
-    static func feedback(on answer: String, to message: String, ko: String, en: String) async throws -> Feedback {
-        try await ask(writer, """
-            You tutor an upper-intermediate learner of Korean. They're practicing "\(ko)" (\(en)).
-            A friend texted them: "\(message)"
-            They replied: "\(answer)"
-
-            - "score": great, good or needs work.
-            - "points": 1 to 3 short, specific comments in English on grammar, naturalness or word choice, one sentence each.
-            - "suggestion": a more natural Korean version that uses "\(ko)", or an empty string if the score is great.
-            - "suggestionEnglish": its translation, or an empty string.
-            """, schema: object(["score": ["type": "string", "enum": ["great", "good", "needs work"]], "points": array(string),
-                                 "suggestion": string, "suggestionEnglish": string]))
-    }
-
-    static func message(for ko: String, en: String) async throws -> String {
-        struct Reply: Decodable { let message: String }
-        let reply: Reply = try await ask(quick, """
-            Write one casual Korean text message (under 15 words) that a friend might send, where replying naturally calls for "\(ko)" (\(en)). \
-            Make it a real conversation starter, not a test question, and don't use the word itself.
-            """, schema: object(["message": string]))
-        return reply.message
-    }
-
     static func meaning(of ko: String) async throws -> String {
         struct Reply: Decodable { let meaning: String }
         let reply: Reply = try await ask(quick, """
@@ -71,19 +22,78 @@ enum Claude {
         return LookupDictionary.withoutNotes(reply.meaning)
     }
 
-    struct StoryText: Decodable { let korean: String; let english: String }
-    static func story(from sentences: [Story.Sentence]) async throws -> StoryText {
-        let list = sentences.map { "- \"\($0.sentence)\" (practicing \($0.ko), \($0.en))" }.joined(separator: "\n")
-        return try await ask(writer, """
-            A learner of Korean wrote these sentences while practicing vocabulary:
+    struct Hook: Decodable, Hashable {
+        enum Kind: String, Decodable { case sound, meaning, image }
+        let kind: Kind
+        let text: String
+    }
+    static func hooks(for ko: String, en: String, blocks: [Hanja.Block], besides old: [String]) async throws -> [Hook] {
+        struct Reply: Decodable { let hooks: [Hook] }
+        let hanja = blocks.map { "\($0.sound) \($0.character)" + ($0.meaning.map { " (\($0))" } ?? "") }.joined(separator: " + ")
+        let reply: Reply = try await ask(writer, """
+            Write 3 memory hooks in English to help a learner remember that the Korean word "\(ko)" means "\(en)".
+            \(hanja.isEmpty ? "" : "Its Hanja: \(hanja)")
 
-            \(list)
+            One of each kind, in this order:
+            - "sound": it sounds like another Korean or English word. Example for 과제 (assignment): "Finish your 과제, get a 과자 (snack)."
+            - "meaning": it plays on a second meaning of the word, or on its parts. Example for 남방 (button-up shirt, also "south"): "A button-up shirt heading south for the winter."
+            - "image": a weird, vivid scene.
 
-            Weave them into a short, absurd, deadpan-funny story in Korean, 4 to 8 sentences.
-            - Include each sentence. You may adjust the grammar lightly but keep the learner's words.
-            - Mark each practiced word **like this** in the Korean.
-            - "english" is a natural translation, with no marks.
-            """, schema: object(["korean": string, "english": string]))
+            Each is one sentence of at most 15 words, leads to the meaning, and stands on its own. Use only real words and true meanings: \
+            if there's no second meaning, use the parts.\(old.isEmpty ? "" : "\nDon't repeat these ideas:\n" + old.map { "- \($0)" }.joined(separator: "\n"))
+            """, schema: object(["hooks": array(object(["kind": ["type": "string", "enum": ["sound", "meaning", "image"]], "text": string]))]))
+        return reply.hooks
+    }
+
+    struct SceneDraft: Decodable { let title: String; let lines: [Scene.Line] }
+    /// One scene for each group of words. `earlier` is the week's story so far.
+    static func scenes(for groups: [[Word]], after earlier: [Scene]) async throws -> [SceneDraft] {
+        struct Reply: Decodable { let scenes: [SceneDraft] }
+        func list(_ words: [(ko: String, en: String)]) -> String { words.map { "\($0.ko) (\($0.en))" }.joined(separator: ", ") }
+        let wanted = groups.enumerated().map { "Scene \($0 + 1): \(list($1.map { ($0.ko, $0.en) }))" }.joined(separator: "\n")
+        let before = earlier.map { "\($0.title)\n" + $0.lines.map { "\($0.speaker): \(Blanks.plain($0.ko))" }.joined(separator: "\n") }.joined(separator: "\n\n")
+        let line = object(["speaker": string, "ko": string, "en": string, "words": array(string)])
+        let reply: Reply = try await ask(writer, """
+            Write a short story in Korean for an upper-intermediate learner, told in \(groups.count) \(groups.count == 1 ? "scene" : "scenes"). \
+            The learner fills in this week's words, which are left out of the text.
+
+            \(wanted)
+            \(before.isEmpty ? "" : "\nThe story so far, to continue with the same people:\n\n\(before)\n")
+            Story:
+            - An everyday situation that could really happen, with a small problem or joke that carries on from scene to scene.
+            - If the words don't fit one story naturally, tell two. Never force a word in.
+            - Use each word in the meaning given in parentheses, even if it has others.
+
+            Each scene:
+            - 4 to 7 lines, mostly natural spoken dialogue between two or three people. "speaker" is a Korean first name, or an empty string for narration.
+            - Use every word listed for that scene, once. If the scene has fewer than 3 words, also use 1 or 2 words from the scenes before it.
+            - In "ko", mark each of these words **like this**. Mark the word itself and leave particles outside: **수도**가. \
+            For a verb or adjective, mark the whole conjugated form.
+            - "words" lists the marked words of that line, in order, spelled exactly as in the lists above. It's empty for a line without any.
+            - A marked word must not appear anywhere else in its scene, and the line must make clear which word is missing.
+            - Keep the other words easier than the marked ones.
+            - "en" is a natural translation of the line, with no marks.
+            - "title" is 2 to 5 English words that don't give away a marked word.
+            """, schema: object(["scenes": array(object(["title": string, "lines": array(line)]))]), effort: "medium", seconds: 240)
+        return reply.scenes
+    }
+
+    struct SentenceDraft: Decodable { let ko: String; let sentences: [PracticeSentence] }
+    static func sentences(for words: [Word]) async throws -> [SentenceDraft] {
+        struct Reply: Decodable { let words: [SentenceDraft] }
+        let reply: Reply = try await ask(writer, """
+            For each Korean word below, write 3 short, natural Korean sentences for an upper-intermediate learner, who has to type the missing word.
+
+            \(words.map { "\($0.ko) (\($0.en))" }.joined(separator: "\n"))
+
+            - The outer "ko" is the word exactly as written above. The inner "ko" is the sentence, at most 12 words.
+            - Use the word once, in the meaning given in parentheses, and mark it **like this**. Mark the word itself and leave particles outside: **수도**가. \
+            For a verb or adjective, mark the whole conjugated form.
+            - The three sentences differ in situation and grammar. Each makes clear which word is missing.
+            - Keep the other words easier than the marked one.
+            - "en" is a natural translation, with the matching English words marked **like this** too.
+            """, schema: object(["words": array(object(["ko": string, "sentences": array(object(["ko": string, "en": string]))]))]), seconds: 180)
+        return reply.words
     }
 
     // MARK: Request
@@ -106,9 +116,9 @@ enum Claude {
         let error: Detail
     }
 
-    private static func ask<Reply: Decodable>(_ model: String, _ prompt: String, schema: JSON) async throws -> Reply {
+    private static func ask<Reply: Decodable>(_ model: String, _ prompt: String, schema: JSON, effort: String = "low", seconds: Double = 90) async throws -> Reply {
         guard let key = Keychain.key else { throw Problem("Add a Claude API key in Settings first.") }
-        var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!, timeoutInterval: 90)
+        var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!, timeoutInterval: seconds)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
@@ -116,7 +126,7 @@ enum Claude {
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "model": model,
             "max_tokens": 16_000,
-            "output_config": ["effort": "low", "format": ["type": "json_schema", "schema": schema]],
+            "output_config": ["effort": effort, "format": ["type": "json_schema", "schema": schema]],
             "messages": [["role": "user", "content": prompt]],
         ] as JSON)
 

@@ -1,0 +1,814 @@
+學 study
+生 life, birth
+人 person
+日 day, sun
+食 eat, food
+場 place
+出 go out
+大 big
+動 move
+者 person
+行 go, carry out
+國 country
+理 reason, principle
+事 matter, work
+金 gold, money
+中 middle
+用 use
+便 convenient
+會 meet
+心 heart
+家 house, specialist
+不 not
+子 child
+入 enter
+女 woman
+業 business, work
+定 decide
+車 vehicle
+十 ten
+感 feel
+間 between
+手 hand
+通 pass through
+外 outside
+料 material, fee
+機 machine
+氣 energy, air
+月 moon, month
+年 year
+分 divide, minute
+電 electricity
+室 room
+時 time
+一 one
+敎 teach
+所 place
+自 self
+發 send out, start
+物 thing
+安 peaceful
+化 change into
+內 inside
+對 facing
+運 carry, move
+豫 in advance
+品 goods
+房 room
+成 become, achieve
+公 public
+習 practice
+計 count, plan
+實 real
+洗 wash
+費 cost
+話 talk
+記 write down
+文 writing
+員 member
+作 make
+社 company
+交 exchange
+校 school
+地 land
+部 part, section
+書 writing, book
+數 number
+體 body
+現 present, appear
+約 promise
+性 nature, sex
+消 vanish, use up
+水 water
+畫 picture
+力 power
+紙 paper
+門 door
+下 below
+新 new
+觀 view
+道 road, way
+高 high
+萬 ten thousand
+長 long, head
+演 perform
+男 man
+球 ball
+全 whole
+正 right, correct
+結 tie
+寫 copy, picture
+別 separate
+休 rest
+活 lively, living
+解 solve, undo
+失 lose
+親 close, parent
+問 ask
+病 illness
+院 institution
+期 period
+市 city, market
+藥 medicine
+無 without
+館 building
+旅 travel
+上 above
+表 surface, show
+面 face, side
+席 seat
+科 subject
+代 generation, replace
+主 main, owner
+驗 test
+服 clothes
+語 language
+明 bright
+合 join
+前 before, front
+店 shop
+點 point
+半 half
+方 direction, way
+番 number, turn
+號 number
+夫 husband, man
+酒 alcohol
+週 week
+工 work, craft
+育 raise
+開 open
+利 benefit
+信 believe
+放 let go
+保 protect
+母 mother
+三 three
+試 try, test
+音 sound
+冊 book
+連 connect
+東 east
+後 after
+登 climb
+小 small
+師 teacher, expert
+名 name
+證 proof
+意 meaning, mind
+注 pour, focus
+度 degree
+論 discuss
+決 decide
+圖 picture, map
+等 class, equal
+同 same
+術 skill
+望 hope, look out
+來 come
+案 plan
+送 send
+職 job
+報 report
+平 flat, even
+引 pull
+議 discuss
+臺 stand, platform
+單 single
+式 style, ceremony
+達 reach
+空 empty, sky
+說 explain
+初 first, beginning
+能 able
+北 north
+光 light
+立 stand
+郵 mail
+宿 lodge
+情 feeling
+強 strong
+强 strong
+節 season
+風 wind
+題 topic, problem
+西 west
+優 excellent
+常 usual
+最 most
+錄 record
+海 sea
+特 special
+練 train
+法 law, method
+技 skill
+續 continue
+園 garden, park
+選 choose
+確 certain
+修 fix, study
+退 step back
+價 price
+目 eye
+流 flow
+際 between
+待 wait
+先 first, ahead
+賣 sell
+洋 ocean, Western
+進 go forward
+護 protect
+客 guest
+世 world
+今 now
+止 stop
+冷 cold
+集 gather
+綠 green
+比 compare
+百 hundred
+千 thousand
+移 move over
+有 have
+過 pass, too much
+治 govern, heal
+重 heavy
+末 end
+談 talk
+參 take part
+二 two
+具 tool
+婦 wife, woman
+制 rule, system
+製 make
+美 beautiful
+調 adjust
+士 trained person
+念 thought
+指 finger, point
+給 give
+身 body
+滿 full
+復 return
+留 stay
+非 not
+相 each other
+傳 pass on
+視 look
+苦 bitter, hard
+展 spread out
+設 set up
+算 calculate
+班 class
+企 plan
+禁 forbid
+容 contain, face
+多 many
+野 field
+乘 ride
+五 five
+劇 drama
+斷 cut off
+警 warn, guard
+察 examine
+本 origin, book
+口 mouth
+淸 clear, clean
+眼 eye
+言 words
+停 stop
+申 say, report
+招 invite
+路 road
+想 think
+少 few, young
+封 seal
+果 fruit, result
+級 level
+獨 alone
+團 group
+標 mark
+九 nine
+神 god, spirit
+急 urgent
+溫 warm
+浴 bathe
+鏡 mirror, lens
+愛 love
+窓 window
+足 foot, enough
+七 seven
+歲 years old
+熱 heat
+火 fire
+族 family, clan
+層 layer, floor
+賞 prize
+健 healthy
+藝 art
+廣 wide
+規 rule
+禮 manners
+回 turn, time
+味 taste
+變 change
+六 six
+兄 older brother
+八 eight
+歌 song
+講 lecture
+速 speed
+宅 home
+都 city
+近 near
+紅 red
+未 not yet
+泳 swim
+材 material
+戰 fight
+診 examine
+白 white
+授 give, teach
+農 farming
+命 life, order
+較 compare
+除 remove
+醬 sauce
+知 know
+向 toward
+痛 pain
+勞 labor
+存 exist
+步 step
+福 good fortune
+聞 hear
+取 take
+症 symptom
+政 government
+減 decrease
+增 increase
+江 river
+景 scenery
+父 father
+古 old
+住 live, reside
+資 funds
+順 order
+統 unite, govern
+異 different
+靑 blue, young
+燈 lamp
+勝 win
+季 season
+考 think over
+木 tree
+讀 read
+施 carry out
+漆 lacquer
+死 die
+權 right, power
+歡 joy
+返 return
+史 history
+置 put
+低 low
+銃 gun
+鑑 look closely
+醫 heal, medicine
+困 trouble
+件 item, case
+普 widespread
+複 double, layered
+例 example
+拜 bow
+兒 child
+四 four
+山 mountain
+王 king
+軍 army
+線 line
+橋 bridge
+鐵 iron
+船 ship
+島 island
+魚 fish
+肉 meat
+雪 snow
+雨 rain
+春 spring
+夏 summer
+秋 autumn
+冬 winter
+夜 night
+晝 daytime
+昨 past, last
+再 again
+堂 hall
+當 bear, this
+直 straight, direct
+接 touch, connect
+映 shine
+樂 music, joy
+器 tool
+關 connect, gate
+係 tie
+婚 marry
+離 leave
+配 share out
+商 trade
+買 buy
+産 produce
+加 add
+訪 visit
+任 duty
+責 duty
+罰 punish
+犯 commit a crime
+罪 crime
+防 prevent
+守 guard
+攻 attack
+負 bear, lose
+暴 violent
+私 private
+個 one, single
+老 old
+幼 very young
+靴 shoes
+帽 hat
+毛 hair
+齒 tooth
+血 blood
+骨 bone
+耳 ear
+鼻 nose
+皮 skin
+胃 stomach
+腸 intestines
+監 watch over
+課 lesson, task
+提 put forward
+童 child
+詩 poem
+首 head
+南 south
+曜 day of the week
+他 other
+共 together
+協 cooperate
+助 help
+救 rescue
+援 help
+危 dangerous
+險 risky
+災 disaster
+害 harm
+難 difficult
+易 easy
+簡 simple
+好 like, good
+惡 bad
+善 good
+良 good
+忍 endure
+耐 endure
+悲 sad
+喜 glad
+恐 fear
+怒 anger
+笑 laugh
+淚 tears
+夢 dream
+憶 remember
+忘 forget
+庫 storehouse
+倉 storehouse
+暖 warm
+貯 save up
+蓄 store up
+預 leave in care
+換 swap
+替 replace
+支 support, pay
+拂 pay
+輸 transport
+港 harbor
+飛 fly
+着 arrive, wear
+到 arrive
+始 begin
+終 end
+完 finish
+了 finish
+卒 finish
+受 receive
+與 give
+贈 give a gift
+膳 fine food
+暗 dark
+黑 black
+色 color
+黃 yellow
+形 shape
+圓 circle
+角 corner, angle
+星 star
+宇 universe
+宙 universe
+衛 guard
+天 sky
+候 weather
+溼 damp
+乾 dry
+燥 dry
+湯 soup
+飮 drink
+茶 tea
+菓 snack
+麵 noodles
+粉 powder
+糖 sugar
+油 oil
+牛 cow
+乳 milk
+鷄 chicken
+卵 egg
+豚 pig
+菜 vegetable
+洞 neighborhood, cave
+村 village
+町 town
+區 district
+郡 county
+州 province
+領 lead, territory
+土 soil
+境 boundary
+界 boundary, world
+歷 pass through
+遺 leave behind
+僞 fake
+假 fake, temporary
+眞 true
+祕 secret
+密 secret, dense
+裏 back side
+側 side
+右 right
+左 left
+往 go
+徒 on foot
+競 compete
+爭 compete, fight
+拔 pull out
+審 judge
+判 judge
+裁 judge
+辯 speak for
+檢 inspect
+査 investigate
+硏 research
+究 research
+模 model
+型 mold, type
+樣 look, shape
+態 state
+狀 condition
+況 situation
+否 no, deny
+認 recognize
+肯 agree
+反 opposite, against
+贊 approve
+誤 mistaken
+答 answer
+應 respond
+質 quality, ask
+疑 doubt
+仰 look up to
+宗 religion, root
+寺 temple
+聖 holy
+經 pass through, manage
+濟 help across
+營 run, manage
+財 wealth
+富 rich
+貧 poor
+貨 goods, money
+稅 tax
+銀 silver
+幣 money
+株 share, stock
+債 debt
+券 ticket
+票 ticket
+告 tell
+宣 announce
+編 put together
+輯 edit
+版 print
+刊 publish
+雜 mixed
+誌 magazine, record
+曲 curve, tune
+奏 play music
+舞 dance
+踊 dance
+像 image
+影 shadow, image
+覽 look at
+民 people, citizens
+陸 land
+使 use, envoy
+字 letter, character
+見 see
+勤 work
+粧 adorn
+專 exclusively
+局 office
+格 standard, status
+孝 devotion to parents
+濯 wash
+劑 medicine, dose
+謠 song
+卓 table
+髮 hair
+轉 turn, change over
+韓 Korea
+駐 stop and stay
+寢 sleep
+務 duty
+植 plant
+漁 fishing
+示 show
+航 sail, fly
+署 office, station
+官 official
+契 contract
+請 request
+收 collect
+掃 sweep
+輩 group of people
+午 noon
+短 short
+俗 custom, common
+邊 side, edge
+追 chase, follow
+紛 scattered
+沐 wash one's hair
+豆 bean
+販 sell
+的 target
+臨 face, approach
+暇 free time
+息 rest, breath
+每 every
+沒 sink
+紀 record
+歸 return
+張 stretch
+貌 appearance
+廳 government office, hall
+宜 suitable
+充 fill
+燒 burn
+麥 barley
+聲 voice, sound
+騷 noisy
+建 build
+寶 treasure
+怪 strange
+就 go into
+迎 welcome
+泊 stay overnight
+賃 hire, wage
+幸 luck, happiness
+可 possible
+眠 sleep
+旣 already
+橫 across
+散 scatter
+策 plan
+聽 listen
+努 exert
+毒 poison
+遞 pass along
+途 road
+看 look after
+博 broad
+患 suffer illness
+評 evaluate
+齡 age
+旬 ten days
+慾 desire
+操 handle
+覺 sense, realize
+汽 steam
+列 row, line
+顧 look back
+然 so, natural
+由 reason, from
+殺 kill
+己 self
+孤 lonely
+束 bind
+免 exempt
+許 permit
+帖 notebook
+巾 cloth
+藏 store, hide
+凍 freeze
+廚 kitchen
+憩 rest
+願 wish
+頭 head
+腹 belly
+鎭 calm
+鮮 fresh
+辰 time, day
+誕 be born
+亡 perish
+省 reflect on
+功 merit
+績 achievement
+壽 lifespan
+弟 younger brother
+庭 yard, household
+蹴 kick
+籠 basket
+排 push out, arrange
+震 shake
+才 talent
+障 block
+太 great
+陽 sun
+降 fall, come down
+量 amount
+傘 umbrella
+備 prepare
+深 deep
+銜 title
+姓 family name
+差 difference
+率 rate
+賴 rely
+迷 lost, confused
+譯 translate
+徙 move
+兩 both
+去 go, past
+疲 tired
+座 seat
+缺 lacking
+鬪 fight
+友 friend
+冒 risk
+敗 lose, fail
+踪 trace
+希 hope
+椅 chair
+弱 weak
+颱 typhoon
+扇 fan
+泉 spring of water
+蔘 ginseng
+腐 rot, ferment
+石 stone
+揮 scatter, wave
+槽 tank
+造 make
+蒐 gather
+募 recruit
+盡 use up
+準 standard
+次 order, next
+射 shoot
+故 reason, past
+唱 sing
+衆 crowd
+義 meaning, righteousness
+履 step, carry out
+府 government office
+療 treat, cure
+章 passage of writing
+漢 Han, China
+弄 play with
+在 exist, be at
+督 supervise
+折 break
+姊 older sister
+妹 younger sister
+絕 cut off
+秘 secret
+寧 peaceful
+鍊 train
+硬 hard
+柔 soft
+曆 calendar
+湖 lake
+宮 palace
+堅 firm
+志 will
+戀 love
+狂 crazy

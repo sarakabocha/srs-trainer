@@ -6,6 +6,7 @@ enum Style {
     static let page = Color(red: 241 / 255, green: 241 / 255, blue: 246 / 255)
     static let secondary = Color(red: 107 / 255, green: 107 / 255, blue: 112 / 255)
     static let separator = Color(red: 240 / 255, green: 240 / 255, blue: 245 / 255)
+    static let right = Color(red: 24 / 255, green: 128 / 255, blue: 56 / 255)
     static let wrong = Color(red: 200 / 255, green: 40 / 255, blue: 50 / 255)
 
     static let margin: CGFloat = 20

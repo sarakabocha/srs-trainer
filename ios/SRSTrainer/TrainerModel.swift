@@ -1,4 +1,5 @@
 import Foundation
+import LookupCore
 import Observation
 import TrainerCore
 
@@ -6,19 +7,32 @@ import TrainerCore
 @Observable
 final class TrainerModel {
     struct Notice { let title: String; let message: String }
-    struct Sentence: Equatable { let ko: String; let en: String; var text: String; var score: Feedback.Score? }
+    private enum Kind { case regular, everything, scene }
 
     private(set) var library = Library()
     private(set) var today = Days.day(of: .now)
     var session: Session?
-    /// Sentences written in this session, for the story.
-    private(set) var sentences: [Sentence] = []
     var notice: Notice?
 
     private(set) var hasKey = Keychain.key != nil
     var rounds: Set<Session.Round> {
-        didSet { UserDefaults.standard.set(rounds.map(\.rawValue), forKey: "rounds") }
+        didSet { UserDefaults.standard.set(Self.optional.subtracting(rounds).map(\.rawValue), forKey: "skippedRounds") }
     }
+    private static let optional: Set<Session.Round> = [.say, .scene, .type]
+    /// Whether a session ends with a few guesses.
+    var endsWithGuesses: Bool {
+        didSet { UserDefaults.standard.set(!endsWithGuesses, forKey: "skipsGuesses") }
+    }
+    private(set) var hanja: Hanja?
+    private var kind = Kind.regular
+    private(set) var isWritingStory = false
+    private(set) var storyProblem: String?
+    /// Words whose sentences are on their way.
+    private var awaited: Set<String> = []
+    private(set) var guesses: [GuessTask] = []
+    private(set) var guessPosition = 0
+    /// Whether guesses will follow the session under way.
+    private var expectsGuesses = false
     private(set) var lastBackup: Date? {
         didSet { UserDefaults.standard.set(lastBackup, forKey: "lastBackup") }
     }
@@ -27,8 +41,11 @@ final class TrainerModel {
     private let file = LibraryFile(url: .applicationSupportDirectory.appending(path: "library.json"))
 
     init() {
-        let saved = UserDefaults.standard.stringArray(forKey: "rounds")
-        rounds = saved.map { Set($0.compactMap(Session.Round.init)) } ?? [.say, .pair, .use]
+        // Saved as what's off, so a new round starts out on. "rounds" is how it was saved before.
+        let off = UserDefaults.standard.stringArray(forKey: "skippedRounds")
+            ?? UserDefaults.standard.stringArray(forKey: "rounds").map { $0.contains("say") ? [] : ["say"] } ?? []
+        rounds = Self.optional.subtracting(off.compactMap(Session.Round.init))
+        endsWithGuesses = !UserDefaults.standard.bool(forKey: "skipsGuesses")
         lastBackup = UserDefaults.standard.object(forKey: "lastBackup") as? Date
         do {
             try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
@@ -38,6 +55,8 @@ final class TrainerModel {
             notice = Notice(title: "Your words couldn’t be opened", message: "Nothing you do now will be kept, so your saved file stays as it is. Close the app and open it again.")
         }
     }
+
+    func loadHanja() async { if hanja == nil { hanja = await Krdict.hanja.value } }
 
     func refreshDay() {
         let now = Days.day(of: .now)
@@ -63,22 +82,133 @@ final class TrainerModel {
 
     func start(_ plan: Library.Plan) {
         guard !plan.isEmpty else { return }
-        sentences = []
-        session = Session(plan, rounds: rounds.subtracting(hasKey ? [] : [.use]))
-        findPairs(for: plan.reviews + plan.new)
+        let words = plan.reviews + plan.new, meeting = Set(plan.new.map(\.ko))
+        begin(Session(plan, rounds: rounds, scene: library.nextScene(meeting: meeting)?.id, sentences: withSentences(words)), .regular)
+        // Written during the first rounds, so nobody waits
+        Task { await writeStory(meeting: meeting) }
+        findSentences(for: words)
     }
 
-    /// Fetched during the first rounds, so nobody waits for them.
-    private func findPairs(for words: [Word]) {
-        guard hasKey, rounds.contains(.pair) else { return }
-        let missing = words.filter { $0.collocations?.isUsable != true }
-        guard !missing.isEmpty else { return }
-        Task {
-            guard let found = try? await Claude.collocations(for: missing) else { return }
-            change { library in for item in found { library.setCollocations(item) } }
-            session?.addPairs(found.filter(\.isUsable).map(\.ko))
+    /// Every word already started, whenever it's due. Uses the sentences there are and asks for no new ones.
+    func practiceAll() {
+        let words = library.learning
+        guard !words.isEmpty else { return }
+        begin(Session(.init(reviews: words, new: []), rounds: rounds.subtracting([.scene]), sentences: withSentences(words)), .everything)
+    }
+
+    private func begin(_ new: Session, _ kind: Kind) {
+        (guesses, guessPosition) = ([], 0)
+        self.kind = kind
+        session = new
+        expectsGuesses = kind != .scene && endsWithGuesses && !newGuesses(from: new.words, limit: 1).isEmpty
+    }
+
+    /// One part of the progress bar.
+    struct Segment: Identifiable {
+        let id: String
+        var done = 0, total = 1
+        var isCurrent = false
+    }
+
+    /// Every phase of the session, also those on their way, so the bar keeps its shape.
+    var segments: [Segment] {
+        var all: [Segment] = []
+        if let session {
+            all = session.phases.map { Segment(id: $0.round.rawValue, done: $0.done, total: $0.total, isCurrent: $0.round == session.current?.round) }
+            if kind == .regular, !session.isFinished {
+                if isWritingStory, !all.contains(where: { $0.id == "scene" }) {
+                    // Where the session will put it
+                    all.insert(Segment(id: "scene"), at: all.firstIndex { $0.id == "type" && $0.done == 0 && !$0.isCurrent } ?? all.count)
+                }
+                if !awaited.isDisjoint(with: session.words), !all.contains(where: { $0.id == "type" }) { all.append(Segment(id: "type")) }
+            }
+        }
+        if !guesses.isEmpty {
+            all.append(Segment(id: "guess", done: guessPosition, total: guesses.count, isCurrent: true))
+        } else if let session, !session.isFinished, expectsGuesses {
+            all.append(Segment(id: "guess"))
+        }
+        return all
+    }
+
+    // MARK: Story
+
+    var scene: Scene? { library.nextScene() }
+    /// This week's words are met, but no scene has them yet.
+    var lacksStory: Bool { hasKey && !library.scenesToWrite(on: today).isEmpty }
+
+    /// A scene on its own is a single screen, with no progress to show.
+    var isOnlyScene: Bool { kind == .scene }
+
+    /// The next scene on its own.
+    func startScene() { if let scene { begin(Session(scene: scene.id), .scene) } }
+
+    func writeStory(meeting: Set<String> = []) async {
+        let groups = library.scenesToWrite(meeting: meeting, on: today)
+        guard hasKey, rounds.contains(.scene), !groups.isEmpty, !isWritingStory else { return }
+        isWritingStory = true
+        storyProblem = nil
+        defer { isWritingStory = false }
+        let earlier = library.currentScenes(on: today)
+        do {
+            let drafts = try await Claude.scenes(for: groups, after: earlier)
+            var allowed = Set(earlier.flatMap(\.words))
+            var scenes: [Scene] = []
+            for (group, draft) in zip(groups, drafts) {
+                allowed.formUnion(group.map(\.ko))
+                if let scene = Scene(title: draft.title, lines: draft.lines, allowed: allowed, week: Days.weekStart(of: today)) { scenes.append(scene) }
+            }
+            guard !scenes.isEmpty else { throw Claude.Problem("The story didn’t work out. Try again.") }
+            change { $0.addScenes(scenes, on: today) }
+            if kind == .regular, let session, let next = library.nextScene(meeting: Set(session.words)) { self.session?.addScene(next.id) }
+        } catch is CancellationError {} catch { storyProblem = error.localizedDescription }
+    }
+
+    func scene(_ id: String) -> Scene? { library.scenes.first { $0.id == id } }
+
+    /// The answers, with one or two that don't belong, from scenes and words already met.
+    func bank(for scene: Scene) -> [String] {
+        let answers = scene.answers
+        let met = library.scenes.filter { $0.done != nil && $0.id != scene.id }.flatMap(\.answers) + library.learning.map(\.ko)
+        let others = Set(met).subtracting(answers).subtracting(scene.words).shuffled()
+        return (answers + others.prefix(answers.count < 5 ? 2 : 1)).shuffled()
+    }
+
+    func finishScene(_ scene: Scene) {
+        change { $0.finishScene(scene.id, on: today, storyID: (Date.now.timeIntervalSince1970 * 1000).rounded()) }
+        advance()
+    }
+
+    // MARK: Sentences
+
+    private func withSentences(_ words: [Word]) -> Set<String> { Set(words.filter { $0.sentences?.isEmpty == false }.map(\.ko)) }
+
+    /// New ones for words that have used up theirs. Until they come, or without a connection, the old ones do.
+    private func findSentences(for words: [Word]) {
+        let missing = words.filter { $0.needsSentences && !awaited.contains($0.ko) }
+        guard hasKey, rounds.contains(.type), !missing.isEmpty else { return }
+        awaited.formUnion(missing.map(\.ko))
+        // A few words at a time, so the first ones come soon
+        for i in stride(from: 0, to: missing.count, by: 6) {
+            let some = Array(missing[i..<min(i + 6, missing.count)]), names = some.map(\.ko)
+            Task {
+                defer { awaited.subtract(names) }
+                guard let found = try? await Claude.sentences(for: some) else { return }
+                change { library in for item in found where names.contains(item.ko) { library.setSentences(item.ko, item.sentences) } }
+                if kind == .regular { session?.addSentences(names.filter { library.words[$0]?.sentences?.isEmpty == false }) }
+            }
         }
     }
+
+    func finishSentence(_ word: Word, _ sentence: PracticeSentence, missed: Bool) {
+        change {
+            $0.useSentence(word.ko, sentence)
+            if missed { $0.bringBack(word.ko, on: today) }
+        }
+        advance(repeating: missed)
+    }
+
+    // MARK: Cards
 
     func meet() {
         guard let ko = session?.current?.ko else { return }
@@ -88,7 +218,9 @@ final class TrainerModel {
 
     func rate(_ rating: Rating) {
         guard let ko = session?.current?.ko else { return }
-        if session?.rate(rating) == true { change { $0.rate(ko, rating, on: today) } }
+        if session?.rate(rating) == true {
+            change { if kind == .everything { $0.practice(ko, rating, on: today) } else { $0.rate(ko, rating, on: today) } }
+        }
         finishIfDone()
     }
 
@@ -99,23 +231,47 @@ final class TrainerModel {
     }
 
     private func finishIfDone() {
-        if session?.isFinished == true { change { $0.finishSession(on: today) } }
+        guard let session, session.isFinished else { return }
+        change { $0.finishSession(on: today) }
+        if kind == .scene { closeSession(); return }
+        if endsWithGuesses { findGuesses(from: session.words, limit: 2) }
     }
 
-    func record(_ sentence: Sentence) {
-        sentences.removeAll { $0.ko == sentence.ko }
-        sentences.append(sentence)
+    func closeSession() {
+        session = nil
+        (guesses, guessPosition) = ([], 0)
     }
 
-    func closeSession() { session = nil }
+    // MARK: Guess the word
 
-    func writeStory() async throws -> Story? {
-        let usable = sentences.filter { $0.score != .needsWork }.map { Story.Sentence(ko: $0.ko, en: $0.en, sentence: $0.text) }
-        guard hasKey, !usable.isEmpty else { return nil }
-        let text = try await Claude.story(from: usable)
-        let story = Story(id: (Date.now.timeIntervalSince1970 * 1000).rounded(), date: today, korean: text.korean, english: text.english, words: usable)
-        change { $0.stories.insert(story, at: 0) }
-        return story
+    var isPracticing: Bool { session != nil || guess != nil }
+    var guess: GuessTask? { guessPosition < guesses.count ? guesses[guessPosition] : nil }
+
+    func blocks(of word: Word) -> [Hanja.Block] { hanja?.blocks(of: word.ko, meaning: word.en) ?? [] }
+
+    var canGuess: Bool { !newGuesses(from: [], limit: 1).isEmpty }
+
+    /// On its own, without a session.
+    func startGuessing() { findGuesses(from: [], limit: 5) }
+
+    /// These words come first, then the rest of those already met.
+    private func newGuesses(from first: [String], limit: Int) -> [Hanja.Guess] {
+        guard let hanja else { return [] }
+        let rest = library.learning.map(\.ko).filter { !first.contains($0) }.shuffled()
+        let words = (first + rest).compactMap { library.words[$0] }.map { (ko: $0.ko, en: $0.en) }
+        return hanja.guesses(from: words, known: library.guessed.union(library.words.keys), limit: limit)
+    }
+
+    private func findGuesses(from first: [String], limit: Int) {
+        guesses = newGuesses(from: first, limit: limit).enumerated().map { i, guess in
+            GuessTask(guess: guess, kind: .init(after: library.guessed.count + i, hasSentence: guess.sentence != nil), choices: hanja?.choices(for: guess) ?? [])
+        }
+        guessPosition = 0
+    }
+
+    func nextGuess(solved: Bool) {
+        if solved, let ko = guess?.guess.ko { change { _ = $0.guessed.insert(ko) } }
+        guessPosition += 1
     }
 
     // MARK: Key

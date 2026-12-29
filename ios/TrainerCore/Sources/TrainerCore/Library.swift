@@ -36,6 +36,8 @@ public struct Library: Equatable, Sendable {
     public internal(set) var scenes: [Scene] = []
     /// Words worked out from their Hanja, so they aren't asked again.
     public var guessed: Set<String> = []
+    /// What has been read of the DSi's log.
+    public internal(set) var dsi: LogPosition?
 
     public init() {}
 
@@ -147,8 +149,13 @@ public struct Library: Equatable, Sendable {
 
     public mutating func finishSession(on day: Day, calendar: Calendar = .current) {
         sessions += 1
-        if lastDate != day { streak = lastDate == Days.adding(-1, to: day, calendar: calendar) ? streak + 1 : 1 }
-        lastDate = day
+        guard let last = lastDate, day <= last else {
+            streak = lastDate == Days.adding(-1, to: day, calendar: calendar) ? streak + 1 : 1
+            lastDate = day
+            return
+        }
+        // Heard of later, from the DSi: the day before the streak makes it longer
+        if day == Days.adding(-streak, to: last, calendar: calendar) { streak += 1 }
     }
 
     public static func clean(_ s: String) -> String {
@@ -190,7 +197,7 @@ public struct Library: Equatable, Sendable {
         scenes += file.scenes.filter { !current.contains($0.id) }
         sessions = max(sessions, file.sessions)
         if (file.lastDate ?? "") > (lastDate ?? "") { lastDate = file.lastDate; streak = file.streak }
-        if wasEmpty, let limit = file.weeklyLimit { weeklyLimit = limit }
+        if wasEmpty, let limit = file.weeklyLimit { weeklyLimit = limit; dsi = file.dsi }
         return result
     }
 }

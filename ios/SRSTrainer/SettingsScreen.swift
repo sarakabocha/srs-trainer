@@ -6,6 +6,8 @@ struct SettingsScreen: View {
     @Environment(TrainerModel.self) private var model
     @State private var key = ""
     @State private var isImporting = false
+    /// Two file pickers on one screen can get in each other's way, so one serves both.
+    @State private var picksDSi = false
     @State private var backup: BackupDocument?
     @State private var isDeleting = false
 
@@ -47,9 +49,16 @@ struct SettingsScreen: View {
 
             Section {
                 Button("Back up to a file") { backup = model.document() }.foregroundStyle(.black)
-                Button("Import a file") { isImporting = true }.foregroundStyle(.black)
+                Button("Import a file") { (picksDSi, isImporting) = (false, true) }.foregroundStyle(.black)
             } header: { Text("Your data") } footer: {
                 Text("\(model.lastBackup.map { "Last backup: \($0.formatted(date: .long, time: .omitted))." } ?? "Not backed up yet.") Deleting the app deletes your words. Importing adds words and never replaces progress made here.")
+            }
+
+            Section {
+                Button(model.isSyncing ? "Syncing…" : "Sync with the DSi") { (picksDSi, isImporting) = (true, true) }
+                    .foregroundStyle(canSync ? .black : Style.secondary).disabled(!canSync)
+            } header: { Text("Nintendo DSi") } footer: {
+                Text("Choose the DSi’s SD card, or a copy of its srs-trainer folder. Reviews made there are added here, and your latest words are saved there.")
             }
 
             Section { Button("Delete all words and stories", role: .destructive) { isDeleting = true }.foregroundStyle(Style.wrong) } footer: {
@@ -59,12 +68,17 @@ struct SettingsScreen: View {
         .scrollContentBackground(.hidden).page()
         .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
         .backupExporter($backup)
-        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json], onCompletion: model.importFile)
+        .fileImporter(isPresented: $isImporting, allowedContentTypes: picksDSi ? [.folder] : [.json]) { result in
+            if picksDSi { Task { await model.syncDSi(result) } } else { model.importFile(result) }
+        }
         .alert("Delete all words, progress and stories? This can’t be undone.", isPresented: $isDeleting) {
             Button("Delete everything", role: .destructive) { model.deleteEverything() }
             Button("Cancel", role: .cancel) {}
         }
     }
+
+    /// An empty list would leave the DSi without words, and a session shouldn’t change under way.
+    private var canSync: Bool { !model.isSyncing && !model.isPracticing && !model.library.words.isEmpty }
 
     private func toggle(_ title: String, _ round: Session.Round) -> some View {
         Toggle(title, isOn: Binding { model.rounds.contains(round) } set: { on in

@@ -10,6 +10,7 @@ public struct Backup: Sendable {
     public var weeklyLimit: Int?
     public var guessed: [String] = []
     public var scenes: [Scene] = []
+    public var dsi: LogPosition?
     /// Entries that made no sense and were left out.
     public var unreadable = 0
     public var isNative: Bool { weeklyLimit != nil }
@@ -32,6 +33,7 @@ public struct Backup: Sendable {
         var weeklyLimit: Int?
         var guessed: [String]?
         var scenes: [Lossy<Scene>]?
+        var dsi: LogPosition?
     }
 
     /// Reads any of the web app's exports (progress, progress & stories, or stories alone) and this app's own.
@@ -50,6 +52,7 @@ public struct Backup: Sendable {
             stories = bundle.stories?.compactMap(\.value) ?? []
             weeklyLimit = bundle.weeklyLimit
             guessed = bundle.guessed ?? []
+            dsi = bundle.dsi
             scenes = bundle.scenes?.compactMap(\.value) ?? []
             unreadable = (bundle.stories?.count ?? 0) - stories.count
         } else if let plain = try? decoder.decode(Progress.self, from: data) {
@@ -73,6 +76,7 @@ extension Library {
         var weeklyLimit: Int
         var guessed: [String]
         var scenes: [Scene]
+        var dsi: LogPosition?
     }
 
     public func encoded() throws -> Data {
@@ -80,7 +84,7 @@ extension Library {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         // The web app treats a word without a review date as due, so waiting words need none
         return try encoder.encode(File(progress: .init(words: words, sessions: sessions, streak: streak, lastDate: lastDate),
-                                       stories: stories, weeklyLimit: weeklyLimit, guessed: guessed.sorted(), scenes: scenes))
+                                       stories: stories, weeklyLimit: weeklyLimit, guessed: guessed.sorted(), scenes: scenes, dsi: dsi))
     }
 
     /// Restores exactly what was saved, with no pacing or renumbering.
@@ -93,6 +97,7 @@ extension Library {
         lastDate = file.lastDate
         guessed = Set(file.guessed)
         scenes = file.scenes
+        dsi = file.dsi
         weeklyLimit = min(max(file.weeklyLimit ?? 10, Self.weeklyRange.lowerBound), Self.weeklyRange.upperBound)
     }
 }

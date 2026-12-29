@@ -31,6 +31,10 @@ Add an Anthropic API key in the `···` menu to unlock:
 
 Your data lives in the browser. Use **export/import** in the `···` menu to move your progress between devices.
 
+## Nintendo DSi
+
+`ds/` holds a game version for the Nintendo DSi, set at a tteokbokki stall. It syncs with the iPhone app through its SD card. See [ds/README.md](ds/README.md).
+
 ## iPhone app
 
 `ios/` holds a native version for iPhone and iPhone Duo. It introduces at most 10 new words a week (up to 12, in Settings); the rest wait in line. In place of **Pair it** and **Use it**, it has a weekly story to fill in and sentences to complete, both written by Claude with your API key.
@@ -40,6 +44,7 @@ It also has:
 - **Guess the word** — work out new words from Hanja you already know
 - **Memory hooks** — add a sound-alike or odd picture to a word, or ask Claude for ideas (requires API key)
 - **Practice all** — go through every word you've started, even when nothing is due
+- **Sync with the DSi** — add the reviews made in the DSi game, and send it your latest words
 - **Meaning lookup** — fill in a word's meaning from the built-in dictionary
 
 To move over: use **export progress** (and **export stories**) in the web app's `···` menu, get the files onto the phone (AirDrop or iCloud Drive), then use **Import a file** in the app for each one. The two don't sync after that.

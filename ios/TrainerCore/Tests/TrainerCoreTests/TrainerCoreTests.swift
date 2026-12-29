@@ -348,3 +348,85 @@ private func scene(_ words: [String], id: String = "s", week: Day = sunday) -> S
         #expect(l.words["단어0"]?.nextReview == "2026-12-28" && l.words["단어0"]?.level == 1 && l.words["단어1"]?.isWaiting == true)
     }
 }
+
+@Suite struct DSiTests {
+    private let noon = 1_798_329_600 + 43_200 // 2026-12-27 by the DSi's clock
+    private func at(_ days: Int, _ rest: String) -> String { "\(noon + days * 86_400)\t\(rest)\n" }
+
+    @Test func answersCountOnTheDayTheyWereGiven() {
+        var l = library(4)
+        l.rate("단어0", .good, on: "2026-12-24", calendar: calendar) // due on the 27th
+        var same = l
+        let log = at(0, "단어1\tmeet\t-") + at(0, "단어0\tsee\tknew") + at(0, "단어1\tsee\tforgot") + at(0, "단어1\tsee\tknew") + at(0, "단어1\twrite\tmissed") + at(0, "-\tdone\t-")
+        #expect(l.readDSi(log: log, on: "2026-12-30", calendar: calendar) == .init(words: 2))
+        same.rate("단어0", .good, on: sunday, calendar: calendar)
+        same.rate("단어1", .hard, on: sunday, calendar: calendar)
+        #expect(l.words == same.words && l.sessions == 1 && l.lastDate == sunday)
+    }
+
+    @Test func aLogIsReadOnlyOnce() {
+        var l = library(3)
+        let first = at(0, "단어0\tsee\tforgot"), both = first + at(1, "단어0\tsee\tforgot")
+        _ = l.readDSi(log: first, on: sunday, calendar: calendar)
+        let once = l
+        #expect(l.readDSi(log: first, on: sunday, calendar: calendar) == .init() && l == once)
+        #expect(l.readDSi(log: both + "17983", on: "2026-12-28", calendar: calendar).words == 1)
+        #expect(l.words["단어0"]?.hardCount == 2 && l.dsi?.lines == 2)
+        let twice = l
+        _ = l.readDSi(log: first, on: "2026-12-28", calendar: calendar) // an older copy
+        #expect(l == twice)
+        _ = l.readDSi(log: at(2, "단어1\tsee\tknew"), on: "2026-12-29", calendar: calendar) // started over
+        #expect(l.words["단어1"]?.isWaiting == false && l.dsi?.lines == 1)
+    }
+
+    @Test func aWordReviewedOnBothIsNotPushedTwice() {
+        var l = library(1)
+        l.rate("단어0", .good, on: "2026-12-24", calendar: calendar)
+        l.rate("단어0", .good, on: "2026-12-28", calendar: calendar)
+        let before = l.words
+        _ = l.readDSi(log: at(0, "단어0\tsee\tknew"), on: "2026-12-28", calendar: calendar)
+        #expect(l.words == before)
+    }
+
+    @Test func oddLogs() {
+        var l = library(1)
+        #expect(l.readDSi(log: "", on: sunday, calendar: calendar) == .init())
+        #expect(l.readDSi(log: "x\n\n" + at(0, "없다\tsee\tknew") + at(9, "단어0\tsee\tknew"), on: sunday, calendar: calendar) == .init(words: 1, unknown: 1))
+        #expect(l.words["단어0"]?.introduced == sunday) // its clock was ahead
+    }
+
+    @Test func streakIncludesDaysOnTheDSi() {
+        var l = library(1)
+        l.finishSession(on: "2026-12-28", calendar: calendar)
+        _ = l.readDSi(log: at(0, "-\tdone\t-") + at(0, "-\tdone\t-"), on: "2026-12-28", calendar: calendar)
+        #expect(l.streak == 2 && l.lastDate == "2026-12-28" && l.sessions == 3)
+    }
+
+    @Test func storyAndCooking() throws {
+        var l = library(2)
+        l.rate("단어0", .good, on: sunday, calendar: calendar)
+        let scene = try #require(Scene(title: "A  title", lines: [.init(speaker: "영호", ko: "**단어0**이다", en: "It is", words: ["단어0"])], allowed: ["단어0"], week: sunday, id: "S"))
+        l.addScenes([scene], on: sunday, calendar: calendar)
+        l.guessed = ["학교"]
+        #expect(l.dsiStory() == "#story\t1\nguessed\t학교\nscene\tS\t0\tA title\nline\t영호\t**단어0**이다\tIt is\t단어0\n#end\t3\n")
+        let log = at(0, "S\theard\t-") + at(0, "장남\tcook\tmissed") + at(0, "공부\tcook\tright")
+        #expect(l.readDSi(log: log, on: sunday, calendar: calendar) == .init()) // neither counts as a review
+        #expect(l.scenes[0].done == sunday && l.stories.count == 1 && l.guessed == ["학교", "공부"])
+        #expect(l.dsiStory().contains("scene\tS\t1"))
+        l.finishScene("S", on: sunday, storyID: 1)
+        #expect(l.stories.count == 1)
+    }
+
+    @Test func wordsFile() throws {
+        var l = library(3, limit: 7)
+        l.setHook("단어1", "a hook")
+        l.rate("단어2", .good, on: sunday, calendar: calendar)
+        l.moveToFront("단어1")
+        _ = l.readDSi(log: at(0, "단어2\tpractice\tknew"), on: sunday, calendar: calendar)
+        let file = l.dsiWords(made: Date(timeIntervalSince1970: 5), calendar: calendar).split(separator: "\n").map(String.init)
+        #expect(file == ["#stall\t1\t7\t0\t0\t0\t-\t0\t5\t1\t\(noon)",
+                         "단어1\tword 1\ta hook\t0\t0\t-\t2026-12-27\t-\t1", "단어0\tword 0\t\t0\t0\t-\t2026-12-27\t-\t2",
+                         "단어2\tword 2\t\t1\t0\t2026-12-30\t2026-12-27\t2026-12-27\t3", "#end\t3"])
+        #expect(Library(restoring: try Backup(data: l.encoded())) == l)
+    }
+}

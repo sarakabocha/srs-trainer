@@ -303,6 +303,41 @@ final class TrainerModel {
         }
     }
 
+    private(set) var isSyncing = false
+
+    /// Reads the DSi's answers, then leaves it this library. `result` is its SD card, or its srs-trainer folder.
+    func syncDSi(_ result: Result<URL, any Error>) async {
+        guard !isSyncing else { return }
+        isSyncing = true
+        defer { isSyncing = false }
+        do {
+            let url = try result.get()
+            let isScoped = url.startAccessingSecurityScopedResource()
+            defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+            guard let folder = DSiFolder(url) else {
+                notice = Notice(title: "That isn’t the DSi’s folder", message: "Choose the DSi’s SD card, or the srs-trainer folder from it.")
+                return
+            }
+            let log = try await Task.detached { try folder.log() }.value
+            refreshDay()
+            let read = change { $0.readDSi(log: log, on: today) }
+            guard canSave else { return }
+            var lines = [read.words == 0 ? "No new reviews from the DSi." : "\(read.words) \(read.words == 1 ? "word" : "words") reviewed on the DSi."]
+            if read.unknown > 0 { lines.append("Answers for words that aren’t in this app were left out.") }
+            do {
+                let words = library.dsiWords(), story = library.dsiStory()
+                try await Task.detached { try folder.save(words: words, story: story) }.value
+                lines.append("Your latest words are ready for the DSi.")
+                notice = Notice(title: "Sync finished", message: lines.joined(separator: "\n"))
+            } catch {
+                lines.append("Your words couldn’t be written for the DSi: \(error.localizedDescription)")
+                notice = Notice(title: "Only half synced", message: lines.joined(separator: "\n"))
+            }
+        } catch {
+            notice = Notice(title: "Couldn’t sync", message: error.localizedDescription)
+        }
+    }
+
     func backedUp(_ result: Result<URL, any Error>) {
         switch result {
         case .success: lastBackup = .now

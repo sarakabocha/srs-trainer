@@ -1,0 +1,4 @@
+build/
+stall.nds
+__pycache__/
+compile_commands.json

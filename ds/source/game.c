@@ -13,12 +13,12 @@ Screen top_screen, bottom_screen;
 #define WHITE RGB(0xFFFFFF)
 #define EDGE RGB(0xDB8D8A)
 
-enum { ANIMALS = 6 };
+enum { ANIMALS = 6, DISHES = 4 };
 typedef enum { NORMAL, HAPPY, PUZZLED } Mood;
-static Picture street, counter, worktop, pan, pan_open, plate[3], big[3], animal[ANIMALS][3];
+static Picture street, counter, worktop, pan, pan_open, plate[DISHES][3], big[DISHES][3], animal[ANIMALS][3];
 
-typedef enum { OPEN, MEETING, ASKING, RATING, SERVED, WRITING, STAMPING, COMPARING, GOSSIP, KITCHEN, COOKING, COOKED, CLOSED } View;
-static View view;
+typedef enum { OPEN, MEETING, ASKING, RATING, SERVED, WRITING, STAMPING, COMPARING, GOSSIP, KITCHEN, COOKING, COOKED, CLOSED, LEAVING } View;
+static View view, paused; // `paused` is what LEAVING goes back to
 static Library library;
 static Session session;
 static Plan day, practice; // `day` is what the stall opens for
@@ -49,11 +49,15 @@ static bool cooked_right;
 
 // MARK: Customers
 
-static int animal_of(const Word *w) {
+static unsigned number_of(const Word *w) {
     unsigned h = 2166136261u;
     for (const char *c = w->ko; *c; c++) h = (h ^ (unsigned char)*c) * 16777619u;
-    return (h ^ h >> 15) % ANIMALS;
+    return h ^ h >> 15;
 }
+
+static int animal_of(const Word *w) { return number_of(w) % ANIMALS; }
+// A word always orders the same dish, whichever animal brings it
+static int dish_of(const Word *w) { return number_of(w) / ANIMALS % DISHES; }
 
 static const Word *current(void) {
     const Card *c = session_card(&session);
@@ -359,19 +363,19 @@ static void draw_bottom(bool keep_ink) {
             draw_lines(s, 20, 20, 216, 150, l, 2);
         }
         break;
-    case MEETING: button_with(whole, &big[2], "Nice to meet you", true); break;
+    case MEETING: button_with(whole, &big[dish_of(current())][2], "Nice to meet you", true); break;
     case ASKING:
         button_with(can_hint() ? upper : whole, &pan, "Lift the lid", true);
         if (can_hint()) button(lower, "Hint", false);
         break;
     case RATING:
         draw_center(s, SMALL, 128, 13, "How well did you remember it?", INK);
-        button_with(thirds[0], &plate[0], "Forgot", false);
-        button_with(thirds[1], &plate[1], "Vaguely", false);
-        button_with(thirds[2], &plate[2], "Knew it", true);
+        button_with(thirds[0], &plate[dish_of(current())][0], "Forgot", false);
+        button_with(thirds[1], &plate[dish_of(current())][1], "Vaguely", false);
+        button_with(thirds[2], &plate[dish_of(current())][2], "Knew it", true);
         break;
     case SERVED:
-        draw_picture(s, &big[served], 64, 26);
+        draw_picture(s, &big[dish_of(current())][served], 64, 26);
         draw_center(s, LARGE, 128, 132, served_text, INK);
         break;
     case WRITING: case STAMPING: case COMPARING:
@@ -393,7 +397,7 @@ static void draw_bottom(bool keep_ink) {
         else { card(136, &line, 1); button(row2[0], "Skip", false); button(row2[1], line_at + 1 < scene->count ? "Go on" : "The end", true); }
         break;
     }
-    case KITCHEN: button_with(upper, &big[2], "Start cooking", true); button(lower, "Skip", false); break;
+    case KITCHEN: button_with(upper, &big[0][2], "Start cooking", true); button(lower, "Skip", false); break;
     case COOKING: {
         const Line line = { "What are you cooking up?", LARGE, INK };
         card(67, &line, 1);
@@ -406,7 +410,7 @@ static void draw_bottom(bool keep_ink) {
         draw_center(s, LARGE, 128, 13, cooked_right ? "맛있어요! That’s it!" : "Now you know this one", INK);
         const Line ko = { r->sentence, BUTTON, INK }, en = { r->translation, SMALL, SOFT };
         if (*r->sentence) { draw_lines(s, 15, 36, 226, 54, &ko, 1); draw_lines(s, 15, 90, 226, 48, &en, 1); }
-        else draw_picture(s, &big[cooked_right ? 2 : 1], 64, 38);
+        else draw_picture(s, &big[0][cooked_right ? 2 : 1], 64, 38);
         button(closing_row, "Go on", true);
         break;
     }
@@ -418,12 +422,19 @@ static void draw_bottom(bool keep_ink) {
             char t[16];
             Area a = { kind == WRITE_ONLY ? 49 + i / 2 * 82 : thirds[i].x, 8, 76, 120 };
             draw_box(s, a.x, a.y, a.w, a.h, WHITE, EDGE);
-            draw_picture(s, &plate[i], a.x + 14, 14);
+            draw_picture(s, &plate[0][i], a.x + 14, 14);
             snprintf(t, sizeof t, "%d", served_count[i]);
             draw_center(s, TITLE, a.x + 38, 65, t, INK);
             draw_center(s, SMALL, a.x + 38, 100, kind == WRITE_ONLY ? (i ? "Got it" : "Missed it") : names[i], SOFT);
         }
         button(closing, "Close up", true);
+        break;
+    }
+    case LEAVING: {
+        const Line l[] = { { "Leave this lesson?", LARGE, INK }, { "Your answers so far are saved.", SMALL, SOFT } };
+        card(136, l, 2);
+        button(row2[0], "Leave", false);
+        button(row2[1], "Keep going", true);
         break;
     }
     }
@@ -647,6 +658,14 @@ static void start_session(void) {
     show_card();
 }
 
+// Every answer was saved as it was given. Without its end the lesson counts for no session, and whoever wasn't served is still waiting.
+static void leave_lesson(void) {
+    earn(customers * 10);
+    session_free(&session);
+    plan_day();
+    view = OPEN;
+}
+
 static void step_open(const Input *in) {
     if (loaded != STORE_OK) return;
     kind = EVERYTHING;
@@ -669,15 +688,18 @@ static void step_open(const Input *in) {
 }
 
 bool game_start(const Setup *s) {
-    static const char *animals[ANIMALS] = { "bear", "rabbit", "tiger", "cat", "frog", "dokkaebi" }, *moods[3] = { "normal", "happy", "puzzled" };
+    static const char *animals[ANIMALS] = { "bear", "mabubu", "potatoboy", "bober", "cat", "rabbit" }, *moods[3] = { "normal", "happy", "puzzled" };
+    static const char *dishes[DISHES] = { "", "-kimbap", "-sundae", "-eomuk" }; // the first is tteokbokki
     setup = *s;
     if (!draw_load(s->art)) return false;
     bool ok = picture_load(&street, s->art, "street") && picture_load(&counter, s->art, "counter") && picture_load(&worktop, s->art, "worktop")
         && picture_load(&pan, s->art, "pot") && picture_load(&pan_open, s->art, "pot-open");
     char name[32];
-    for (int i = 0; ok && i < 3; i++) {
-        snprintf(name, sizeof name, "plate%d", i); ok = picture_load(&plate[i], s->art, name);
-        snprintf(name, sizeof name, "big%d", i); ok = ok && picture_load(&big[i], s->art, name);
+    for (int i = 0; ok && i < DISHES * 3; i++) {
+        int d = i / 3, full = i % 3;
+        if (d && !full) { plate[d][0] = plate[0][0]; big[d][0] = big[0][0]; continue; } // an empty plate is an empty plate
+        snprintf(name, sizeof name, "plate%d%s", full, dishes[d]); ok = picture_load(&plate[d][full], s->art, name);
+        snprintf(name, sizeof name, "big%d%s", full, dishes[d]); ok = ok && picture_load(&big[d][full], s->art, name);
     }
     for (int i = 0; ok && i < ANIMALS * 3; i++) { snprintf(name, sizeof name, "%s-%s", animals[i / 3], moods[i % 3]); ok = picture_load(&animal[i / 3][i % 3], s->art, name); }
     if (!ok || !cook_load(s->art)) return false;
@@ -710,10 +732,29 @@ Changes game_step(const Input *in, long time) {
         c.top = c.bottom = true;
     }
     frame++;
+    // The bottom screen is kept while something covers it: the question whether to leave, or the red flash of the stamp
+    static Screen aside;
+    if (in->start && view >= MEETING && view <= COMPARING && view != STAMPING) {
+        aside = bottom_screen;
+        paused = view;
+        view = LEAVING;
+        draw_bottom(false);
+        c.bottom = true;
+        inked = false;
+        return c;
+    }
     switch (view) {
     case OPEN:
         step_open(in);
         break;
+    case LEAVING:
+        if (in->y || hit(in, row2[0])) { leave_lesson(); break; }
+        if (!in->a && !in->b && !in->start && !hit(in, row2[1])) return c;
+        view = paused;
+        bottom_screen = aside;
+        c.bottom = true;
+        c.stay_awake = view == WRITING;
+        return c;
     case MEETING:
         if (in->a || hit(in, whole)) {
             library_introduce(&library.words[card->word], setup.today);
@@ -766,10 +807,9 @@ Changes game_step(const Input *in, long time) {
     }
     if (hint) hinted = true;
 
-    // The red flash covers the ink, so what was written is kept aside meanwhile
-    static Screen ticket_screen;
-    if (view == STAMPING && before == WRITING) ticket_screen = bottom_screen;
-    if (view == COMPARING && before == STAMPING) { bottom_screen = ticket_screen; keep = true; }
+    // The red flash covers the ink
+    if (view == STAMPING && before == WRITING) aside = bottom_screen;
+    if (view == COMPARING && before == STAMPING) { bottom_screen = aside; keep = true; }
 
     if (c.top || view != before || hint || clear || (before == SERVED && session_card(&session) != card)) {
         draw_top();
@@ -790,6 +830,6 @@ Changes game_step(const Input *in, long time) {
 const Library *game_library(void) { return &library; }
 
 const char *game_view(void) {
-    static const char *names[] = { "open", "meeting", "asking", "rating", "served", "writing", "stamping", "comparing", "gossip", "kitchen", "cooking", "cooked", "closed" };
+    static const char *names[] = { "open", "meeting", "asking", "rating", "served", "writing", "stamping", "comparing", "gossip", "kitchen", "cooking", "cooked", "closed", "leaving" };
     return names[view];
 }

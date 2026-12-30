@@ -77,6 +77,43 @@ int main(int argc, char **argv) {
     shoot("closed"); tap(128, 160);
     tap(128, 60); go_to("gossip", ""); step((Input){ .start = true });
     tap(128, 60); expect(at("cooking"), "Start cooking");
+
+    // Leaving halfway, on a day with customers
+    step((Input){ .start = true }); step((Input){ .start = true }); tap(128, 160); expect(at("open"), "Back at the start");
+    now += 40 * 86400L; step((Input){ 0 });
+    int today = now / 86400, due = 0, left = 0;
+    for (int i = 0; i < l->count; i++) due += l->words[i].next <= today;
+    sessions = l->sessions; coins = l->coins;
+    expect(due > 1, "Several customers are waiting");
+    tap(128, 60); expect(at("asking"), "The day starts");
+    static Screen kept;
+    kept = bottom_screen;
+    expect(!step((Input){ .start = true }).quit && at("leaving"), "START asks first"); shoot("leaving");
+    expect(!step((Input){ .start = true }).quit && at("asking"), "START again goes back");
+    step((Input){ .start = true }); tap(190, 165);
+    expect(at("asking") && !memcmp(&kept, &bottom_screen, sizeof kept), "Keep going brings the same screen back");
+    step((Input){ .a = true }); step((Input){ .a = true }); expect(at("served"), "One is served");
+    step((Input){ .start = true }); expect(at("leaving"), "START asks while serving, too");
+    expect(l->coins == coins && l->sessions == sessions, "Nothing is settled before the answer");
+    tap(60, 165); expect(at("open"), "Leave goes to the opening screen"); shoot("left");
+    for (int i = 0; i < l->count; i++) left += l->words[i].next <= today;
+    expect(left == due - 1, "Only the one served has a new date");
+    expect(l->sessions == sessions && l->coins == coins + 10, "It counts as no session, and the one served has paid");
+    static Library saved;
+    expect(store_load(&saved, argv[2]) == STORE_OK && saved.coins == l->coins && saved.sessions == l->sessions, "It's saved");
+    for (int i = 0; i < l->count; i++) { const Word *w = library_find(&saved, l->words[i].ko); expect(w && w->next == l->words[i].next, "Every date is saved"); }
+    // The ink is still there after changing one's mind, and still belongs to the ticket
+    tap(128, 60); go_to("writing", "");
+    for (int i = 0; i < 9; i++) step((Input){ .touched = !i, .touching = true, .tx = 40 + i * 6, .ty = 60 + i * 4 });
+    step((Input){ 0 }); kept = bottom_screen;
+    step((Input){ .start = true }); expect(!step((Input){ 0 }).stay_awake, "The lid is no stamp while it asks");
+    step((Input){ .lid = true }); expect(at("leaving"), "Closing the lid answers nothing");
+    step((Input){ .b = true }); expect(at("writing") && !memcmp(&kept, &bottom_screen, sizeof kept), "What was written is still there"); shoot("ink");
+    step((Input){ .a = true }); expect(at("stamping"), "Then it can be stamped");
+    step((Input){ .start = true }); expect(at("stamping"), "Not during the stamp");
+    while (at("stamping")) step((Input){ 0 });
+    step((Input){ .start = true }); step((Input){ .y = true }); expect(at("open"), "Leaving from the ticket");
+    tap(128, 60); expect(!at("open"), "And a new lesson can start");
     printf("practice: %d failed\n", failed);
     return failed != 0;
 }

@@ -49,7 +49,8 @@ Everything works with the stylus. The buttons:
 - **Y** is "Forgot" or "Missed it", and clears the ticket while writing
 - **X** gives a hint, and starts practice from the opening screen while customers are waiting
 - **Y**, **X**, **B** and **A** choose one of four answers, from the upper left to the lower right
-- **START** skips the story, a recipe or the title screen before the recipes, and leaves from the opening screen
+- **START** leaves a lesson, after asking. The answers so far are saved, 10 coins for each customer served are yours, and the rest keep waiting, but it doesn't count as a session.
+- **START** also skips the story, a recipe or the title screen before the recipes, and leaves the game from the opening screen
 - **Closing the lid** while writing stamps the order
 
 ## Files on the SD card, in `srs-trainer`

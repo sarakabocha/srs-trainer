@@ -7,7 +7,7 @@ The trainer as a Nintendo DSi game. Every word is a customer: first you remember
 You need a DSi that starts homebrew from its SD card (TWiLight Menu++).
 
 1. Copy `stall.nds` to the SD card.
-2. Export your words from the web or iPhone app, then run `python3 tools/prepare_words.py export.json words.tsv`.
+2. Export your words from the iPhone app, then run `python3 tools/prepare_words.py export.json words.tsv`.
 3. Make a folder `srs-trainer` at the top of the SD card and put `words.tsv` in it.
 
 Without `words.tsv` the game uses four sample words and saves nothing.
@@ -22,7 +22,7 @@ The next time the game starts, it takes over the words and progress from the iPh
 
 `prepare_words.py` does the second half with a backup from the iPhone app. The iPhone learns nothing about the DSi that way.
 
-With an export from the web app, `words.tsv` only adds words, and the ones the DSi already has keep their progress.
+With an old export from the web app, `words.tsv` only adds words, and the ones the DSi already has keep their progress.
 
 ## Practice
 

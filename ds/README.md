@@ -32,6 +32,17 @@ When there's nothing else to do, **Practice everything** goes through it all, an
 
 - **Remember** and **Write** take the same words, for one round only. Each earns 10 coins a word and counts as a session. Writing leaves review dates alone.
 - **Gossip** and **Hanja** are the two parts described below. Each is only there when it has something to play.
+- **Verbs** is the verb grill, which isn't part of **Practice everything**.
+
+## The verb grill
+
+Conjugation practice with 120 verbs and adjectives and six endings. A round has three parts, which can also be played on their own:
+
+- **Sort the skewers**: drag six verbs to the tray that says what happens to them before 아/어요. Each round has two kinds of irregular verbs, and some that only look irregular.
+- **Grill the verb**: build five forms step by step: the ending, the stem, then the two together. The last one you write yourself.
+- **Rush hour**: ten quick orders with the verbs from before. A customer waits eight seconds, and a little less when you're on a streak.
+
+A missed verb comes again at the end of its part. After that it comes up more often, as do the kinds of verbs and the endings that go badly, and words from your own list. A right answer earns 10 coins, and every fifth in a row during rush hour 10 more. None of it changes a review date or counts as a session.
 
 ## After the last customer
 
@@ -49,6 +60,7 @@ Everything works with the stylus. The buttons:
 - **Y** is "Forgot" or "Missed it", and clears the ticket while writing
 - **X** gives a hint, and starts practice from the opening screen while customers are waiting
 - **Y**, **X**, **B** and **A** choose one of four answers, from the upper left to the lower right
+- **Y**, **X** and **A** put a verb on the left, middle or right tray
 - **START** leaves a lesson, after asking. The answers so far are saved, 10 coins for each customer served are yours, and the rest keep waiting, but it doesn't count as a session.
 - **START** also skips the story, a recipe or the title screen before the recipes, and leaves the game from the opening screen
 - **Closing the lid** while writing stamps the order
@@ -58,6 +70,7 @@ Everything works with the stylus. The buttons:
 - `words.tsv` comes from the Mac. The game only reads it.
 - `story.tsv` is the week's story and the words already solved in "Guess the word". The game only reads it, and does without if it's missing.
 - `progress.tsv` is the progress made on the DSi, saved after every new word and rating.
+- `verbs.tsv` is how the verb grill is going. The iPhone app doesn't read it.
 - `log.tsv` has every answer with its time, for the iPhone app. Don't delete it before you've synced.
 
 ## Build it
@@ -66,8 +79,9 @@ Needs [BlocksDS](https://blocksds.skylyrac.net) in `/opt/wonderful`.
 
 - `make` builds `stall.nds`
 - `make test` checks the review rules, the save files and the word converter
-- `make preview` plays a day on the Mac and saves pictures of the screens, then checks practice of each kind
+- `make preview` plays a day on the Mac and saves pictures of the screens, then checks practice of each kind and the verb grill
 - `python3 tools/bake_recipes.py` after a change to the iPhone app's Hanja lists
+- `python3 tools/bake_verbs.py` after adding a verb to the list in it. The iPhone app's tests compare the forms with its own rules.
 - `python3 tools/bake_art.py` after changing a picture in `art/`
 
 The lettering is [Jua](https://fonts.google.com/specimen/Jua) by Woowahan Brothers, under the SIL Open Font License. The Hanja are from [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), under the same license. Both are converted to small pictures for the game. The license texts are [OFL-Jua.txt](nitrofs/font/OFL-Jua.txt) and [OFL-NotoSansKR.txt](nitrofs/font/OFL-NotoSansKR.txt), and are also inside `stall.nds`.

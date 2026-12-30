@@ -2,6 +2,7 @@
 #include "../source/cook.h"
 #include "../source/store.h"
 #include "../source/story.h"
+#include "../source/verbs.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -202,6 +203,51 @@ int main(int argc, char **argv) {
     CHECK(!story_load(&st, folder));
     gone("story.tsv"); gone("log.tsv");
     library_free(&c);
+
+    // The verb grill: every form is there, no wrong one is also right, and rounds hold together
+    CHECK(verbs_load("nitrofs") && verbs_count() == 120);
+    for (int i = 0; i < verbs_count(); i++) {
+        const Verb *v = verb_at(i);
+        for (int e = 0; e < ENDINGS; e++) {
+            const Form *f = &v->forms[e];
+            CHECK(f->wrong_count >= 3 && f->change >= -1 && f->change < 4 && (f->change < 0 || v->group != REGULAR));
+            for (int w = 0; w < f->wrong_count; w++) for (int k = 0; k < ENDINGS; k++) CHECK(strcmp(f->wrong[w], v->forms[k].ko));
+        }
+    }
+    verb_cue(verb_at(0), 1, text, sizeof text); CHECK(!strcmp(text, "“I got it”"));
+    for (unsigned n = 0; n < 2000; n++) {
+        unsigned seed = n * 7919;
+        Skill two[2];
+        Order o[ORDERS], g[ORDERS], q[ORDERS];
+        round_families(two, &seed); CHECK(two[0] < two[1] && two[1] < FAMILIES);
+        int each[3] = { 0 };
+        CHECK(round_sort(o, two, NULL, &seed) == SORTED);
+        for (int i = 0; i < SORTED; i++) {
+            each[o[i].verb->family == two[0] ? 0 : o[i].verb->family == two[1] ? 1 : 2]++;
+            CHECK(o[i].verb != family_example(two[0]) && o[i].verb != family_example(two[1]) && o[i].verb != family_example(REGULAR));
+            for (int k = 0; k < i; k++) CHECK(o[i].verb != o[k].verb);
+        }
+        CHECK(each[0] == 2 && each[1] == 2 && each[2] == 2);
+        CHECK(round_grill(g, two, o, n % 2 ? SORTED : 0, NULL, &seed) == GRILLED);
+        CHECK(round_rush(q, g, GRILLED, &seed) == RUSHED);
+        for (int i = 0; i < GRILLED; i++) for (int k = 0; k < i; k++) CHECK(g[i].verb != g[k].verb);
+        for (int i = 0; i < RUSHED; i++) {
+            const char *four[4];
+            const Order *a = i < GRILLED ? &g[i] : &q[i];
+            int at = form_choices(a, n % 2, four, &seed); CHECK(!strcmp(four[at], a->verb->forms[a->ending].ko));
+            for (int k = 0; k < 4; k++) for (int m = 0; m < k; m++) CHECK(strcmp(four[k], four[m]));
+            at = ending_choices(a, four, &seed); CHECK(!strcmp(four[at], ending_name(a->ending, a->verb->adjective)));
+            for (int k = 0; k < 4; k++) for (int m = 0; m < k; m++) CHECK(strcmp(four[k], four[m]));
+        }
+    }
+    // What goes badly is kept, also if the power went before the new file had its name
+    verbs_note(verb_at(5), D_VERB, 2, false); CHECK(skill_score(D_VERB) == 40 && ending_score(2) == 40 && verbs_write(folder));
+    CHECK(verbs_load("nitrofs") && skill_score(D_VERB) == 50 && !verb_at(5)->missed);
+    snprintf(x, 300, "%s/verbs.tsv", folder); snprintf(y, 300, "%s/verbs.new", folder); rename(x, y);
+    verbs_read(folder); CHECK(skill_score(D_VERB) == 40 && ending_score(2) == 40 && verb_at(5)->missed == 2);
+    gone("verbs.new"); file("verbs.tsv", "#verbs\t1\nskill\t0\t90\n"); // cut off
+    verbs_load("nitrofs"); verbs_read(folder); CHECK(skill_score(D_VERB) == 50);
+    gone("verbs.tsv");
 
     printf("%d checks, %d failed\n", checked, failed);
     return failed != 0;

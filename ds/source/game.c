@@ -1,4 +1,4 @@
-#include "game.h"
+#include "stall.h"
 #include "cook.h"
 #include "story.h"
 #include <stdio.h>
@@ -7,17 +7,10 @@
 
 Screen top_screen, bottom_screen;
 
-#define INK RGB(0x4A2A26)
-#define SOFT RGB(0x8A5B56)
-#define RED RGB(0xCF3226)
-#define WHITE RGB(0xFFFFFF)
-#define EDGE RGB(0xDB8D8A)
+Picture street, counter, worktop, pan_open, plate[DISHES][3], big[DISHES][3], animal[ANIMALS][3];
+static Picture pan;
 
-enum { ANIMALS = 6, DISHES = 4 };
-typedef enum { NORMAL, HAPPY, PUZZLED } Mood;
-static Picture street, counter, worktop, pan, pan_open, plate[DISHES][3], big[DISHES][3], animal[ANIMALS][3];
-
-typedef enum { OPEN, MEETING, ASKING, RATING, SERVED, WRITING, STAMPING, COMPARING, GOSSIP, KITCHEN, COOKING, COOKED, CLOSED, LEAVING } View;
+typedef enum { OPEN, MEETING, ASKING, RATING, SERVED, WRITING, STAMPING, COMPARING, GOSSIP, KITCHEN, COOKING, COOKED, CLOSED, LEAVING, VERBS } View; // VERBS is all of grill.c
 static View view, paused; // `paused` is what LEAVING goes back to
 static Library library;
 static Session session;
@@ -25,10 +18,11 @@ static Plan day, practice; // `day` is what the stall opens for
 static Setup setup;
 static StoreResult loaded;
 // What this practice is made of. On a day with customers it's always EVERYTHING.
-typedef enum { EVERYTHING, REMEMBER, WRITE_ONLY, GOSSIP_ONLY, HANJA_ONLY } Kind;
+typedef enum { EVERYTHING, REMEMBER, WRITE_ONLY, GOSSIP_ONLY, HANJA_ONLY, VERBS_ONLY } Kind;
 static Kind kind;
 static bool has_gossip, has_recipes; // for the opening screen
-static bool samples, hinted, save_failed, extra, practicing;
+bool save_failed;
+static bool samples, hinted, extra, practicing;
 static int timer, frame, served;     // served: 0 to 2, how full the plate is
 static char served_text[32];
 static int served_count[3], customers; // for the end of the day
@@ -49,15 +43,15 @@ static bool cooked_right;
 
 // MARK: Customers
 
-static unsigned number_of(const Word *w) {
+unsigned number_of(const char *ko) {
     unsigned h = 2166136261u;
-    for (const char *c = w->ko; *c; c++) h = (h ^ (unsigned char)*c) * 16777619u;
+    for (const char *c = ko; *c; c++) h = (h ^ (unsigned char)*c) * 16777619u;
     return h ^ h >> 15;
 }
 
-static int animal_of(const Word *w) { return number_of(w) % ANIMALS; }
+static int animal_of(const Word *w) { return number_of(w->ko) % ANIMALS; }
 // A word always orders the same dish, whichever animal brings it
-static int dish_of(const Word *w) { return number_of(w) / ANIMALS % DISHES; }
+static int dish_of(const Word *w) { return number_of(w->ko) / ANIMALS % DISHES; }
 
 static const Word *current(void) {
     const Card *c = session_card(&session);
@@ -78,7 +72,7 @@ static const char *blanked(const Word *w) {
 
 // MARK: Top screen
 
-static void sign(const char *t) { draw_center(&top_screen, SMALL, 128, 171, t, INK); }
+void sign(const char *t) { draw_center(&top_screen, SMALL, 128, 171, t, INK); }
 
 static bool has_day(void) { return day.review_count + day.fresh_count; }
 
@@ -208,6 +202,7 @@ static void bubble(const Line *lines, int count) {
 static void draw_top(void) {
     Screen *s = &top_screen;
     char t[64];
+    if (view == VERBS) { grill_draw_top(); return; }
     draw_picture(s, &street, 0, 0);
     draw_picture(s, &counter, 0, 159);
     if (view == OPEN) {
@@ -260,7 +255,6 @@ static void draw_top(void) {
 
 // MARK: Bottom screen
 
-typedef struct { int x, y, w, h; } Area;
 static const Area whole = { 8, 8, 240, 176 }, upper = { 8, 8, 240, 132 }, lower = { 8, 146, 240, 38 };
 static const Area thirds[3] = { { 8, 34, 76, 150 }, { 90, 34, 76, 150 }, { 172, 34, 76, 150 } };
 static const Area row3[3] = { { 8, 150, 76, 34 }, { 90, 150, 76, 34 }, { 172, 150, 76, 34 } };
@@ -272,29 +266,32 @@ static const Area skip = { 78, 154, 100, 30 };
 static const Area paper = { 10, 40, 236, 102 };
 
 // Practice of one kind, under the button for all of it. Returns how many there are.
-static int kinds(Kind out[4], Area at[4], Area *all) {
+static int kinds(Kind out[5], Area at[5], Area *all) {
     int n = 0;
     out[n++] = REMEMBER;
     out[n++] = WRITE_ONLY;
     if (has_gossip) out[n++] = GOSSIP_ONLY;
     if (has_recipes) out[n++] = HANJA_ONLY;
-    bool two_rows = n > 2;
-    *all = two_rows ? (Area){ 8, 8, 240, 104 } : upper;
+    out[n++] = VERBS_ONLY;
+    // Three in a row, or two rows with the longer one first
+    int first = n > 3 ? (n + 1) / 2 : n;
+    *all = n > 3 ? (Area){ 8, 8, 240, 104 } : upper;
     for (int i = 0; i < n; i++) {
-        bool alone = i == n - 1 && i % 2 == 0;
-        at[i] = (Area){ i % 2 ? 131 : 8, two_rows ? 115 + i / 2 * 36 : lower.y, alone ? 240 : 117, two_rows ? 33 : lower.h };
+        bool second = i >= first;
+        int in_row = second ? n - first : first, k = second ? i - first : i;
+        at[i] = (Area){ 8 + k * (in_row == 3 ? 82 : 123), n > 3 ? second ? 151 : 115 : lower.y, in_row == 3 ? 76 : 117, n > 3 ? 33 : lower.h };
     }
     return n;
 }
 
 static bool can_hint(void) { const Word *w = current(); return w && *w->hook && !hinted; }
 
-static void button(Area a, const char *t, bool main) {
+void button(Area a, const char *t, bool main) {
     draw_button(&bottom_screen, a.x, a.y, a.w, a.h, main);
     draw_center(&bottom_screen, BUTTON, a.x + a.w / 2, a.y + (a.h - 3 - font_line(BUTTON)) / 2 + 1, t, INK);
 }
 
-static void button_with(Area a, const Picture *p, const char *t, bool main) {
+void button_with(Area a, const Picture *p, const char *t, bool main) {
     draw_button(&bottom_screen, a.x, a.y, a.w, a.h, main);
     int y = a.y + (a.h - p->h - 5 - font_line(BUTTON)) / 2, gap = 5;
     if (y < a.y + 4) { y -= 4; gap = 1; } // a tight fit: the pictures have some air around them
@@ -338,6 +335,7 @@ static void ticket(bool stamped) {
 static void draw_bottom(bool keep_ink) {
     Screen *s = &bottom_screen;
     static Color saved[236 * 102];
+    if (view == VERBS) { grill_draw_bottom(); return; }
     if (keep_ink) for (int y = 0; y < paper.h; y++) memcpy(&saved[y * paper.w], &s->px[(paper.y + y) * WIDTH + paper.x], paper.w * 2);
     draw_picture(s, &worktop, 0, 0);
     switch (view) {
@@ -352,9 +350,9 @@ static void draw_bottom(bool keep_ink) {
             button_with(practice.review_count ? upper : whole, &pan_open, extra ? "Meet new customers" : "Open the stall", true);
             if (practice.review_count) button(lower, "Practice", false);
         } else if (practice.review_count) {
-            static const char *names[] = { [REMEMBER] = "Remember", [WRITE_ONLY] = "Write", [GOSSIP_ONLY] = "Gossip", [HANJA_ONLY] = "Hanja" };
-            Kind which[4];
-            Area at[4], all;
+            static const char *names[] = { [REMEMBER] = "Remember", [WRITE_ONLY] = "Write", [GOSSIP_ONLY] = "Gossip", [HANJA_ONLY] = "Hanja", [VERBS_ONLY] = "Verbs" };
+            Kind which[5];
+            Area at[5], all;
             int n = kinds(which, at, &all);
             button_with(all, &pan_open, "Practice everything", true);
             for (int i = 0; i < n; i++) button(at[i], names[which[i]], false);
@@ -437,6 +435,7 @@ static void draw_bottom(bool keep_ink) {
         button(row2[1], "Keep going", true);
         break;
     }
+    case VERBS: break;
     }
     if (view == STAMPING) {
         draw_fill(s, 0, 0, WIDTH, HEIGHT, RED);
@@ -457,6 +456,15 @@ static void ink_to(int x, int y) {
     ink_x = x;
     ink_y = y;
 }
+
+bool ink(const Input *in) {
+    if (!in->touching) { inked = false; return false; }
+    if (in->touched) { inked = on_paper(in->tx, in->ty); ink_x = in->tx; ink_y = in->ty; }
+    if (inked) ink_to(in->tx, in->ty);
+    return inked;
+}
+
+void ink_lift(void) { inked = false; }
 
 // MARK: The day
 
@@ -496,7 +504,7 @@ static void plan_day(void) {
 
 // MARK: After the last customer
 
-static bool hit(const Input *in, Area a) { return in->touched && in->tx >= a.x && in->tx < a.x + a.w && in->ty >= a.y && in->ty < a.y + a.h; }
+bool hit(const Input *in, Area a) { return in->touched && in->tx >= a.x && in->tx < a.x + a.w && in->ty >= a.y && in->ty < a.y + a.h; }
 
 static void choose_again(void) { memset(tried, 0, sizeof tried); missed = false; }
 
@@ -660,7 +668,7 @@ static void start_session(void) {
 
 // Every answer was saved as it was given. Without its end the lesson counts for no session, and whoever wasn't served is still waiting.
 static void leave_lesson(void) {
-    earn(customers * 10);
+    earn(paused == VERBS ? grill_settle() : customers * 10);
     session_free(&session);
     plan_day();
     view = OPEN;
@@ -675,14 +683,16 @@ static void step_open(const Input *in) {
         return;
     }
     if (!practice.review_count) return;
-    Kind which[4];
-    Area at[4], all;
+    Kind which[5];
+    Area at[5], all;
     int n = kinds(which, at, &all);
     practicing = true;
     if (in->a || hit(in, all)) { start_session(); return; }
     for (int i = 0; i < n; i++) if (hit(in, at[i])) {
         kind = which[i];
-        if (kind == GOSSIP_ONLY) start_gossip(); else if (kind == HANJA_ONLY) start_cooking(); else start_session();
+        if (kind == GOSSIP_ONLY) start_gossip(); else if (kind == HANJA_ONLY) start_cooking();
+        else if (kind == VERBS_ONLY) { grill_open(&library, setup.seed + frame); view = VERBS; }
+        else start_session();
         return;
     }
 }
@@ -712,6 +722,7 @@ bool game_start(const Setup *s) {
         if (samples) loaded = STORE_OK;
     }
     else if (loaded == STORE_OK) story_load(&story, s->card);
+    if (!grill_load(s->art, samples ? NULL : s->card)) return false;
     setup.today = s->time / 86400;
     if (loaded == STORE_OK) plan_day();
     view = OPEN;
@@ -734,7 +745,7 @@ Changes game_step(const Input *in, long time) {
     frame++;
     // The bottom screen is kept while something covers it: the question whether to leave, or the red flash of the stamp
     static Screen aside;
-    if (in->start && view >= MEETING && view <= COMPARING && view != STAMPING) {
+    if (in->start && ((view >= MEETING && view <= COMPARING && view != STAMPING) || (view == VERBS && grill_can_leave()))) {
         aside = bottom_screen;
         paused = view;
         view = LEAVING;
@@ -753,7 +764,7 @@ Changes game_step(const Input *in, long time) {
         view = paused;
         bottom_screen = aside;
         c.bottom = true;
-        c.stay_awake = view == WRITING;
+        c.stay_awake = view == WRITING || (view == VERBS && grill_is_writing());
         return c;
     case MEETING:
         if (in->a || hit(in, whole)) {
@@ -782,10 +793,8 @@ Changes game_step(const Input *in, long time) {
         // The lid closes over the ticket, and the answer above is pressed onto it
         if (in->lid) { view = COMPARING; keep = true; }
         else if (in->a || hit(in, can_hint() ? row3[2] : row2[1])) { view = STAMPING; timer = 30; keep = true; }
-        else if (in->touching && !hint && !clear) {
-            if (in->touched) { inked = on_paper(in->tx, in->ty); ink_x = in->tx; ink_y = in->ty; }
-            if (inked) { ink_to(in->tx, in->ty); c.bottom = true; }
-        } else inked = false;
+        else if (!hint && !clear) c.bottom = ink(in);
+        else ink_lift();
         break;
     case STAMPING:
         if (--timer <= 0) view = COMPARING;
@@ -801,6 +810,16 @@ Changes game_step(const Input *in, long time) {
         break;
     case COOKING: c.top = step_cooking(in); break;
     case COOKED: if (in->a || hit(in, closing_row)) { recipe_at++; open_recipe(); } break;
+    case VERBS: {
+        GrillStep r = grill_step(in);
+        if (r.settle) earn(grill_settle());
+        if (r.closed) { plan_day(); view = OPEN; break; }
+        c.top = r.top;
+        c.bottom = r.bottom;
+        if (!r.draw) { c.stay_awake = grill_is_writing(); return c; }
+        c.top = true;
+        break;
+    }
     case CLOSED:
         if (in->a || hit(in, closing)) { session_free(&session); plan_day(); view = OPEN; }
         break;
@@ -816,13 +835,13 @@ Changes game_step(const Input *in, long time) {
         draw_bottom(keep || (hint && view == WRITING));
         c.top = c.bottom = true;
         inked = false;
-    } else if (frame % 30 == 0 && !in->touching && view != OPEN && view != KITCHEN && view != CLOSED) {
+    } else if (frame % 30 == 0 && !in->touching && view != OPEN && view != KITCHEN && view != CLOSED && view != VERBS) {
         // Not while the pen is down: drawing the top screen costs a frame, which would leave a corner in the line.
         // The title takes too long to draw this often.
         draw_top();
         c.top = true;
     }
-    c.stay_awake = view == WRITING;
+    c.stay_awake = view == WRITING || (view == VERBS && grill_is_writing());
     c.quit = before == OPEN && view == OPEN && in->start; // not when START has just skipped back to it
     return c;
 }
@@ -831,5 +850,5 @@ const Library *game_library(void) { return &library; }
 
 const char *game_view(void) {
     static const char *names[] = { "open", "meeting", "asking", "rating", "served", "writing", "stamping", "comparing", "gossip", "kitchen", "cooking", "cooked", "closed", "leaving" };
-    return names[view];
+    return view == VERBS ? grill_view() : names[view];
 }

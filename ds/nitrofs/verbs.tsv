@@ -1,0 +1,842 @@
+#grill	1	120
+verb	받다	reg	d	v	I	get it	got it	get it
+form	받아요	0	받	After ㅏ or ㅗ, it’s 아	발아요	받어요	받으요	받요
+form	받았어요	0	받	After ㅏ or ㅗ, it’s 아	발았어요	받었어요	받았요	받았서요
+form	받으면	0	받	After a consonant, add 으	발으면	받면	받아면	받는면
+form	받을 거예요	0	받	After a consonant, add 으	발을 거예요	받 거예요	받아 거예요	받은 거예요
+form	받고	0	받	고 goes straight onto the stem	발고	받으고	받아고	받는고
+form	받는데	0	받	An action takes 는데	받은데	받으는데	받아는데	받어는데
+verb	닫다	reg	d	v	I	close it	closed it	close it
+form	닫아요	0	닫	After ㅏ or ㅗ, it’s 아	달아요	닫어요	닫으요	닫요
+form	닫았어요	0	닫	After ㅏ or ㅗ, it’s 아	달았어요	닫었어요	닫았요	닫았서요
+form	닫으면	0	닫	After a consonant, add 으	달으면	닫면	닫아면	닫는면
+form	닫을 거예요	0	닫	After a consonant, add 으	달을 거예요	닫 거예요	닫아 거예요	닫은 거예요
+form	닫고	0	닫	고 goes straight onto the stem	달고	닫으고	닫아고	닫는고
+form	닫는데	0	닫	An action takes 는데	닫은데	닫으는데	닫아는데	닫어는데
+verb	믿다	reg	d	v	I	believe it	believed it	believe it
+form	믿어요	0	믿	After any vowel but ㅏ or ㅗ, it’s 어	밀어요	믿아요	믿으요	믿요
+form	믿었어요	0	믿	After any vowel but ㅏ or ㅗ, it’s 어	밀었어요	믿았어요	믿었요	믿었서요
+form	믿으면	0	믿	After a consonant, add 으	밀으면	믿면	믿어면	믿는면
+form	믿을 거예요	0	믿	After a consonant, add 으	밀을 거예요	믿 거예요	믿어 거예요	믿은 거예요
+form	믿고	0	믿	고 goes straight onto the stem	밀고	믿으고	믿어고	믿는고
+form	믿는데	0	믿	An action takes 는데	믿은데	믿으는데	믿어는데
+verb	얻다	reg	d	v	I	obtain it	obtained it	obtain it
+form	얻어요	0	얻	After any vowel but ㅏ or ㅗ, it’s 어	얼어요	얻아요	얻으요	얻요
+form	얻었어요	0	얻	After any vowel but ㅏ or ㅗ, it’s 어	얼었어요	얻았어요	얻었요	얻었서요
+form	얻으면	0	얻	After a consonant, add 으	얼으면	얻면	얻어면	얻는면
+form	얻을 거예요	0	얻	After a consonant, add 으	얼을 거예요	얻 거예요	얻어 거예요	얻은 거예요
+form	얻고	0	얻	고 goes straight onto the stem	얼고	얻으고	얻어고	얻는고
+form	얻는데	0	얻	An action takes 는데	얻은데	얻으는데	얻어는데
+verb	쏟다	reg	d	v	I	spill it	spilled it	spill it
+form	쏟아요	0	쏟	After ㅏ or ㅗ, it’s 아	쏠아요	쏟어요	쏟으요	쏟요
+form	쏟았어요	0	쏟	After ㅏ or ㅗ, it’s 아	쏠았어요	쏟었어요	쏟았요	쏟았서요
+form	쏟으면	0	쏟	After a consonant, add 으	쏠으면	쏟면	쏟아면	쏟는면
+form	쏟을 거예요	0	쏟	After a consonant, add 으	쏠을 거예요	쏟 거예요	쏟아 거예요	쏟은 거예요
+form	쏟고	0	쏟	고 goes straight onto the stem	쏠고	쏟으고	쏟아고	쏟는고
+form	쏟는데	0	쏟	An action takes 는데	쏟은데	쏟으는데	쏟아는데	쏟어는데
+verb	입다	reg	b	v	I	wear it	wore it	wear it
+form	입어요	0	입	After any vowel but ㅏ or ㅗ, it’s 어	이워요	입아요	입으요	입요
+form	입었어요	0	입	After any vowel but ㅏ or ㅗ, it’s 어	이웠어요	입았어요	입었요	입었서요
+form	입으면	0	입	After a consonant, add 으	이우면	입면	입어면	입는면
+form	입을 거예요	0	입	After a consonant, add 으	이울 거예요	입 거예요	입어 거예요	입은 거예요
+form	입고	0	입	고 goes straight onto the stem	이우고	입으고	입어고	입는고
+form	입는데	0	입	An action takes 는데	입은데	입으는데	입어는데
+verb	잡다	reg	b	v	I	catch it	caught it	catch it
+form	잡아요	0	잡	After ㅏ or ㅗ, it’s 아	자워요	잡어요	잡으요	잡요
+form	잡았어요	0	잡	After ㅏ or ㅗ, it’s 아	자웠어요	잡었어요	잡았요	잡았서요
+form	잡으면	0	잡	After a consonant, add 으	자우면	잡면	잡아면	잡는면
+form	잡을 거예요	0	잡	After a consonant, add 으	자울 거예요	잡 거예요	잡아 거예요	잡은 거예요
+form	잡고	0	잡	고 goes straight onto the stem	자우고	잡으고	잡아고	잡는고
+form	잡는데	0	잡	An action takes 는데	잡은데	잡으는데	잡아는데	잡어는데
+verb	뽑다	reg	b	v	I	pull it out	pulled it out	pull it out
+form	뽑아요	0	뽑	After ㅏ or ㅗ, it’s 아	뽀워요	뽑어요	뽑으요	뽑요
+form	뽑았어요	0	뽑	After ㅏ or ㅗ, it’s 아	뽀웠어요	뽑었어요	뽑았요	뽑았서요
+form	뽑으면	0	뽑	After a consonant, add 으	뽀우면	뽑면	뽑아면	뽑는면
+form	뽑을 거예요	0	뽑	After a consonant, add 으	뽀울 거예요	뽑 거예요	뽑아 거예요	뽑은 거예요
+form	뽑고	0	뽑	고 goes straight onto the stem	뽀우고	뽑으고	뽑아고	뽑는고
+form	뽑는데	0	뽑	An action takes 는데	뽑은데	뽑으는데	뽑아는데	뽑어는데
+verb	씹다	reg	b	v	I	chew it	chewed it	chew it
+form	씹어요	0	씹	After any vowel but ㅏ or ㅗ, it’s 어	씨워요	씹아요	씹으요	씹요
+form	씹었어요	0	씹	After any vowel but ㅏ or ㅗ, it’s 어	씨웠어요	씹았어요	씹었요	씹었서요
+form	씹으면	0	씹	After a consonant, add 으	씨우면	씹면	씹어면	씹는면
+form	씹을 거예요	0	씹	After a consonant, add 으	씨울 거예요	씹 거예요	씹어 거예요	씹은 거예요
+form	씹고	0	씹	고 goes straight onto the stem	씨우고	씹으고	씹어고	씹는고
+form	씹는데	0	씹	An action takes 는데	씹은데	씹으는데	씹어는데
+verb	접다	reg	b	v	I	fold it	folded it	fold it
+form	접어요	0	접	After any vowel but ㅏ or ㅗ, it’s 어	저워요	접아요	접으요	접요
+form	접었어요	0	접	After any vowel but ㅏ or ㅗ, it’s 어	저웠어요	접았어요	접었요	접었서요
+form	접으면	0	접	After a consonant, add 으	저우면	접면	접어면	접는면
+form	접을 거예요	0	접	After a consonant, add 으	저울 거예요	접 거예요	접어 거예요	접은 거예요
+form	접고	0	접	고 goes straight onto the stem	저우고	접으고	접어고	접는고
+form	접는데	0	접	An action takes 는데	접은데	접으는데	접어는데
+verb	좁다	reg	b	a	it	narrow	narrow	narrow
+form	좁아요	0	좁	After ㅏ or ㅗ, it’s 아	조워요	좁어요	좁으요	좁요
+form	좁았어요	0	좁	After ㅏ or ㅗ, it’s 아	조웠어요	좁었어요	좁았요	좁았서요
+form	좁으면	0	좁	After a consonant, add 으	조우면	좁면	좁아면	좁는면
+form	좁을 거예요	0	좁	After a consonant, add 으	조울 거예요	좁 거예요	좁아 거예요	좁은 거예요
+form	좁고	0	좁	고 goes straight onto the stem	조우고	좁으고	좁아고	좁는고
+form	좁은데	0	좁	A description takes 은데 after a consonant	조운데	좁는데	좁으는데	좁아는데
+verb	웃다	reg	s	v	I	laugh	laughed	laugh
+form	웃어요	0	웃	After any vowel but ㅏ or ㅗ, it’s 어	우어요	웃아요	웃으요	웃요
+form	웃었어요	0	웃	After any vowel but ㅏ or ㅗ, it’s 어	우었어요	웃았어요	웃었요	웃었서요
+form	웃으면	0	웃	After a consonant, add 으	우으면	웃면	웃어면	웃는면
+form	웃을 거예요	0	웃	After a consonant, add 으	우을 거예요	웃 거예요	웃어 거예요	웃은 거예요
+form	웃고	0	웃	고 goes straight onto the stem	우고	웃으고	웃어고	웃는고
+form	웃는데	0	웃	An action takes 는데	웃은데	웃으는데	웃어는데
+verb	씻다	reg	s	v	I	wash it	washed it	wash it
+form	씻어요	0	씻	After any vowel but ㅏ or ㅗ, it’s 어	씨어요	씻아요	씻으요	씻요
+form	씻었어요	0	씻	After any vowel but ㅏ or ㅗ, it’s 어	씨었어요	씻았어요	씻었요	씻었서요
+form	씻으면	0	씻	After a consonant, add 으	씨으면	씻면	씻어면	씻는면
+form	씻을 거예요	0	씻	After a consonant, add 으	씨을 거예요	씻 거예요	씻어 거예요	씻은 거예요
+form	씻고	0	씻	고 goes straight onto the stem	씨고	씻으고	씻어고	씻는고
+form	씻는데	0	씻	An action takes 는데	씻은데	씻으는데	씻어는데
+verb	벗다	reg	s	v	I	take it off	took it off	take it off
+form	벗어요	0	벗	After any vowel but ㅏ or ㅗ, it’s 어	버어요	벗아요	벗으요	벗요
+form	벗었어요	0	벗	After any vowel but ㅏ or ㅗ, it’s 어	버었어요	벗았어요	벗었요	벗었서요
+form	벗으면	0	벗	After a consonant, add 으	버으면	벗면	벗어면	벗는면
+form	벗을 거예요	0	벗	After a consonant, add 으	버을 거예요	벗 거예요	벗어 거예요	벗은 거예요
+form	벗고	0	벗	고 goes straight onto the stem	버고	벗으고	벗어고	벗는고
+form	벗는데	0	벗	An action takes 는데	벗은데	벗으는데	벗어는데
+verb	좋다	reg	h	a	it	good	good	good
+form	좋아요	0	좋	After ㅏ or ㅗ, it’s 아	재요	좋어요	좋으요	좋요
+form	좋았어요	0	좋	After ㅏ or ㅗ, it’s 아	쟀어요	좋었어요	좋았요	좋았서요
+form	좋으면	0	좋	After a consonant, add 으	조면	좋면	좋아면	좋는면
+form	좋을 거예요	0	좋	After a consonant, add 으	졸 거예요	좋 거예요	좋아 거예요	좋은 거예요
+form	좋고	0	좋	고 goes straight onto the stem	조고	좋으고	좋아고	좋는고
+form	좋은데	0	좋	A description takes 은데 after a consonant	존데	좋는데	좋으는데	좋아는데
+verb	넣다	reg	h	v	I	insert it	inserted it	insert it
+form	넣어요	0	넣	After any vowel but ㅏ or ㅗ, it’s 어	내요	넣아요	넣으요	넣요
+form	넣었어요	0	넣	After any vowel but ㅏ or ㅗ, it’s 어	냈어요	넣았어요	넣었요	넣었서요
+form	넣으면	0	넣	After a consonant, add 으	너면	넣면	넣어면	넣는면
+form	넣을 거예요	0	넣	After a consonant, add 으	널 거예요	넣 거예요	넣어 거예요	넣은 거예요
+form	넣고	0	넣	고 goes straight onto the stem	너고	넣으고	넣어고	넣는고
+form	넣는데	0	넣	An action takes 는데	넣은데	넣으는데	넣어는데
+verb	놓다	reg	h	v	I	place it	placed it	place it
+form	놓아요	0	놓	After ㅏ or ㅗ, it’s 아	내요	놓어요	놓으요	놓요
+form	놓았어요	0	놓	After ㅏ or ㅗ, it’s 아	냈어요	놓었어요	놓았요	놓았서요
+form	놓으면	0	놓	After a consonant, add 으	노면	놓면	놓아면	놓는면
+form	놓을 거예요	0	놓	After a consonant, add 으	놀 거예요	놓 거예요	놓아 거예요	놓은 거예요
+form	놓고	0	놓	고 goes straight onto the stem	노고	놓으고	놓아고	놓는고
+form	놓는데	0	놓	An action takes 는데	놓은데	놓으는데	놓아는데	놓어는데
+verb	쌓다	reg	h	v	I	stack it	stacked it	stack it
+form	쌓아요	0	쌓	After ㅏ or ㅗ, it’s 아	쌔요	쌓어요	쌓으요	쌓요
+form	쌓았어요	0	쌓	After ㅏ or ㅗ, it’s 아	쌨어요	쌓었어요	쌓았요	쌓았서요
+form	쌓으면	0	쌓	After a consonant, add 으	싸면	쌓면	쌓아면	쌓는면
+form	쌓을 거예요	0	쌓	After a consonant, add 으	쌀 거예요	쌓 거예요	쌓아 거예요	쌓은 거예요
+form	쌓고	0	쌓	고 goes straight onto the stem	싸고	쌓으고	쌓아고	쌓는고
+form	쌓는데	0	쌓	An action takes 는데	쌓은데	쌓으는데	쌓아는데	쌓어는데
+verb	먹다	reg	-	v	I	eat it	ate it	eat it
+form	먹어요	-1	먹	After any vowel but ㅏ or ㅗ, it’s 어	먹아요	먹으요	먹요
+form	먹었어요	-1	먹	After any vowel but ㅏ or ㅗ, it’s 어	먹았어요	먹었요	먹었서요	먹으었어요
+form	먹으면	-1	먹	After a consonant, add 으	먹면	먹어면	먹는면
+form	먹을 거예요	-1	먹	After a consonant, add 으	먹 거예요	먹어 거예요	먹은 거예요
+form	먹고	-1	먹	고 goes straight onto the stem	먹으고	먹어고	먹는고
+form	먹는데	-1	먹	An action takes 는데	먹은데	먹으는데	먹어는데
+verb	앉다	reg	-	v	I	sit	sat	sit
+form	앉아요	-1	앉	After ㅏ or ㅗ, it’s 아	앉어요	앉으요	앉요
+form	앉았어요	-1	앉	After ㅏ or ㅗ, it’s 아	앉었어요	앉았요	앉았서요	앉으었어요
+form	앉으면	-1	앉	After a consonant, add 으	앉면	앉아면	앉는면	앉어면
+form	앉을 거예요	-1	앉	After a consonant, add 으	앉 거예요	앉아 거예요	앉은 거예요	앉어 거예요
+form	앉고	-1	앉	고 goes straight onto the stem	앉으고	앉아고	앉는고
+form	앉는데	-1	앉	An action takes 는데	앉은데	앉으는데	앉아는데	앉어는데
+verb	찾다	reg	-	v	I	find it	found it	find it
+form	찾아요	-1	찾	After ㅏ or ㅗ, it’s 아	찾어요	찾으요	찾요
+form	찾았어요	-1	찾	After ㅏ or ㅗ, it’s 아	찾었어요	찾았요	찾았서요	찾으었어요
+form	찾으면	-1	찾	After a consonant, add 으	찾면	찾아면	찾는면	찾어면
+form	찾을 거예요	-1	찾	After a consonant, add 으	찾 거예요	찾아 거예요	찾은 거예요	찾어 거예요
+form	찾고	-1	찾	고 goes straight onto the stem	찾으고	찾아고	찾는고
+form	찾는데	-1	찾	An action takes 는데	찾은데	찾으는데	찾아는데	찾어는데
+verb	신다	reg	-	v	I	wear shoes	wore shoes	wear shoes
+form	신어요	-1	신	After any vowel but ㅏ or ㅗ, it’s 어	신아요	신으요	신요
+form	신었어요	-1	신	After any vowel but ㅏ or ㅗ, it’s 어	신았어요	신었요	신었서요	신으었어요
+form	신으면	-1	신	After a consonant, add 으	신면	신어면	신는면
+form	신을 거예요	-1	신	After a consonant, add 으	신 거예요	신어 거예요	신은 거예요
+form	신고	-1	신	고 goes straight onto the stem	신으고	신어고	신는고
+form	신는데	-1	신	An action takes 는데	신은데	신으는데	신어는데
+verb	남다	reg	-	v	I	stay behind	stayed behind	stay behind
+form	남아요	-1	남	After ㅏ or ㅗ, it’s 아	남어요	남으요	남요
+form	남았어요	-1	남	After ㅏ or ㅗ, it’s 아	남었어요	남았요	남았서요	남으었어요
+form	남으면	-1	남	After a consonant, add 으	남면	남아면	남는면	남어면
+form	남을 거예요	-1	남	After a consonant, add 으	남 거예요	남아 거예요	남은 거예요	남어 거예요
+form	남고	-1	남	고 goes straight onto the stem	남으고	남아고	남는고
+form	남는데	-1	남	An action takes 는데	남은데	남으는데	남아는데	남어는데
+verb	참다	reg	-	v	I	endure it	endured it	endure it
+form	참아요	-1	참	After ㅏ or ㅗ, it’s 아	참어요	참으요	참요
+form	참았어요	-1	참	After ㅏ or ㅗ, it’s 아	참었어요	참았요	참았서요	참으었어요
+form	참으면	-1	참	After a consonant, add 으	참면	참아면	참는면	참어면
+form	참을 거예요	-1	참	After a consonant, add 으	참 거예요	참아 거예요	참은 거예요	참어 거예요
+form	참고	-1	참	고 goes straight onto the stem	참으고	참아고	참는고
+form	참는데	-1	참	An action takes 는데	참은데	참으는데	참아는데	참어는데
+verb	넘다	reg	-	v	I	go over it	went over it	go over it
+form	넘어요	-1	넘	After any vowel but ㅏ or ㅗ, it’s 어	넘아요	넘으요	넘요
+form	넘었어요	-1	넘	After any vowel but ㅏ or ㅗ, it’s 어	넘았어요	넘었요	넘었서요	넘으었어요
+form	넘으면	-1	넘	After a consonant, add 으	넘면	넘어면	넘는면
+form	넘을 거예요	-1	넘	After a consonant, add 으	넘 거예요	넘어 거예요	넘은 거예요
+form	넘고	-1	넘	고 goes straight onto the stem	넘으고	넘어고	넘는고
+form	넘는데	-1	넘	An action takes 는데	넘은데	넘으는데	넘어는데
+verb	찍다	reg	-	v	I	take photos	took photos	take photos
+form	찍어요	-1	찍	After any vowel but ㅏ or ㅗ, it’s 어	찍아요	찍으요	찍요
+form	찍었어요	-1	찍	After any vowel but ㅏ or ㅗ, it’s 어	찍았어요	찍었요	찍었서요	찍으었어요
+form	찍으면	-1	찍	After a consonant, add 으	찍면	찍어면	찍는면
+form	찍을 거예요	-1	찍	After a consonant, add 으	찍 거예요	찍어 거예요	찍은 거예요
+form	찍고	-1	찍	고 goes straight onto the stem	찍으고	찍어고	찍는고
+form	찍는데	-1	찍	An action takes 는데	찍은데	찍으는데	찍어는데
+verb	깎다	reg	-	v	I	peel it	peeled it	peel it
+form	깎아요	-1	깎	After ㅏ or ㅗ, it’s 아	깎어요	깎으요	깎요
+form	깎았어요	-1	깎	After ㅏ or ㅗ, it’s 아	깎었어요	깎았요	깎았서요	깎으었어요
+form	깎으면	-1	깎	After a consonant, add 으	깎면	깎아면	깎는면	깎어면
+form	깎을 거예요	-1	깎	After a consonant, add 으	깎 거예요	깎아 거예요	깎은 거예요	깎어 거예요
+form	깎고	-1	깎	고 goes straight onto the stem	깎으고	깎아고	깎는고
+form	깎는데	-1	깎	An action takes 는데	깎은데	깎으는데	깎아는데	깎어는데
+verb	볶다	reg	-	v	I	stir-fry it	stir-fried it	stir-fry it
+form	볶아요	-1	볶	After ㅏ or ㅗ, it’s 아	볶어요	볶으요	볶요
+form	볶았어요	-1	볶	After ㅏ or ㅗ, it’s 아	볶었어요	볶았요	볶았서요	볶으었어요
+form	볶으면	-1	볶	After a consonant, add 으	볶면	볶아면	볶는면	볶어면
+form	볶을 거예요	-1	볶	After a consonant, add 으	볶 거예요	볶아 거예요	볶은 거예요	볶어 거예요
+form	볶고	-1	볶	고 goes straight onto the stem	볶으고	볶아고	볶는고
+form	볶는데	-1	볶	An action takes 는데	볶은데	볶으는데	볶아는데	볶어는데
+verb	묶다	reg	-	v	I	tie it	tied it	tie it
+form	묶어요	-1	묶	After any vowel but ㅏ or ㅗ, it’s 어	묶아요	묶으요	묶요
+form	묶었어요	-1	묶	After any vowel but ㅏ or ㅗ, it’s 어	묶았어요	묶었요	묶었서요	묶으었어요
+form	묶으면	-1	묶	After a consonant, add 으	묶면	묶어면	묶는면
+form	묶을 거예요	-1	묶	After a consonant, add 으	묶 거예요	묶어 거예요	묶은 거예요
+form	묶고	-1	묶	고 goes straight onto the stem	묶으고	묶어고	묶는고
+form	묶는데	-1	묶	An action takes 는데	묶은데	묶으는데	묶어는데
+verb	작다	reg	-	a	it	small	small	small
+form	작아요	-1	작	After ㅏ or ㅗ, it’s 아	작어요	작으요	작요
+form	작았어요	-1	작	After ㅏ or ㅗ, it’s 아	작었어요	작았요	작았서요	작으었어요
+form	작으면	-1	작	After a consonant, add 으	작면	작아면	작는면	작어면
+form	작을 거예요	-1	작	After a consonant, add 으	작 거예요	작아 거예요	작은 거예요	작어 거예요
+form	작고	-1	작	고 goes straight onto the stem	작으고	작아고	작는고
+form	작은데	-1	작	A description takes 은데 after a consonant	작는데	작으는데	작아는데	작어는데
+verb	짧다	reg	-	a	it	short	short	short
+form	짧아요	-1	짧	After ㅏ or ㅗ, it’s 아	짧어요	짧으요	짧요
+form	짧았어요	-1	짧	After ㅏ or ㅗ, it’s 아	짧었어요	짧았요	짧았서요	짧으었어요
+form	짧으면	-1	짧	After a consonant, add 으	짧면	짧아면	짧는면	짧어면
+form	짧을 거예요	-1	짧	After a consonant, add 으	짧 거예요	짧아 거예요	짧은 거예요	짧어 거예요
+form	짧고	-1	짧	고 goes straight onto the stem	짧으고	짧아고	짧는고
+form	짧은데	-1	짧	A description takes 은데 after a consonant	짧는데	짧으는데	짧아는데	짧어는데
+verb	높다	reg	-	a	it	high	high	high
+form	높아요	-1	높	After ㅏ or ㅗ, it’s 아	높어요	높으요	높요
+form	높았어요	-1	높	After ㅏ or ㅗ, it’s 아	높었어요	높았요	높았서요	높으었어요
+form	높으면	-1	높	After a consonant, add 으	높면	높아면	높는면	높어면
+form	높을 거예요	-1	높	After a consonant, add 으	높 거예요	높아 거예요	높은 거예요	높어 거예요
+form	높고	-1	높	고 goes straight onto the stem	높으고	높아고	높는고
+form	높은데	-1	높	A description takes 은데 after a consonant	높는데	높으는데	높아는데	높어는데
+verb	낮다	reg	-	a	it	low	low	low
+form	낮아요	-1	낮	After ㅏ or ㅗ, it’s 아	낮어요	낮으요	낮요
+form	낮았어요	-1	낮	After ㅏ or ㅗ, it’s 아	낮었어요	낮았요	낮았서요	낮으었어요
+form	낮으면	-1	낮	After a consonant, add 으	낮면	낮아면	낮는면	낮어면
+form	낮을 거예요	-1	낮	After a consonant, add 으	낮 거예요	낮아 거예요	낮은 거예요	낮어 거예요
+form	낮고	-1	낮	고 goes straight onto the stem	낮으고	낮아고	낮는고
+form	낮은데	-1	낮	A description takes 은데 after a consonant	낮는데	낮으는데	낮아는데	낮어는데
+verb	맑다	reg	-	a	it	clear	clear	clear
+form	맑아요	-1	맑	After ㅏ or ㅗ, it’s 아	맑어요	맑으요	맑요
+form	맑았어요	-1	맑	After ㅏ or ㅗ, it’s 아	맑었어요	맑았요	맑았서요	맑으었어요
+form	맑으면	-1	맑	After a consonant, add 으	맑면	맑아면	맑는면	맑어면
+form	맑을 거예요	-1	맑	After a consonant, add 으	맑 거예요	맑아 거예요	맑은 거예요	맑어 거예요
+form	맑고	-1	맑	고 goes straight onto the stem	맑으고	맑아고	맑는고
+form	맑은데	-1	맑	A description takes 은데 after a consonant	맑는데	맑으는데	맑아는데	맑어는데
+verb	얇다	reg	-	a	it	thin	thin	thin
+form	얇아요	-1	얇	After ㅏ or ㅗ, it’s 아	얇어요	얇으요	얇요
+form	얇았어요	-1	얇	After ㅏ or ㅗ, it’s 아	얇었어요	얇았요	얇았서요	얇으었어요
+form	얇으면	-1	얇	After a consonant, add 으	얇면	얇아면	얇는면	얇어면
+form	얇을 거예요	-1	얇	After a consonant, add 으	얇 거예요	얇아 거예요	얇은 거예요	얇어 거예요
+form	얇고	-1	얇	고 goes straight onto the stem	얇으고	얇아고	얇는고
+form	얇은데	-1	얇	A description takes 은데 after a consonant	얇는데	얇으는데	얇아는데	얇어는데
+verb	가다	vow	-	v	I	go	went	go
+form	가요	-1	가	ㅏ and 아 merge into ㅏ	가어요	거요	가아요
+form	갔어요	-1	가	ㅏ and 아 merge into ㅏ	가었어요	겄어요	가았어요	갔서요
+form	가면	-1	가	After a vowel, there’s no 으	가으면	가는면	가어면
+form	갈 거예요	-1	가	After a vowel, there’s no 으	가을 거예요	가 거예요	가은 거예요	가어 거예요
+form	가고	-1	가	고 goes straight onto the stem	가으고	가아고	가는고
+form	가는데	-1	가	An action takes 는데	간데	가으는데	가은데	가어는데
+verb	오다	vow	-	v	I	come	came	come
+form	와요	-1	오	ㅗ and 아 make ㅘ	오어요	워요	아요	오요
+form	왔어요	-1	오	ㅗ and 아 make ㅘ	오었어요	웠어요	았어요	왔서요
+form	오면	-1	오	After a vowel, there’s no 으	오으면	와면	오는면	오어면
+form	올 거예요	-1	오	After a vowel, there’s no 으	오을 거예요	오 거예요	와 거예요	오은 거예요
+form	오고	-1	오	고 goes straight onto the stem	오으고	오아고	오는고
+form	오는데	-1	오	An action takes 는데	온데	오으는데	와는데	오은데
+verb	보다	vow	-	v	I	see it	saw it	see it
+form	봐요	-1	보	ㅗ and 아 make ㅘ	보어요	붜요	바요	보요
+form	봤어요	-1	보	ㅗ and 아 make ㅘ	보었어요	붰어요	봤서요	보으었어요
+form	보면	-1	보	After a vowel, there’s no 으	보으면	봐면	보는면	보어면
+form	볼 거예요	-1	보	After a vowel, there’s no 으	보을 거예요	보 거예요	봐 거예요	보은 거예요
+form	보고	-1	보	고 goes straight onto the stem	보으고	보아고	보는고
+form	보는데	-1	보	An action takes 는데	본데	보으는데	봐는데	보은데
+verb	마시다	vow	-	v	I	drink it	drank it	drink it
+form	마셔요	-1	마시	ㅣ and 어 make ㅕ	마시아요	마샤요	마서요	마시요
+form	마셨어요	-1	마시	ㅣ and 어 make ㅕ	마시았어요	마섰어요	마셨서요	마시으었어요
+form	마시면	-1	마시	After a vowel, there’s no 으	마시으면	마셔면	마시는면	마시어면
+form	마실 거예요	-1	마시	After a vowel, there’s no 으	마시을 거예요	마시 거예요	마셔 거예요	마시은 거예요
+form	마시고	-1	마시	고 goes straight onto the stem	마시으고	마시어고	마시는고
+form	마시는데	-1	마시	An action takes 는데	마신데	마시으는데	마셔는데	마시은데
+verb	배우다	vow	-	v	I	learn it	learned it	learn it
+form	배워요	-1	배우	ㅜ and 어 make ㅝ	배우아요	배와요	배어요	배우요
+form	배웠어요	-1	배우	ㅜ and 어 make ㅝ	배우았어요	배왔어요	배었어요	배웠서요
+form	배우면	-1	배우	After a vowel, there’s no 으	배우으면	배워면	배우는면	배우어면
+form	배울 거예요	-1	배우	After a vowel, there’s no 으	배우을 거예요	배우 거예요	배워 거예요	배우은 거예요
+form	배우고	-1	배우	고 goes straight onto the stem	배우으고	배우어고	배우는고
+form	배우는데	-1	배우	An action takes 는데	배운데	배우으는데	배워는데	배우은데
+verb	주다	vow	-	v	I	give it	gave it	give it
+form	줘요	-1	주	ㅜ and 어 make ㅝ	주아요	좌요	저요	주요
+form	줬어요	-1	주	ㅜ and 어 make ㅝ	주았어요	줬서요	주으었어요
+form	주면	-1	주	After a vowel, there’s no 으	주으면	줘면	주는면	주어면
+form	줄 거예요	-1	주	After a vowel, there’s no 으	주을 거예요	주 거예요	줘 거예요	주은 거예요
+form	주고	-1	주	고 goes straight onto the stem	주으고	주어고	주는고
+form	주는데	-1	주	An action takes 는데	준데	주으는데	줘는데	주은데
+verb	기다리다	vow	-	v	I	wait	waited	wait
+form	기다려요	-1	기다리	ㅣ and 어 make ㅕ	기다리아요	기다랴요	기다러요	기다리요
+form	기다렸어요	-1	기다리	ㅣ and 어 make ㅕ	기다리았어요	기다렀어요	기다렸서요	기다리으었어요
+form	기다리면	-1	기다리	After a vowel, there’s no 으	기다리으면	기다려면	기다리는면	기다리어면
+form	기다릴 거예요	-1	기다리	After a vowel, there’s no 으	기다리을 거예요	기다리 거예요	기다려 거예요	기다리은 거예요
+form	기다리고	-1	기다리	고 goes straight onto the stem	기다리으고	기다리어고	기다리는고
+form	기다리는데	-1	기다리	An action takes 는데	기다린데	기다리으는데	기다려는데	기다리은데
+verb	가르치다	vow	-	v	I	teach	taught	teach
+form	가르쳐요	-1	가르치	ㅣ and 어 make ㅕ	가르치아요	가르챠요	가르처요	가르치요
+form	가르쳤어요	-1	가르치	ㅣ and 어 make ㅕ	가르치았어요	가르첬어요	가르쳤서요	가르치으었어요
+form	가르치면	-1	가르치	After a vowel, there’s no 으	가르치으면	가르쳐면	가르치는면	가르치어면
+form	가르칠 거예요	-1	가르치	After a vowel, there’s no 으	가르치을 거예요	가르치 거예요	가르쳐 거예요	가르치은 거예요
+form	가르치고	-1	가르치	고 goes straight onto the stem	가르치으고	가르치어고	가르치는고
+form	가르치는데	-1	가르치	An action takes 는데	가르친데	가르치으는데	가르쳐는데	가르치은데
+verb	하다	vow	-	v	I	do it	did it	do it
+form	해요	-1	하	하 becomes 해	하아요	허요	하요	하어요
+form	했어요	-1	하	하 becomes 해	하았어요	하었어요	했서요	하으었어요
+form	하면	-1	하	After a vowel, there’s no 으	하으면	해면	하는면	하어면
+form	할 거예요	-1	하	After a vowel, there’s no 으	하을 거예요	하 거예요	해 거예요	하은 거예요
+form	하고	-1	하	고 goes straight onto the stem	하으고	하아고	하는고
+form	하는데	-1	하	An action takes 는데	한데	하으는데	해는데	하은데
+verb	공부하다	vow	-	v	I	study	studied	study
+form	공부해요	-1	공부하	하 becomes 해	공부하아요	공부허요	공부하요	공부하어요
+form	공부했어요	-1	공부하	하 becomes 해	공부하았어요	공부하었어요	공부했서요	공부하으었어요
+form	공부하면	-1	공부하	After a vowel, there’s no 으	공부하으면	공부해면	공부하는면	공부하어면
+form	공부할 거예요	-1	공부하	After a vowel, there’s no 으	공부하을 거예요	공부하 거예요	공부해 거예요	공부하은 거예요
+form	공부하고	-1	공부하	고 goes straight onto the stem	공부하으고	공부하아고	공부하는고
+form	공부하는데	-1	공부하	An action takes 는데	공부한데	공부하으는데	공부해는데	공부하은데
+verb	일하다	vow	-	v	I	work	worked	work
+form	일해요	-1	일하	하 becomes 해	일하아요	일허요	일하요	일하어요
+form	일했어요	-1	일하	하 becomes 해	일하았어요	일하었어요	일했서요	일하으었어요
+form	일하면	-1	일하	After a vowel, there’s no 으	일하으면	일해면	일하는면	일하어면
+form	일할 거예요	-1	일하	After a vowel, there’s no 으	일하을 거예요	일하 거예요	일해 거예요	일하은 거예요
+form	일하고	-1	일하	고 goes straight onto the stem	일하으고	일하아고	일하는고
+form	일하는데	-1	일하	An action takes 는데	일한데	일하으는데	일해는데	일하은데
+verb	되다	vow	-	v	I	become one	became one	become one
+form	돼요	-1	되	ㅚ and 어 make ㅙ	되아요	돠요	되요
+form	됐어요	-1	되	ㅚ and 어 make ㅙ	되았어요	됐서요	되으었어요
+form	되면	-1	되	After a vowel, there’s no 으	되으면	돼면	되는면	되어면
+form	될 거예요	-1	되	After a vowel, there’s no 으	되을 거예요	되 거예요	돼 거예요	되은 거예요
+form	되고	-1	되	고 goes straight onto the stem	되으고	되어고	되는고
+form	되는데	-1	되	An action takes 는데	된데	되으는데	돼는데	되은데
+verb	쉬다	vow	-	v	I	rest	rested	rest
+form	쉬어요	-1	쉬	ㅟ and 어 stay apart	쉬아요	셔요	숴요	쉬요
+form	쉬었어요	-1	쉬	ㅟ and 어 stay apart	쉬았어요	셨어요	쉈어요	쉬었서요
+form	쉬면	-1	쉬	After a vowel, there’s no 으	쉬으면	쉬어면	쉬는면
+form	쉴 거예요	-1	쉬	After a vowel, there’s no 으	쉬을 거예요	쉬 거예요	쉬어 거예요	쉬은 거예요
+form	쉬고	-1	쉬	고 goes straight onto the stem	쉬으고	쉬어고	쉬는고
+form	쉬는데	-1	쉬	An action takes 는데	쉰데	쉬으는데	쉬어는데	쉬은데
+verb	자다	vow	-	v	I	sleep	slept	sleep
+form	자요	-1	자	ㅏ and 아 merge into ㅏ	자어요	저요	자아요
+form	잤어요	-1	자	ㅏ and 아 merge into ㅏ	자었어요	자았어요	잤서요	자으었어요
+form	자면	-1	자	After a vowel, there’s no 으	자으면	자는면	자어면
+form	잘 거예요	-1	자	After a vowel, there’s no 으	자을 거예요	자 거예요	자은 거예요	자어 거예요
+form	자고	-1	자	고 goes straight onto the stem	자으고	자아고	자는고
+form	자는데	-1	자	An action takes 는데	잔데	자으는데	자은데	자어는데
+verb	만나다	vow	-	v	I	meet them	met them	meet them
+form	만나요	-1	만나	ㅏ and 아 merge into ㅏ	만나어요	만너요	만나아요
+form	만났어요	-1	만나	ㅏ and 아 merge into ㅏ	만나었어요	만넜어요	만나았어요	만났서요
+form	만나면	-1	만나	After a vowel, there’s no 으	만나으면	만나는면	만나어면
+form	만날 거예요	-1	만나	After a vowel, there’s no 으	만나을 거예요	만나 거예요	만나은 거예요	만나어 거예요
+form	만나고	-1	만나	고 goes straight onto the stem	만나으고	만나아고	만나는고
+form	만나는데	-1	만나	An action takes 는데	만난데	만나으는데	만나은데	만나어는데
+verb	서다	vow	-	v	I	stand	stood	stand
+form	서요	-1	서	ㅓ and 어 merge into ㅓ	서아요	사요	서어요
+form	섰어요	-1	서	ㅓ and 어 merge into ㅓ	서았어요	샀어요	서었어요	섰서요
+form	서면	-1	서	After a vowel, there’s no 으	서으면	서는면	서어면
+form	설 거예요	-1	서	After a vowel, there’s no 으	서을 거예요	서 거예요	서은 거예요	서어 거예요
+form	서고	-1	서	고 goes straight onto the stem	서으고	서어고	서는고
+form	서는데	-1	서	An action takes 는데	선데	서으는데	서은데	서어는데
+verb	보내다	vow	-	v	I	send it	sent it	send it
+form	보내요	-1	보내	ㅐ and 어 merge into ㅐ	보내아요	보나요	보냐요
+form	보냈어요	-1	보내	ㅐ and 어 merge into ㅐ	보내았어요	보났어요	보냈서요	보내으었어요
+form	보내면	-1	보내	After a vowel, there’s no 으	보내으면	보내는면	보내어면
+form	보낼 거예요	-1	보내	After a vowel, there’s no 으	보내을 거예요	보내 거예요	보내은 거예요	보내어 거예요
+form	보내고	-1	보내	고 goes straight onto the stem	보내으고	보내어고	보내는고
+form	보내는데	-1	보내	An action takes 는데	보낸데	보내으는데	보내은데	보내어는데
+verb	싸우다	vow	-	v	I	fight	fought	fight
+form	싸워요	-1	싸우	ㅜ and 어 make ㅝ	싸우아요	싸와요	싸어요	싸우요
+form	싸웠어요	-1	싸우	ㅜ and 어 make ㅝ	싸우았어요	싸왔어요	싸었어요	싸웠서요
+form	싸우면	-1	싸우	After a vowel, there’s no 으	싸우으면	싸워면	싸우는면	싸우어면
+form	싸울 거예요	-1	싸우	After a vowel, there’s no 으	싸우을 거예요	싸우 거예요	싸워 거예요	싸우은 거예요
+form	싸우고	-1	싸우	고 goes straight onto the stem	싸우으고	싸우어고	싸우는고
+form	싸우는데	-1	싸우	An action takes 는데	싸운데	싸우으는데	싸워는데	싸우은데
+verb	외우다	vow	-	v	I	memorize it	memorized it	memorize it
+form	외워요	-1	외우	ㅜ and 어 make ㅝ	외우아요	외와요	외어요	외우요
+form	외웠어요	-1	외우	ㅜ and 어 make ㅝ	외우았어요	외왔어요	외었어요	외웠서요
+form	외우면	-1	외우	After a vowel, there’s no 으	외우으면	외워면	외우는면	외우어면
+form	외울 거예요	-1	외우	After a vowel, there’s no 으	외우을 거예요	외우 거예요	외워 거예요	외우은 거예요
+form	외우고	-1	외우	고 goes straight onto the stem	외우으고	외우어고	외우는고
+form	외우는데	-1	외우	An action takes 는데	외운데	외우으는데	외워는데	외우은데
+verb	비싸다	vow	-	a	it	expensive	expensive	expensive
+form	비싸요	-1	비싸	ㅏ and 아 merge into ㅏ	비싸어요	비써요	비싸아요
+form	비쌌어요	-1	비싸	ㅏ and 아 merge into ㅏ	비싸었어요	비썼어요	비싸았어요	비쌌서요
+form	비싸면	-1	비싸	After a vowel, there’s no 으	비싸으면	비싸는면	비싸어면
+form	비쌀 거예요	-1	비싸	After a vowel, there’s no 으	비싸을 거예요	비싸 거예요	비싸은 거예요	비싸어 거예요
+form	비싸고	-1	비싸	고 goes straight onto the stem	비싸으고	비싸아고	비싸는고
+form	비싼데	-1	비싸	A description takes ㄴ데 after a vowel	비싸는데	비싸으는데	비싸은데	비싸어는데
+verb	걷다	d	d	v	I	walk	walked	walk
+form	걸어요	1	걸	ㄷ turns into ㄹ before a vowel	걷어요	걸아요	걷아요	걷으요
+form	걸었어요	1	걸	ㄷ turns into ㄹ before a vowel	걷었어요	걸았어요	걷았어요	걷었요
+form	걸으면	1	걸	ㄷ turns into ㄹ before a vowel	걷으면	걸면	걸어면	걷는면
+form	걸을 거예요	1	걸	ㄷ turns into ㄹ before a vowel	걷을 거예요	걸 거예요	걷 거예요	걸어 거예요
+form	걷고	0	걷	ㄷ stays before a consonant	걸고	걷으고	걷어고	걷는고
+form	걷는데	0	걷	ㄷ stays before a consonant	걸은데	걷으는데	걸어는데	걷은데
+verb	듣다	d	d	v	I	listen	listened	listen
+form	들어요	1	들	ㄷ turns into ㄹ before a vowel	듣어요	들아요	듣아요	듣으요
+form	들었어요	1	들	ㄷ turns into ㄹ before a vowel	듣었어요	들았어요	듣았어요	듣었요
+form	들으면	1	들	ㄷ turns into ㄹ before a vowel	듣으면	들면	들어면	듣는면
+form	들을 거예요	1	들	ㄷ turns into ㄹ before a vowel	듣을 거예요	들 거예요	듣 거예요	들어 거예요
+form	듣고	0	듣	ㄷ stays before a consonant	들고	듣으고	듣어고	듣는고
+form	듣는데	0	듣	ㄷ stays before a consonant	들은데	듣으는데	들어는데	듣은데
+verb	싣다	d	d	v	I	load it	loaded it	load it
+form	실어요	1	실	ㄷ turns into ㄹ before a vowel	싣어요	실아요	싣아요	싣으요
+form	실었어요	1	실	ㄷ turns into ㄹ before a vowel	싣었어요	실았어요	싣았어요	싣었요
+form	실으면	1	실	ㄷ turns into ㄹ before a vowel	싣으면	실면	실어면	싣는면
+form	실을 거예요	1	실	ㄷ turns into ㄹ before a vowel	싣을 거예요	실 거예요	싣 거예요	실어 거예요
+form	싣고	0	싣	ㄷ stays before a consonant	실고	싣으고	싣어고	싣는고
+form	싣는데	0	싣	ㄷ stays before a consonant	실은데	싣으는데	실어는데	싣은데
+verb	깨닫다	d	d	v	I	realize it	realized it	realize it
+form	깨달아요	1	깨달	ㄷ turns into ㄹ before a vowel	깨닫아요	깨달어요	깨닫어요	깨닫으요
+form	깨달았어요	1	깨달	ㄷ turns into ㄹ before a vowel	깨닫았어요	깨달었어요	깨닫었어요	깨닫았요
+form	깨달으면	1	깨달	ㄷ turns into ㄹ before a vowel	깨닫으면	깨달면	깨달아면	깨닫는면
+form	깨달을 거예요	1	깨달	ㄷ turns into ㄹ before a vowel	깨닫을 거예요	깨달 거예요	깨닫 거예요	깨달아 거예요
+form	깨닫고	0	깨닫	ㄷ stays before a consonant	깨달고	깨닫으고	깨닫아고	깨닫는고
+form	깨닫는데	0	깨닫	ㄷ stays before a consonant	깨달은데	깨닫으는데	깨달아는데	깨닫은데
+verb	묻다	d	d	v	I	ask	asked	ask
+form	물어요	1	물	ㄷ turns into ㄹ before a vowel	묻어요	물아요	묻아요	묻으요
+form	물었어요	1	물	ㄷ turns into ㄹ before a vowel	묻었어요	물았어요	묻았어요	묻었요
+form	물으면	1	물	ㄷ turns into ㄹ before a vowel	묻으면	물면	물어면	묻는면
+form	물을 거예요	1	물	ㄷ turns into ㄹ before a vowel	묻을 거예요	물 거예요	묻 거예요	물어 거예요
+form	묻고	0	묻	ㄷ stays before a consonant	물고	묻으고	묻어고	묻는고
+form	묻는데	0	묻	ㄷ stays before a consonant	물은데	묻으는데	물어는데	묻은데
+verb	붇다	d	d	v	it	gets soggy	got soggy	get soggy
+form	불어요	1	불	ㄷ turns into ㄹ before a vowel	붇어요	불아요	붇아요	붇으요
+form	불었어요	1	불	ㄷ turns into ㄹ before a vowel	붇었어요	불았어요	붇았어요	붇었요
+form	불으면	1	불	ㄷ turns into ㄹ before a vowel	붇으면	불면	불어면	붇는면
+form	불을 거예요	1	불	ㄷ turns into ㄹ before a vowel	붇을 거예요	불 거예요	붇 거예요	불어 거예요
+form	붇고	0	붇	ㄷ stays before a consonant	불고	붇으고	붇어고	붇는고
+form	붇는데	0	붇	ㄷ stays before a consonant	불은데	붇으는데	불어는데	붇은데
+verb	굽다	b	b	v	I	grill it	grilled it	grill it
+form	구워요	1	구우	ㅂ turns into 우 before a vowel	굽어요	구와요	굽아요	구어요
+form	구웠어요	1	구우	ㅂ turns into 우 before a vowel	굽었어요	구왔어요	굽았어요	구었어요
+form	구우면	1	구우	ㅂ turns into 우 before a vowel	굽으면	구오면	구워면	굽는면
+form	구울 거예요	1	구우	ㅂ turns into 우 before a vowel	굽을 거예요	구올 거예요	구우 거예요	굽 거예요
+form	굽고	0	굽	ㅂ stays before a consonant	구우고	구오고	굽으고	굽어고
+form	굽는데	0	굽	ㅂ stays before a consonant	구운데	굽으는데	구워는데	굽은데
+verb	돕다	b	b	v	I	help	helped	help
+form	도와요	2	도오	ㅂ turns into 오 before 아, only in 돕다 and 곱다	돕아요	도워요	돕어요	도어요
+form	도왔어요	2	도오	ㅂ turns into 오 before 아, only in 돕다 and 곱다	돕았어요	도웠어요	돕었어요	도었어요
+form	도우면	1	도우	ㅂ turns into 우 before a vowel	돕으면	도오면	도와면	돕는면
+form	도울 거예요	1	도우	ㅂ turns into 우 before a vowel	돕을 거예요	도올 거예요	도우 거예요	돕 거예요
+form	돕고	0	돕	ㅂ stays before a consonant	도우고	도오고	돕으고	돕아고
+form	돕는데	0	돕	ㅂ stays before a consonant	도운데	돕으는데	도와는데	돕은데
+verb	줍다	b	b	v	I	pick it up	picked it up	pick it up
+form	주워요	1	주우	ㅂ turns into 우 before a vowel	줍어요	주와요	줍아요	주어요
+form	주웠어요	1	주우	ㅂ turns into 우 before a vowel	줍었어요	주왔어요	줍았어요	주었어요
+form	주우면	1	주우	ㅂ turns into 우 before a vowel	줍으면	주오면	주워면	줍는면
+form	주울 거예요	1	주우	ㅂ turns into 우 before a vowel	줍을 거예요	주올 거예요	주우 거예요	줍 거예요
+form	줍고	0	줍	ㅂ stays before a consonant	주우고	주오고	줍으고	줍어고
+form	줍는데	0	줍	ㅂ stays before a consonant	주운데	줍으는데	주워는데	줍은데
+verb	눕다	b	b	v	I	lie down	lay down	lie down
+form	누워요	1	누우	ㅂ turns into 우 before a vowel	눕어요	누와요	눕아요	누어요
+form	누웠어요	1	누우	ㅂ turns into 우 before a vowel	눕었어요	누왔어요	눕았어요	누었어요
+form	누우면	1	누우	ㅂ turns into 우 before a vowel	눕으면	누오면	누워면	눕는면
+form	누울 거예요	1	누우	ㅂ turns into 우 before a vowel	눕을 거예요	누올 거예요	누우 거예요	눕 거예요
+form	눕고	0	눕	ㅂ stays before a consonant	누우고	누오고	눕으고	눕어고
+form	눕는데	0	눕	ㅂ stays before a consonant	누운데	눕으는데	누워는데	눕은데
+verb	춥다	b	b	a	it	cold out	cold out	cold out
+form	추워요	1	추우	ㅂ turns into 우 before a vowel	춥어요	추와요	춥아요	추어요
+form	추웠어요	1	추우	ㅂ turns into 우 before a vowel	춥었어요	추왔어요	춥았어요	추었어요
+form	추우면	1	추우	ㅂ turns into 우 before a vowel	춥으면	추오면	추워면	춥는면
+form	추울 거예요	1	추우	ㅂ turns into 우 before a vowel	춥을 거예요	추올 거예요	추우 거예요	춥 거예요
+form	춥고	0	춥	ㅂ stays before a consonant	추우고	추오고	춥으고	춥어고
+form	추운데	1	추우	ㅂ turns into 우 before a vowel	춥은데	추온데	춥는데	춥으는데
+verb	덥다	b	b	a	it	hot out	hot out	hot out
+form	더워요	1	더우	ㅂ turns into 우 before a vowel	덥어요	더와요	덥아요	더어요
+form	더웠어요	1	더우	ㅂ turns into 우 before a vowel	덥었어요	더왔어요	덥았어요	더었어요
+form	더우면	1	더우	ㅂ turns into 우 before a vowel	덥으면	더오면	더워면	덥는면
+form	더울 거예요	1	더우	ㅂ turns into 우 before a vowel	덥을 거예요	더올 거예요	더우 거예요	덥 거예요
+form	덥고	0	덥	ㅂ stays before a consonant	더우고	더오고	덥으고	덥어고
+form	더운데	1	더우	ㅂ turns into 우 before a vowel	덥은데	더온데	덥는데	덥으는데
+verb	맵다	b	b	a	it	spicy	spicy	spicy
+form	매워요	1	매우	ㅂ turns into 우 before a vowel	맵어요	매와요	맵아요	매어요
+form	매웠어요	1	매우	ㅂ turns into 우 before a vowel	맵었어요	매왔어요	맵았어요	매었어요
+form	매우면	1	매우	ㅂ turns into 우 before a vowel	맵으면	매오면	매워면	맵는면
+form	매울 거예요	1	매우	ㅂ turns into 우 before a vowel	맵을 거예요	매올 거예요	매우 거예요	맵 거예요
+form	맵고	0	맵	ㅂ stays before a consonant	매우고	매오고	맵으고	맵어고
+form	매운데	1	매우	ㅂ turns into 우 before a vowel	맵은데	매온데	맵는데	맵으는데
+verb	쉽다	b	b	a	it	easy	easy	easy
+form	쉬워요	1	쉬우	ㅂ turns into 우 before a vowel	쉽어요	쉬와요	쉽아요	쉬어요
+form	쉬웠어요	1	쉬우	ㅂ turns into 우 before a vowel	쉽었어요	쉬왔어요	쉽았어요	쉬었어요
+form	쉬우면	1	쉬우	ㅂ turns into 우 before a vowel	쉽으면	쉬오면	쉬워면	쉽는면
+form	쉬울 거예요	1	쉬우	ㅂ turns into 우 before a vowel	쉽을 거예요	쉬올 거예요	쉬우 거예요	쉽 거예요
+form	쉽고	0	쉽	ㅂ stays before a consonant	쉬우고	쉬오고	쉽으고	쉽어고
+form	쉬운데	1	쉬우	ㅂ turns into 우 before a vowel	쉽은데	쉬온데	쉽는데	쉽으는데
+verb	어렵다	b	b	a	it	difficult	difficult	difficult
+form	어려워요	1	어려우	ㅂ turns into 우 before a vowel	어렵어요	어려와요	어렵아요	어려어요
+form	어려웠어요	1	어려우	ㅂ turns into 우 before a vowel	어렵었어요	어려왔어요	어렵았어요	어려었어요
+form	어려우면	1	어려우	ㅂ turns into 우 before a vowel	어렵으면	어려오면	어려워면	어렵는면
+form	어려울 거예요	1	어려우	ㅂ turns into 우 before a vowel	어렵을 거예요	어려올 거예요	어려우 거예요	어렵 거예요
+form	어렵고	0	어렵	ㅂ stays before a consonant	어려우고	어려오고	어렵으고	어렵어고
+form	어려운데	1	어려우	ㅂ turns into 우 before a vowel	어렵은데	어려온데	어렵는데	어렵으는데
+verb	무겁다	b	b	a	it	heavy	heavy	heavy
+form	무거워요	1	무거우	ㅂ turns into 우 before a vowel	무겁어요	무거와요	무겁아요	무거어요
+form	무거웠어요	1	무거우	ㅂ turns into 우 before a vowel	무겁었어요	무거왔어요	무겁았어요	무거었어요
+form	무거우면	1	무거우	ㅂ turns into 우 before a vowel	무겁으면	무거오면	무거워면	무겁는면
+form	무거울 거예요	1	무거우	ㅂ turns into 우 before a vowel	무겁을 거예요	무거올 거예요	무거우 거예요	무겁 거예요
+form	무겁고	0	무겁	ㅂ stays before a consonant	무거우고	무거오고	무겁으고	무겁어고
+form	무거운데	1	무거우	ㅂ turns into 우 before a vowel	무겁은데	무거온데	무겁는데	무겁으는데
+verb	가볍다	b	b	a	it	light	light	light
+form	가벼워요	1	가벼우	ㅂ turns into 우 before a vowel	가볍어요	가벼와요	가볍아요	가벼어요
+form	가벼웠어요	1	가벼우	ㅂ turns into 우 before a vowel	가볍었어요	가벼왔어요	가볍았어요	가벼었어요
+form	가벼우면	1	가벼우	ㅂ turns into 우 before a vowel	가볍으면	가벼오면	가벼워면	가볍는면
+form	가벼울 거예요	1	가벼우	ㅂ turns into 우 before a vowel	가볍을 거예요	가벼올 거예요	가벼우 거예요	가볍 거예요
+form	가볍고	0	가볍	ㅂ stays before a consonant	가벼우고	가벼오고	가볍으고	가볍어고
+form	가벼운데	1	가벼우	ㅂ turns into 우 before a vowel	가볍은데	가벼온데	가볍는데	가볍으는데
+verb	가깝다	b	b	a	it	close	close	close
+form	가까워요	1	가까우	ㅂ turns into 우 before a vowel	가깝아요	가까와요	가깝어요	가까어요
+form	가까웠어요	1	가까우	ㅂ turns into 우 before a vowel	가깝았어요	가까왔어요	가깝었어요	가까었어요
+form	가까우면	1	가까우	ㅂ turns into 우 before a vowel	가깝으면	가까오면	가까워면	가깝는면
+form	가까울 거예요	1	가까우	ㅂ turns into 우 before a vowel	가깝을 거예요	가까올 거예요	가까우 거예요	가깝 거예요
+form	가깝고	0	가깝	ㅂ stays before a consonant	가까우고	가까오고	가깝으고	가깝아고
+form	가까운데	1	가까우	ㅂ turns into 우 before a vowel	가깝은데	가까온데	가깝는데	가깝으는데
+verb	고맙다	b	b	a	I	thankful	thankful	thankful
+form	고마워요	1	고마우	ㅂ turns into 우 before a vowel	고맙아요	고마와요	고맙어요	고마어요
+form	고마웠어요	1	고마우	ㅂ turns into 우 before a vowel	고맙았어요	고마왔어요	고맙었어요	고마었어요
+form	고마우면	1	고마우	ㅂ turns into 우 before a vowel	고맙으면	고마오면	고마워면	고맙는면
+form	고마울 거예요	1	고마우	ㅂ turns into 우 before a vowel	고맙을 거예요	고마올 거예요	고마우 거예요	고맙 거예요
+form	고맙고	0	고맙	ㅂ stays before a consonant	고마우고	고마오고	고맙으고	고맙아고
+form	고마운데	1	고마우	ㅂ turns into 우 before a vowel	고맙은데	고마온데	고맙는데	고맙으는데
+verb	무섭다	b	b	a	it	scary	scary	scary
+form	무서워요	1	무서우	ㅂ turns into 우 before a vowel	무섭어요	무서와요	무섭아요	무서어요
+form	무서웠어요	1	무서우	ㅂ turns into 우 before a vowel	무섭었어요	무서왔어요	무섭았어요	무서었어요
+form	무서우면	1	무서우	ㅂ turns into 우 before a vowel	무섭으면	무서오면	무서워면	무섭는면
+form	무서울 거예요	1	무서우	ㅂ turns into 우 before a vowel	무섭을 거예요	무서올 거예요	무서우 거예요	무섭 거예요
+form	무섭고	0	무섭	ㅂ stays before a consonant	무서우고	무서오고	무섭으고	무섭어고
+form	무서운데	1	무서우	ㅂ turns into 우 before a vowel	무섭은데	무서온데	무섭는데	무섭으는데
+verb	귀엽다	b	b	a	it	cute	cute	cute
+form	귀여워요	1	귀여우	ㅂ turns into 우 before a vowel	귀엽어요	귀여와요	귀엽아요	귀여어요
+form	귀여웠어요	1	귀여우	ㅂ turns into 우 before a vowel	귀엽었어요	귀여왔어요	귀엽았어요	귀여었어요
+form	귀여우면	1	귀여우	ㅂ turns into 우 before a vowel	귀엽으면	귀여오면	귀여워면	귀엽는면
+form	귀여울 거예요	1	귀여우	ㅂ turns into 우 before a vowel	귀엽을 거예요	귀여올 거예요	귀여우 거예요	귀엽 거예요
+form	귀엽고	0	귀엽	ㅂ stays before a consonant	귀여우고	귀여오고	귀엽으고	귀엽어고
+form	귀여운데	1	귀여우	ㅂ turns into 우 before a vowel	귀엽은데	귀여온데	귀엽는데	귀엽으는데
+verb	아름답다	b	b	a	it	beautiful	beautiful	beautiful
+form	아름다워요	1	아름다우	ㅂ turns into 우 before a vowel	아름답아요	아름다와요	아름답어요	아름다어요
+form	아름다웠어요	1	아름다우	ㅂ turns into 우 before a vowel	아름답았어요	아름다왔어요	아름답었어요	아름다었어요
+form	아름다우면	1	아름다우	ㅂ turns into 우 before a vowel	아름답으면	아름다오면	아름다워면	아름답는면
+form	아름다울 거예요	1	아름다우	ㅂ turns into 우 before a vowel	아름답을 거예요	아름다올 거예요	아름다우 거예요	아름답 거예요
+form	아름답고	0	아름답	ㅂ stays before a consonant	아름다우고	아름다오고	아름답으고	아름답아고
+form	아름다운데	1	아름다우	ㅂ turns into 우 before a vowel	아름답은데	아름다온데	아름답는데	아름답으는데
+verb	뜨겁다	b	b	a	it	hot to touch	hot to touch	hot to touch
+form	뜨거워요	1	뜨거우	ㅂ turns into 우 before a vowel	뜨겁어요	뜨거와요	뜨겁아요	뜨거어요
+form	뜨거웠어요	1	뜨거우	ㅂ turns into 우 before a vowel	뜨겁었어요	뜨거왔어요	뜨겁았어요	뜨거었어요
+form	뜨거우면	1	뜨거우	ㅂ turns into 우 before a vowel	뜨겁으면	뜨거오면	뜨거워면	뜨겁는면
+form	뜨거울 거예요	1	뜨거우	ㅂ turns into 우 before a vowel	뜨겁을 거예요	뜨거올 거예요	뜨거우 거예요	뜨겁 거예요
+form	뜨겁고	0	뜨겁	ㅂ stays before a consonant	뜨거우고	뜨거오고	뜨겁으고	뜨겁어고
+form	뜨거운데	1	뜨거우	ㅂ turns into 우 before a vowel	뜨겁은데	뜨거온데	뜨겁는데	뜨겁으는데
+verb	붓다	s	s	v	I	pour it	poured it	pour it
+form	부어요	1	부	ㅅ drops out before a vowel, and nothing merges	붓어요	부아요	붓아요	붜요
+form	부었어요	1	부	ㅅ drops out before a vowel, and nothing merges	붓었어요	부았어요	붓았어요	붰어요
+form	부으면	1	부	ㅅ drops out before a vowel, and nothing merges	붓으면	부면	부어면	붓는면
+form	부을 거예요	1	부	ㅅ drops out before a vowel, and nothing merges	붓을 거예요	부 거예요	붓 거예요	부어 거예요
+form	붓고	0	붓	ㅅ stays before a consonant	부고	붓으고	붓어고	붓는고
+form	붓는데	0	붓	ㅅ stays before a consonant	부은데	붓으는데	부어는데	붓은데
+verb	짓다	s	s	v	I	build it	built it	build it
+form	지어요	1	지	ㅅ drops out before a vowel, and nothing merges	짓어요	지아요	짓아요	져요
+form	지었어요	1	지	ㅅ drops out before a vowel, and nothing merges	짓었어요	지았어요	짓았어요	졌어요
+form	지으면	1	지	ㅅ drops out before a vowel, and nothing merges	짓으면	지면	지어면	짓는면
+form	지을 거예요	1	지	ㅅ drops out before a vowel, and nothing merges	짓을 거예요	지 거예요	짓 거예요	지어 거예요
+form	짓고	0	짓	ㅅ stays before a consonant	지고	짓으고	짓어고	짓는고
+form	짓는데	0	짓	ㅅ stays before a consonant	지은데	짓으는데	지어는데	짓은데
+verb	낫다	s	s	v	I	get better	got better	get better
+form	나아요	1	나	ㅅ drops out before a vowel, and nothing merges	낫아요	나어요	낫어요	나요
+form	나았어요	1	나	ㅅ drops out before a vowel, and nothing merges	낫았어요	나었어요	낫었어요	났어요
+form	나으면	1	나	ㅅ drops out before a vowel, and nothing merges	낫으면	나면	나아면	낫는면
+form	나을 거예요	1	나	ㅅ drops out before a vowel, and nothing merges	낫을 거예요	나 거예요	낫 거예요	나아 거예요
+form	낫고	0	낫	ㅅ stays before a consonant	나고	낫으고	낫아고	낫는고
+form	낫는데	0	낫	ㅅ stays before a consonant	나은데	낫으는데	나아는데	낫은데
+verb	젓다	s	s	v	I	stir it	stirred it	stir it
+form	저어요	1	저	ㅅ drops out before a vowel, and nothing merges	젓어요	저아요	젓아요	저요
+form	저었어요	1	저	ㅅ drops out before a vowel, and nothing merges	젓었어요	저았어요	젓았어요	저었서요
+form	저으면	1	저	ㅅ drops out before a vowel, and nothing merges	젓으면	저면	저어면	젓는면
+form	저을 거예요	1	저	ㅅ drops out before a vowel, and nothing merges	젓을 거예요	저 거예요	젓 거예요	저어 거예요
+form	젓고	0	젓	ㅅ stays before a consonant	저고	젓으고	젓어고	젓는고
+form	젓는데	0	젓	ㅅ stays before a consonant	저은데	젓으는데	저어는데	젓은데
+verb	잇다	s	s	v	I	connect it	connected it	connect it
+form	이어요	1	이	ㅅ drops out before a vowel, and nothing merges	잇어요	이아요	잇아요	여요
+form	이었어요	1	이	ㅅ drops out before a vowel, and nothing merges	잇었어요	이았어요	잇았어요	였어요
+form	이으면	1	이	ㅅ drops out before a vowel, and nothing merges	잇으면	이면	이어면	잇는면
+form	이을 거예요	1	이	ㅅ drops out before a vowel, and nothing merges	잇을 거예요	이 거예요	잇 거예요	이어 거예요
+form	잇고	0	잇	ㅅ stays before a consonant	이고	잇으고	잇어고	잇는고
+form	잇는데	0	잇	ㅅ stays before a consonant	이은데	잇으는데	이어는데	잇은데
+verb	긋다	s	s	v	I	draw a line	drew a line	draw a line
+form	그어요	1	그	ㅅ drops out before a vowel, and nothing merges	긋어요	그아요	긋아요
+form	그었어요	1	그	ㅅ drops out before a vowel, and nothing merges	긋었어요	그았어요	긋았어요	그었서요
+form	그으면	1	그	ㅅ drops out before a vowel, and nothing merges	긋으면	그면	그어면	긋는면
+form	그을 거예요	1	그	ㅅ drops out before a vowel, and nothing merges	긋을 거예요	그 거예요	긋 거예요	그어 거예요
+form	긋고	0	긋	ㅅ stays before a consonant	그고	긋으고	긋어고	긋는고
+form	긋는데	0	긋	ㅅ stays before a consonant	그은데	긋으는데	그어는데	긋은데
+verb	부르다	reu	reu	v	I	call them	called them	call them
+form	불러요	1	불ㄹ	ㅡ drops out and ㄹ doubles	부러요	불라요	부르어요	부르아요
+form	불렀어요	1	불ㄹ	ㅡ drops out and ㄹ doubles	부렀어요	불랐어요	부르었어요	부르았어요
+form	부르면	0	부르	After a vowel, there’s no 으	부르으면	불르면	불러면	부르는면
+form	부를 거예요	0	부르	After a vowel, there’s no 으	부르을 거예요	부르 거예요	불를 거예요	불러 거예요
+form	부르고	0	부르	고 goes straight onto the stem	부르으고	부르어고	불르고	부르는고
+form	부르는데	0	부르	An action takes 는데	부른데	부르으는데	불르는데	불러는데
+verb	모르다	reu	reu	v	I	don’t know	didn’t know	not know
+form	몰라요	1	몰ㄹ	ㅡ drops out and ㄹ doubles	모라요	몰러요	모르어요	모르아요
+form	몰랐어요	1	몰ㄹ	ㅡ drops out and ㄹ doubles	모랐어요	몰렀어요	모르었어요	모르았어요
+form	모르면	0	모르	After a vowel, there’s no 으	모르으면	몰르면	몰라면	모르는면
+form	모를 거예요	0	모르	After a vowel, there’s no 으	모르을 거예요	모르 거예요	몰를 거예요	몰라 거예요
+form	모르고	0	모르	고 goes straight onto the stem	모르으고	모르어고	몰르고	모르는고
+form	모르는데	0	모르	An action takes 는데	모른데	모르으는데	몰르는데	몰라는데
+verb	고르다	reu	reu	v	I	choose it	chose it	choose it
+form	골라요	1	골ㄹ	ㅡ drops out and ㄹ doubles	고라요	골러요	고르어요	고르아요
+form	골랐어요	1	골ㄹ	ㅡ drops out and ㄹ doubles	고랐어요	골렀어요	고르었어요	고르았어요
+form	고르면	0	고르	After a vowel, there’s no 으	고르으면	골르면	골라면	고르는면
+form	고를 거예요	0	고르	After a vowel, there’s no 으	고르을 거예요	고르 거예요	골를 거예요	골라 거예요
+form	고르고	0	고르	고 goes straight onto the stem	고르으고	고르어고	골르고	고르는고
+form	고르는데	0	고르	An action takes 는데	고른데	고르으는데	골르는데	골라는데
+verb	빠르다	reu	reu	a	it	fast	fast	fast
+form	빨라요	1	빨ㄹ	ㅡ drops out and ㄹ doubles	빠라요	빨러요	빠르어요	빠르아요
+form	빨랐어요	1	빨ㄹ	ㅡ drops out and ㄹ doubles	빠랐어요	빨렀어요	빠르었어요	빠르았어요
+form	빠르면	0	빠르	After a vowel, there’s no 으	빠르으면	빨르면	빨라면	빠르는면
+form	빠를 거예요	0	빠르	After a vowel, there’s no 으	빠르을 거예요	빠르 거예요	빨를 거예요	빨라 거예요
+form	빠르고	0	빠르	고 goes straight onto the stem	빠르으고	빠르어고	빨르고	빠르는고
+form	빠른데	0	빠르	A description takes ㄴ데 after a vowel	빠르는데	빠르으는데	빨른데	빨라는데
+verb	다르다	reu	reu	a	it	different	different	different
+form	달라요	1	달ㄹ	ㅡ drops out and ㄹ doubles	다라요	달러요	다르어요	다르아요
+form	달랐어요	1	달ㄹ	ㅡ drops out and ㄹ doubles	다랐어요	달렀어요	다르었어요	다르았어요
+form	다르면	0	다르	After a vowel, there’s no 으	다르으면	달르면	달라면	다르는면
+form	다를 거예요	0	다르	After a vowel, there’s no 으	다르을 거예요	다르 거예요	달를 거예요	달라 거예요
+form	다르고	0	다르	고 goes straight onto the stem	다르으고	다르어고	달르고	다르는고
+form	다른데	0	다르	A description takes ㄴ데 after a vowel	다르는데	다르으는데	달른데	달라는데
+verb	자르다	reu	reu	v	I	slice it	sliced it	slice it
+form	잘라요	1	잘ㄹ	ㅡ drops out and ㄹ doubles	자라요	잘러요	자르어요	자르아요
+form	잘랐어요	1	잘ㄹ	ㅡ drops out and ㄹ doubles	자랐어요	잘렀어요	자르었어요	자르았어요
+form	자르면	0	자르	After a vowel, there’s no 으	자르으면	잘르면	잘라면	자르는면
+form	자를 거예요	0	자르	After a vowel, there’s no 으	자르을 거예요	자르 거예요	잘를 거예요	잘라 거예요
+form	자르고	0	자르	고 goes straight onto the stem	자르으고	자르어고	잘르고	자르는고
+form	자르는데	0	자르	An action takes 는데	자른데	자르으는데	잘르는데	잘라는데
+verb	흐르다	reu	reu	v	it	flows	flowed	flow
+form	흘러요	1	흘ㄹ	ㅡ drops out and ㄹ doubles	흐러요	흘라요	흐르어요	흐르아요
+form	흘렀어요	1	흘ㄹ	ㅡ drops out and ㄹ doubles	흐렀어요	흘랐어요	흐르었어요	흐르았어요
+form	흐르면	0	흐르	After a vowel, there’s no 으	흐르으면	흘르면	흘러면	흐르는면
+form	흐를 거예요	0	흐르	After a vowel, there’s no 으	흐르을 거예요	흐르 거예요	흘를 거예요	흘러 거예요
+form	흐르고	0	흐르	고 goes straight onto the stem	흐르으고	흐르어고	흘르고	흐르는고
+form	흐르는데	0	흐르	An action takes 는데	흐른데	흐르으는데	흘르는데	흘러는데
+verb	기르다	reu	reu	v	I	raise it	raised it	raise it
+form	길러요	1	길ㄹ	ㅡ drops out and ㄹ doubles	기러요	길라요	기르어요	기르아요
+form	길렀어요	1	길ㄹ	ㅡ drops out and ㄹ doubles	기렀어요	길랐어요	기르었어요	기르았어요
+form	기르면	0	기르	After a vowel, there’s no 으	기르으면	길르면	길러면	기르는면
+form	기를 거예요	0	기르	After a vowel, there’s no 으	기르을 거예요	기르 거예요	길를 거예요	길러 거예요
+form	기르고	0	기르	고 goes straight onto the stem	기르으고	기르어고	길르고	기르는고
+form	기르는데	0	기르	An action takes 는데	기른데	기르으는데	길르는데	길러는데
+verb	오르다	reu	reu	v	I	go up	went up	go up
+form	올라요	1	올ㄹ	ㅡ drops out and ㄹ doubles	오라요	올러요	오르어요	오르아요
+form	올랐어요	1	올ㄹ	ㅡ drops out and ㄹ doubles	오랐어요	올렀어요	오르었어요	오르았어요
+form	오르면	0	오르	After a vowel, there’s no 으	오르으면	올르면	올라면	오르는면
+form	오를 거예요	0	오르	After a vowel, there’s no 으	오르을 거예요	오르 거예요	올를 거예요	올라 거예요
+form	오르고	0	오르	고 goes straight onto the stem	오르으고	오르어고	올르고	오르는고
+form	오르는데	0	오르	An action takes 는데	오른데	오르으는데	올르는데	올라는데
+verb	마르다	reu	reu	v	it	dries	dried	dry
+form	말라요	1	말ㄹ	ㅡ drops out and ㄹ doubles	마라요	말러요	마르어요	마르아요
+form	말랐어요	1	말ㄹ	ㅡ drops out and ㄹ doubles	마랐어요	말렀어요	마르었어요	마르았어요
+form	마르면	0	마르	After a vowel, there’s no 으	마르으면	말르면	말라면	마르는면
+form	마를 거예요	0	마르	After a vowel, there’s no 으	마르을 거예요	마르 거예요	말를 거예요	말라 거예요
+form	마르고	0	마르	고 goes straight onto the stem	마르으고	마르어고	말르고	마르는고
+form	마르는데	0	마르	An action takes 는데	마른데	마르으는데	말르는데	말라는데
+verb	서두르다	reu	reu	v	I	hurry	hurried	hurry
+form	서둘러요	1	서둘ㄹ	ㅡ drops out and ㄹ doubles	서두러요	서둘라요	서두르어요	서두르아요
+form	서둘렀어요	1	서둘ㄹ	ㅡ drops out and ㄹ doubles	서두렀어요	서둘랐어요	서두르었어요	서두르았어요
+form	서두르면	0	서두르	After a vowel, there’s no 으	서두르으면	서둘르면	서둘러면	서두르는면
+form	서두를 거예요	0	서두르	After a vowel, there’s no 으	서두르을 거예요	서두르 거예요	서둘를 거예요	서둘러 거예요
+form	서두르고	0	서두르	고 goes straight onto the stem	서두르으고	서두르어고	서둘르고	서두르는고
+form	서두르는데	0	서두르	An action takes 는데	서두른데	서두르으는데	서둘르는데	서둘러는데
+verb	바르다	reu	reu	v	I	apply it	applied it	apply it
+form	발라요	1	발ㄹ	ㅡ drops out and ㄹ doubles	바라요	발러요	바르어요	바르아요
+form	발랐어요	1	발ㄹ	ㅡ drops out and ㄹ doubles	바랐어요	발렀어요	바르었어요	바르았어요
+form	바르면	0	바르	After a vowel, there’s no 으	바르으면	발르면	발라면	바르는면
+form	바를 거예요	0	바르	After a vowel, there’s no 으	바르을 거예요	바르 거예요	발를 거예요	발라 거예요
+form	바르고	0	바르	고 goes straight onto the stem	바르으고	바르어고	발르고	바르는고
+form	바르는데	0	바르	An action takes 는데	바른데	바르으는데	발르는데	발라는데
+verb	쓰다	eu	eu	v	I	write it	wrote it	write it
+form	써요	1	ㅆ	ㅡ drops out. A single syllable takes 어	싸요	쓰어요	쓰아요	쓰요
+form	썼어요	1	ㅆ	ㅡ drops out. A single syllable takes 어	쌌어요	쓰었어요	쓰았어요	썼서요
+form	쓰면	0	쓰	After a vowel, there’s no 으	쓰으면	써면	쓰는면	쓰어면
+form	쓸 거예요	0	쓰	After a vowel, there’s no 으	쓰을 거예요	쓰 거예요	써 거예요	쓰은 거예요
+form	쓰고	0	쓰	고 goes straight onto the stem	쓰으고	쓰어고	쓰는고
+form	쓰는데	0	쓰	An action takes 는데	쓴데	쓰으는데	써는데	쓰은데
+verb	끄다	eu	eu	v	I	turn it off	turned it off	turn it off
+form	꺼요	1	ㄲ	ㅡ drops out. A single syllable takes 어	까요	끄어요	끄아요	끄요
+form	껐어요	1	ㄲ	ㅡ drops out. A single syllable takes 어	깠어요	끄었어요	끄았어요	껐서요
+form	끄면	0	끄	After a vowel, there’s no 으	끄으면	꺼면	끄는면	끄어면
+form	끌 거예요	0	끄	After a vowel, there’s no 으	끄을 거예요	끄 거예요	꺼 거예요	끄은 거예요
+form	끄고	0	끄	고 goes straight onto the stem	끄으고	끄어고	끄는고
+form	끄는데	0	끄	An action takes 는데	끈데	끄으는데	꺼는데	끄은데
+verb	크다	eu	eu	a	it	big	big	big
+form	커요	1	ㅋ	ㅡ drops out. A single syllable takes 어	카요	크어요	크아요	크요
+form	컸어요	1	ㅋ	ㅡ drops out. A single syllable takes 어	크었어요	크았어요	컸서요	크으었어요
+form	크면	0	크	After a vowel, there’s no 으	크으면	커면	크는면	크어면
+form	클 거예요	0	크	After a vowel, there’s no 으	크을 거예요	크 거예요	커 거예요	크은 거예요
+form	크고	0	크	고 goes straight onto the stem	크으고	크어고	크는고
+form	큰데	0	크	A description takes ㄴ데 after a vowel	크는데	크으는데	커는데	크은데
+verb	바쁘다	eu	eu	a	I	busy	busy	busy
+form	바빠요	1	바ㅃ	ㅡ drops out. The vowel before it decides on 아	바뻐요	바쁘어요	바쁘아요	바쁘요
+form	바빴어요	1	바ㅃ	ㅡ drops out. The vowel before it decides on 아	바뻤어요	바쁘었어요	바쁘았어요	바빴서요
+form	바쁘면	0	바쁘	After a vowel, there’s no 으	바쁘으면	바빠면	바쁘는면	바쁘어면
+form	바쁠 거예요	0	바쁘	After a vowel, there’s no 으	바쁘을 거예요	바쁘 거예요	바빠 거예요	바쁘은 거예요
+form	바쁘고	0	바쁘	고 goes straight onto the stem	바쁘으고	바쁘어고	바쁘는고
+form	바쁜데	0	바쁘	A description takes ㄴ데 after a vowel	바쁘는데	바쁘으는데	바빠는데	바쁘은데
+verb	예쁘다	eu	eu	a	it	pretty	pretty	pretty
+form	예뻐요	1	예ㅃ	ㅡ drops out. The vowel before it decides on 어	예빠요	예쁘어요	예쁘아요	예쁘요
+form	예뻤어요	1	예ㅃ	ㅡ drops out. The vowel before it decides on 어	예빴어요	예쁘었어요	예쁘았어요	예뻤서요
+form	예쁘면	0	예쁘	After a vowel, there’s no 으	예쁘으면	예뻐면	예쁘는면	예쁘어면
+form	예쁠 거예요	0	예쁘	After a vowel, there’s no 으	예쁘을 거예요	예쁘 거예요	예뻐 거예요	예쁘은 거예요
+form	예쁘고	0	예쁘	고 goes straight onto the stem	예쁘으고	예쁘어고	예쁘는고
+form	예쁜데	0	예쁘	A description takes ㄴ데 after a vowel	예쁘는데	예쁘으는데	예뻐는데	예쁘은데
+verb	아프다	eu	eu	a	I	sick	sick	sick
+form	아파요	1	아ㅍ	ㅡ drops out. The vowel before it decides on 아	아퍼요	아프어요	아프아요	아프요
+form	아팠어요	1	아ㅍ	ㅡ drops out. The vowel before it decides on 아	아펐어요	아프었어요	아프았어요	아팠서요
+form	아프면	0	아프	After a vowel, there’s no 으	아프으면	아파면	아프는면	아프어면
+form	아플 거예요	0	아프	After a vowel, there’s no 으	아프을 거예요	아프 거예요	아파 거예요	아프은 거예요
+form	아프고	0	아프	고 goes straight onto the stem	아프으고	아프어고	아프는고
+form	아픈데	0	아프	A description takes ㄴ데 after a vowel	아프는데	아프으는데	아파는데	아프은데
+verb	배고프다	eu	eu	a	I	hungry	hungry	hungry
+form	배고파요	1	배고ㅍ	ㅡ drops out. The vowel before it decides on 아	배고퍼요	배고프어요	배고프아요	배고프요
+form	배고팠어요	1	배고ㅍ	ㅡ drops out. The vowel before it decides on 아	배고펐어요	배고프었어요	배고프았어요	배고팠서요
+form	배고프면	0	배고프	After a vowel, there’s no 으	배고프으면	배고파면	배고프는면	배고프어면
+form	배고플 거예요	0	배고프	After a vowel, there’s no 으	배고프을 거예요	배고프 거예요	배고파 거예요	배고프은 거예요
+form	배고프고	0	배고프	고 goes straight onto the stem	배고프으고	배고프어고	배고프는고
+form	배고픈데	0	배고프	A description takes ㄴ데 after a vowel	배고프는데	배고프으는데	배고파는데	배고프은데
+verb	슬프다	eu	eu	a	I	sad	sad	sad
+form	슬퍼요	1	슬ㅍ	ㅡ drops out. The vowel before it decides on 어	슬파요	슬프어요	슬프아요	슬프요
+form	슬펐어요	1	슬ㅍ	ㅡ drops out. The vowel before it decides on 어	슬팠어요	슬프었어요	슬프았어요	슬펐서요
+form	슬프면	0	슬프	After a vowel, there’s no 으	슬프으면	슬퍼면	슬프는면	슬프어면
+form	슬플 거예요	0	슬프	After a vowel, there’s no 으	슬프을 거예요	슬프 거예요	슬퍼 거예요	슬프은 거예요
+form	슬프고	0	슬프	고 goes straight onto the stem	슬프으고	슬프어고	슬프는고
+form	슬픈데	0	슬프	A description takes ㄴ데 after a vowel	슬프는데	슬프으는데	슬퍼는데	슬프은데
+verb	따르다	eu	reu	v	I	follow it	followed it	follow it
+form	따라요	2	따ㄹ	ㅡ drops out. The vowel before it decides on 아	딸라요	따러요	따르어요	따르아요
+form	따랐어요	2	따ㄹ	ㅡ drops out. The vowel before it decides on 아	딸랐어요	따렀어요	따르었어요	따르았어요
+form	따르면	0	따르	After a vowel, there’s no 으	따르으면	딸르면	따라면	따르는면
+form	따를 거예요	0	따르	After a vowel, there’s no 으	따르을 거예요	따르 거예요	딸를 거예요	따라 거예요
+form	따르고	0	따르	고 goes straight onto the stem	따르으고	따르어고	딸르고	따르는고
+form	따르는데	0	따르	An action takes 는데	따른데	따르으는데	딸르는데	따라는데
+verb	들르다	eu	reu	v	I	stop by	stopped by	stop by
+form	들러요	2	들ㄹ	ㅡ drops out. The vowel before it decides on 어	들라요	들르어요	들르아요	들르요
+form	들렀어요	2	들ㄹ	ㅡ drops out. The vowel before it decides on 어	들랐어요	들르었어요	들르았어요	들렀서요
+form	들르면	0	들르	After a vowel, there’s no 으	들르으면	들러면	들르는면	들르어면
+form	들를 거예요	0	들르	After a vowel, there’s no 으	들르을 거예요	들르 거예요	들러 거예요	들르은 거예요
+form	들르고	0	들르	고 goes straight onto the stem	들르으고	들르어고	들르는고
+form	들르는데	0	들르	An action takes 는데	들른데	들르으는데	들러는데	들르은데
+verb	만들다	l	l	v	I	make it	made it	make it
+form	만들어요	0	만들	After any vowel but ㅏ or ㅗ, it’s 어	만들아요	만들으요	만들요
+form	만들었어요	0	만들	After any vowel but ㅏ or ㅗ, it’s 어	만들았어요	만들었요	만들었서요	만들으었어요
+form	만들면	0	만들	After ㄹ, there’s no 으	만들으면	만들어면	만들는면
+form	만들 거예요	-1	만들	After ㄹ, there’s no 으	만들을 거예요	만들어 거예요	만들은 거예요
+form	만들고	0	만들	고 goes straight onto the stem	만들으고	만들어고	만드고	만들는고
+form	만드는데	1	만드	ㄹ drops out before ㄴ	만든데	만들는데	만들은데	만들으는데
+verb	살다	l	l	v	I	live	lived	live
+form	살아요	0	살	After ㅏ or ㅗ, it’s 아	살어요	살으요	살요
+form	살았어요	0	살	After ㅏ or ㅗ, it’s 아	살었어요	살았요	살았서요	살으었어요
+form	살면	0	살	After ㄹ, there’s no 으	살으면	살아면	살는면	살어면
+form	살 거예요	-1	살	After ㄹ, there’s no 으	살을 거예요	살아 거예요	살은 거예요	살어 거예요
+form	살고	0	살	고 goes straight onto the stem	살으고	살아고	사고	살는고
+form	사는데	1	사	ㄹ drops out before ㄴ	산데	살는데	살은데	살으는데
+verb	알다	l	l	v	I	know	knew	know
+form	알아요	0	알	After ㅏ or ㅗ, it’s 아	알어요	알으요	알요
+form	알았어요	0	알	After ㅏ or ㅗ, it’s 아	알었어요	알았요	알았서요	알으었어요
+form	알면	0	알	After ㄹ, there’s no 으	알으면	알아면	알는면	알어면
+form	알 거예요	-1	알	After ㄹ, there’s no 으	알을 거예요	알아 거예요	알은 거예요	알어 거예요
+form	알고	0	알	고 goes straight onto the stem	알으고	알아고	아고	알는고
+form	아는데	1	아	ㄹ drops out before ㄴ	안데	알는데	알은데	알으는데
+verb	놀다	l	l	v	I	hang out	hung out	hang out
+form	놀아요	0	놀	After ㅏ or ㅗ, it’s 아	놀어요	놀으요	놀요
+form	놀았어요	0	놀	After ㅏ or ㅗ, it’s 아	놀었어요	놀았요	놀았서요	놀으었어요
+form	놀면	0	놀	After ㄹ, there’s no 으	놀으면	놀아면	놀는면	놀어면
+form	놀 거예요	-1	놀	After ㄹ, there’s no 으	놀을 거예요	놀아 거예요	놀은 거예요	놀어 거예요
+form	놀고	0	놀	고 goes straight onto the stem	놀으고	놀아고	노고	놀는고
+form	노는데	1	노	ㄹ drops out before ㄴ	논데	놀는데	놀은데	놀으는데
+verb	팔다	l	l	v	I	sell it	sold it	sell it
+form	팔아요	0	팔	After ㅏ or ㅗ, it’s 아	팔어요	팔으요	팔요
+form	팔았어요	0	팔	After ㅏ or ㅗ, it’s 아	팔었어요	팔았요	팔았서요	팔으었어요
+form	팔면	0	팔	After ㄹ, there’s no 으	팔으면	팔아면	팔는면	팔어면
+form	팔 거예요	-1	팔	After ㄹ, there’s no 으	팔을 거예요	팔아 거예요	팔은 거예요	팔어 거예요
+form	팔고	0	팔	고 goes straight onto the stem	팔으고	팔아고	파고	팔는고
+form	파는데	1	파	ㄹ drops out before ㄴ	판데	팔는데	팔은데	팔으는데
+verb	열다	l	l	v	I	open it	opened it	open it
+form	열어요	0	열	After any vowel but ㅏ or ㅗ, it’s 어	열아요	열으요	열요
+form	열었어요	0	열	After any vowel but ㅏ or ㅗ, it’s 어	열았어요	열었요	열었서요	열으었어요
+form	열면	0	열	After ㄹ, there’s no 으	열으면	열어면	열는면
+form	열 거예요	-1	열	After ㄹ, there’s no 으	열을 거예요	열어 거예요	열은 거예요
+form	열고	0	열	고 goes straight onto the stem	열으고	열어고	여고	열는고
+form	여는데	1	여	ㄹ drops out before ㄴ	연데	열는데	열은데	열으는데
+verb	울다	l	l	v	I	cry	cried	cry
+form	울어요	0	울	After any vowel but ㅏ or ㅗ, it’s 어	울아요	울으요	울요
+form	울었어요	0	울	After any vowel but ㅏ or ㅗ, it’s 어	울았어요	울었요	울었서요	울으었어요
+form	울면	0	울	After ㄹ, there’s no 으	울으면	울어면	울는면
+form	울 거예요	-1	울	After ㄹ, there’s no 으	울을 거예요	울어 거예요	울은 거예요
+form	울고	0	울	고 goes straight onto the stem	울으고	울어고	우고	울는고
+form	우는데	1	우	ㄹ drops out before ㄴ	운데	울는데	울은데	울으는데
+verb	길다	l	l	a	it	long	long	long
+form	길어요	0	길	After any vowel but ㅏ or ㅗ, it’s 어	길아요	길으요	길요
+form	길었어요	0	길	After any vowel but ㅏ or ㅗ, it’s 어	길았어요	길었요	길었서요	길으었어요
+form	길면	0	길	After ㄹ, there’s no 으	길으면	길어면	길는면
+form	길 거예요	-1	길	After ㄹ, there’s no 으	길을 거예요	길어 거예요	길은 거예요
+form	길고	0	길	고 goes straight onto the stem	길으고	길어고	기고	길는고
+form	긴데	1	기	ㄹ drops out before ㄴ	길는데	길은데	길으는데	길어는데
+verb	달다	l	l	a	it	sweet	sweet	sweet
+form	달아요	0	달	After ㅏ or ㅗ, it’s 아	달어요	달으요	달요
+form	달았어요	0	달	After ㅏ or ㅗ, it’s 아	달었어요	달았요	달았서요	달으었어요
+form	달면	0	달	After ㄹ, there’s no 으	달으면	달아면	달는면	달어면
+form	달 거예요	-1	달	After ㄹ, there’s no 으	달을 거예요	달아 거예요	달은 거예요	달어 거예요
+form	달고	0	달	고 goes straight onto the stem	달으고	달아고	다고	달는고
+form	단데	1	다	ㄹ drops out before ㄴ	달는데	달은데	달으는데	달아는데
+verb	멀다	l	l	a	it	far	far	far
+form	멀어요	0	멀	After any vowel but ㅏ or ㅗ, it’s 어	멀아요	멀으요	멀요
+form	멀었어요	0	멀	After any vowel but ㅏ or ㅗ, it’s 어	멀았어요	멀었요	멀었서요	멀으었어요
+form	멀면	0	멀	After ㄹ, there’s no 으	멀으면	멀어면	멀는면
+form	멀 거예요	-1	멀	After ㄹ, there’s no 으	멀을 거예요	멀어 거예요	멀은 거예요
+form	멀고	0	멀	고 goes straight onto the stem	멀으고	멀어고	머고	멀는고
+form	먼데	1	머	ㄹ drops out before ㄴ	멀는데	멀은데	멀으는데	멀어는데
+verb	빨갛다	h	h	a	it	red	red	red
+form	빨개요	2	빨개	ㅎ drops out, and the vowel becomes ㅐ	빨갛아요	빨갛어요	빨가요	빨가어요
+form	빨갰어요	2	빨개	ㅎ drops out, and the vowel becomes ㅐ	빨갛았어요	빨갛었어요	빨갔어요	빨가었어요
+form	빨가면	1	빨가	ㅎ drops out, and there’s no 으	빨갛으면	빨개면	빨갛는면	빨갛어면
+form	빨갈 거예요	1	빨가	ㅎ drops out, and there’s no 으	빨갛을 거예요	빨가 거예요	빨갛 거예요	빨개 거예요
+form	빨갛고	0	빨갛	ㅎ stays before 고	빨가고	빨갛으고	빨갛아고	빨갛는고
+form	빨간데	1	빨가	ㅎ drops out, and there’s no 으	빨갛은데	빨갛는데	빨갛으는데	빨개는데
+verb	그렇다	h	h	a	it	like that	like that	like that
+form	그래요	2	그래	ㅎ drops out, and the vowel becomes ㅐ	그렇어요	그렇아요	그러요	그러어요
+form	그랬어요	2	그래	ㅎ drops out, and the vowel becomes ㅐ	그렇었어요	그렇았어요	그렀어요	그러었어요
+form	그러면	1	그러	ㅎ drops out, and there’s no 으	그렇으면	그래면	그렇는면	그렇어면
+form	그럴 거예요	1	그러	ㅎ drops out, and there’s no 으	그렇을 거예요	그러 거예요	그렇 거예요	그래 거예요
+form	그렇고	0	그렇	ㅎ stays before 고	그러고	그렇으고	그렇어고	그렇는고
+form	그런데	1	그러	ㅎ drops out, and there’s no 으	그렇은데	그렇는데	그렇으는데	그래는데
+verb	까맣다	h	h	a	it	black	black	black
+form	까매요	2	까매	ㅎ drops out, and the vowel becomes ㅐ	까맣아요	까맣어요	까마요	까마어요
+form	까맸어요	2	까매	ㅎ drops out, and the vowel becomes ㅐ	까맣았어요	까맣었어요	까마었어요	까맸서요
+form	까마면	1	까마	ㅎ drops out, and there’s no 으	까맣으면	까매면	까맣는면	까맣어면
+form	까말 거예요	1	까마	ㅎ drops out, and there’s no 으	까맣을 거예요	까마 거예요	까맣 거예요	까매 거예요
+form	까맣고	0	까맣	ㅎ stays before 고	까마고	까맣으고	까맣아고	까맣는고
+form	까만데	1	까마	ㅎ drops out, and there’s no 으	까맣은데	까맣는데	까맣으는데	까매는데
+verb	노랗다	h	h	a	it	yellow	yellow	yellow
+form	노래요	2	노래	ㅎ drops out, and the vowel becomes ㅐ	노랗아요	노랗어요	노라요	노라어요
+form	노랬어요	2	노래	ㅎ drops out, and the vowel becomes ㅐ	노랗았어요	노랗었어요	노랐어요	노라었어요
+form	노라면	1	노라	ㅎ drops out, and there’s no 으	노랗으면	노래면	노랗는면	노랗어면
+form	노랄 거예요	1	노라	ㅎ drops out, and there’s no 으	노랗을 거예요	노라 거예요	노랗 거예요	노래 거예요
+form	노랗고	0	노랗	ㅎ stays before 고	노라고	노랗으고	노랗아고	노랗는고
+form	노란데	1	노라	ㅎ drops out, and there’s no 으	노랗은데	노랗는데	노랗으는데	노래는데
+#end	840

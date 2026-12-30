@@ -45,12 +45,12 @@ int main(int argc, char **argv) {
     Day next = l->words[0].next;
     shoot("open");
 
-    tap(60, 130); expect(at("asking"), "Remember starts with a word");
+    tap(46, 130); expect(at("asking"), "Remember starts with a word");
     expect(!go_to("closed", "writing"), "Remember has no writing");
     shoot("remembered"); tap(128, 160);
     expect(at("open") && l->sessions == sessions + 1, "Remember counts as a session");
 
-    tap(190, 130); expect(at("writing"), "Write starts with a ticket");
+    tap(128, 130); expect(at("writing"), "Write starts with a ticket");
     int coins = l->coins;
     step((Input){ .a = true }); while (!at("comparing")) step((Input){ 0 });
     step((Input){ .y = true }); // missed once, so it comes again but counts once
@@ -58,13 +58,13 @@ int main(int argc, char **argv) {
     shoot("wrote"); tap(128, 160);
     expect(at("open") && l->sessions == sessions + 2 && l->coins == coins + 10 * l->count, "Write counts every word once");
 
-    tap(60, 166); expect(at("gossip"), "Gossip starts"); shoot("gossip");
+    tap(210, 130); expect(at("gossip"), "Gossip starts"); shoot("gossip");
     expect(!step((Input){ .start = true }).quit && at("open"), "START skips back without leaving the game");
-    tap(60, 166);
+    tap(210, 130);
     for (int i = 0; i < 400 && at("gossip"); i++) step((Input){ .a = i % 4 == 0, .b = i % 4 == 1, .x = i % 4 == 2, .y = i % 4 == 3 });
     expect(at("open"), "Gossip ends on the opening screen");
 
-    tap(190, 166); expect(at("cooking"), "Hanja starts without a title"); shoot("hanja");
+    tap(60, 166); expect(at("cooking"), "Hanja starts without a title"); shoot("hanja");
     step((Input){ .a = true }); expect(at("cooked"), "One is cooked");
     step((Input){ .a = true }); expect(at("cooking"), "Then the next");
     step((Input){ .start = true }); expect(at("open"), "Hanja ends on the opening screen");

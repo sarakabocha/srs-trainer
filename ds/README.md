@@ -64,6 +64,6 @@ Needs [BlocksDS](https://blocksds.skylyrac.net) in `/opt/wonderful`.
 - `python3 tools/bake_recipes.py` after a change to the iPhone app's Hanja lists
 - `python3 tools/bake_art.py` after changing a picture in `art/`
 
-The lettering is [Jua](https://fonts.google.com/specimen/Jua) by Woowahan Brothers, under the SIL Open Font License. The Hanja are from [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), under the same license.
+The lettering is [Jua](https://fonts.google.com/specimen/Jua) by Woowahan Brothers, under the SIL Open Font License. The Hanja are from [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), under the same license. Both are converted to small pictures for the game. The license texts are [OFL-Jua.txt](nitrofs/font/OFL-Jua.txt) and [OFL-NotoSansKR.txt](nitrofs/font/OFL-NotoSansKR.txt), and are also inside `stall.nds`.
 
 The Hanja, meanings and sentences in `nitrofs/recipes` come from the Basic Korean Dictionary by the National Institute of Korean Language, shortened, under CC BY-SA 2.0 KR. The English of those sentences was written for the iPhone app.

@@ -1,6 +1,6 @@
 # Korean SRS Trainer
 
-A spaced repetition vocabulary trainer for Korean, for iPhone and Nintendo DSi. Words you know well come back less often, and words you struggle with come back sooner.
+A spaced repetition vocabulary trainer for Korean, for iPhone and Nintendo DSi.
 
 ## iPhone app
 
@@ -12,8 +12,8 @@ It also has:
 - **Guess the word** — work out new words from Hanja you already know
 - **Memory hooks** — add a sound-alike or odd picture to a word, or ask Claude for ideas (requires API key)
 - **Practice all** — go through every word you've started, even when nothing is due
-- **Sync with the DSi** — add the reviews made in the DSi game, and send it your latest words
 - **Meaning lookup** — fill in a word's meaning from the built-in dictionary
+- **Sync with the DSi** — add the reviews made in the DSi game, and send it your latest words
 
 Your words and progress stay on the phone, so save a backup from Settings now and then.
 
@@ -26,7 +26,7 @@ To run it, open `ios/SRSTrainer.xcodeproj` in Xcode. To run the tests:
 
 ## Nintendo DSi
 
-`ds/` holds a game version for the Nintendo DSi, set at a tteokbokki stall. It syncs with the iPhone app through its SD card. See [ds/README.md](ds/README.md).
+`ds/` holds a game version for the Nintendo DSi. It syncs with the iPhone app through its SD card. See [ds/README.md](ds/README.md).
 
 ## The old web app
 

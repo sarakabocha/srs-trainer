@@ -219,7 +219,7 @@ private struct SayCard: View {
                 if isHinted, outcome == nil || outcome == .wrong, let hook = word.hook { HookText(hook.replacing(word.ko, with: "＿＿")) }
                 switch outcome {
                 case .right: BigWord(word.ko); Label("Correct", systemImage: "checkmark").font(.headline.bold()).foregroundStyle(Style.right)
-                case .shown: BigWord(word.ko); Text("You’ll see this one again at the end of the round.").note()
+                case .shown: BigWord(word.ko)
                 case .wrong: Text(text).font(.title2.bold()).foregroundStyle(Style.wrong); Text("Not quite").note()
                 case nil:
                     if let problem = listener.problem { Text(problem).note() }

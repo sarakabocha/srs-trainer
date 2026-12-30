@@ -475,7 +475,6 @@ private struct DrillAnswer: View {
         .multilineTextAlignment(.leading)
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Style.page, in: .rect(cornerRadius: 20, style: .continuous))
         .padding(.top, 14)
-        if !isRight { Text("It comes back at the end of this round, and again tomorrow.").note() }
     }
 
     private func line(_ title: String, _ text: String, _ color: Color) -> some View {

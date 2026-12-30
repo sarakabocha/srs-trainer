@@ -3,7 +3,7 @@ import TrainerCore
 
 /// Home: what there is to do today, and how full the week is.
 struct TodayScreen: View {
-    enum Place: Hashable { case words, upNext, stories, settings }
+    enum Place: Hashable { case words, upNext, stories, settings, grammar }
 
     @Environment(TrainerModel.self) private var model
     @State private var path: [Place] = []
@@ -19,6 +19,7 @@ struct TodayScreen: View {
                         Halves {
                             VStack(spacing: 14) {
                                 todayCard
+                                if model.hasGrammar { grammarCard }
                                 weekCard
                                 storyCard
                                 if model.canGuess { guessCard }
@@ -47,6 +48,7 @@ struct TodayScreen: View {
                 case .upNext: WordsScreen(tab: .next)
                 case .stories: StoriesScreen()
                 case .settings: SettingsScreen()
+                case .grammar: PatternScreen()
                 }
             }
         }
@@ -118,6 +120,23 @@ struct TodayScreen: View {
             }
         }
         .padding(Style.inset).frame(maxWidth: .infinity, alignment: .leading).card()
+    }
+
+    private var grammarCard: some View {
+        let pattern = model.library.pattern
+        return Button { path = [.grammar] } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("This week’s grammar").note()
+                    Text(pattern.title).font(.title3.bold()).foregroundStyle(.black)
+                    Text(pattern.meaning).font(.callout.weight(.semibold)).foregroundStyle(Style.accent)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Style.secondary)
+            }
+            .padding(.horizontal, Style.inset).padding(.vertical, 18).contentShape(.rect)
+        }
+        .buttonStyle(.plain).card()
     }
 
     @ViewBuilder private var storyCard: some View {

@@ -1,0 +1,271 @@
+import Foundation
+import Testing
+@testable import TrainerCore
+
+private let calendar: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "America/New_York")!
+    c.firstWeekday = 1
+    return c
+}()
+private let sunday = "2026-12-27"
+private let cham = Pattern.all[0]
+
+private func drill(_ verb: String, _ id: String, before: String = "막 그걸", pattern: Pattern = cham) -> Drill {
+    let form = Verb(verb)!.form(pattern.endings[0]) + pattern.tails[0]
+    return Drill(pattern, verb: verb, situation: "Something happens.", ko: "\(before) **\(form)**.", en: "English \(id)", id: id)!
+}
+
+@Suite struct VerbTests {
+    @Test(arguments: [
+        // verb, (으)려던, (으)ㄹ걸, (으)ㄴ, 는, 아/어, past 걸
+        ("가다", "가려던", "갈걸", "간", "가는", "가", "갔을걸"),
+        ("먹다", "먹으려던", "먹을걸", "먹은", "먹는", "먹어", "먹었을걸"),
+        ("듣다", "들으려던", "들을걸", "들은", "듣는", "들어", "들었을걸"),
+        ("걷다", "걸으려던", "걸을걸", "걸은", "걷는", "걸어", "걸었을걸"),
+        ("받다", "받으려던", "받을걸", "받은", "받는", "받아", "받았을걸"),
+        ("만들다", "만들려던", "만들걸", "만든", "만드는", "만들어", "만들었을걸"),
+        ("놀다", "놀려던", "놀걸", "논", "노는", "놀아", "놀았을걸"),
+        ("돕다", "도우려던", "도울걸", "도운", "돕는", "도와", "도왔을걸"),
+        ("눕다", "누우려던", "누울걸", "누운", "눕는", "누워", "누웠을걸"),
+        ("입다", "입으려던", "입을걸", "입은", "입는", "입어", "입었을걸"),
+        ("짓다", "지으려던", "지을걸", "지은", "짓는", "지어", "지었을걸"),
+        ("씻다", "씻으려던", "씻을걸", "씻은", "씻는", "씻어", "씻었을걸"),
+        ("하다", "하려던", "할걸", "한", "하는", "해", "했을걸"),
+        ("전화하다", "전화하려던", "전화할걸", "전화한", "전화하는", "전화해", "전화했을걸"),
+        ("보다", "보려던", "볼걸", "본", "보는", "봐", "봤을걸"),
+        ("주다", "주려던", "줄걸", "준", "주는", "줘", "줬을걸"),
+        ("고치다", "고치려던", "고칠걸", "고친", "고치는", "고쳐", "고쳤을걸"),
+        ("쓰다", "쓰려던", "쓸걸", "쓴", "쓰는", "써", "썼을걸"),
+        ("잠그다", "잠그려던", "잠글걸", "잠근", "잠그는", "잠가", "잠갔을걸"),
+        ("부르다", "부르려던", "부를걸", "부른", "부르는", "불러", "불렀을걸"),
+        ("모르다", "모르려던", "모를걸", "모른", "모르는", "몰라", "몰랐을걸"),
+        ("따르다", "따르려던", "따를걸", "따른", "따르는", "따라", "따랐을걸"),
+        ("보내다", "보내려던", "보낼걸", "보낸", "보내는", "보내", "보냈을걸"),
+        ("쉬다", "쉬려던", "쉴걸", "쉰", "쉬는", "쉬어", "쉬었을걸"),
+        ("있다", "있으려던", "있을걸", "있은", "있는", "있어", "있었을걸"),
+        ("놓다", "놓으려던", "놓을걸", "놓은", "놓는", "놓아", "놓았을걸"),
+    ]) func conjugates(verb: String, ryeo: String, l: String, n: String, neun: String, eo: String, past: String) throws {
+        let v = try #require(Verb(verb))
+        #expect(v.form(.eu("려던")) == ryeo)
+        #expect(v.form(.l("걸")) == l)
+        #expect(v.form(.n("")) == n)
+        #expect(v.form(.neun("는")) == neun)
+        #expect(v.form(.eo("")) == eo)
+        #expect(v.form(.past("걸")) == past)
+        for ending: Ending in [.eu("려던"), .l("걸"), .n(""), .neun("는"), .plain("고"), .eo(""), .past("걸")] {
+            #expect(v.mistake(ending) != v.form(ending))
+            #expect(!v.rule(for: ending).isEmpty)
+        }
+    }
+
+    @Test func leavesOutUnclearVerbs() {
+        for text in ["묻다", "이르다", "그렇다", "푸르다", "먹어", "", "다", "eat다"] { #expect(Verb(text) == nil) }
+    }
+
+    @Test func commonMistakes() {
+        #expect(Verb("듣다")!.mistake(.eu("려던")) == "듣으려던")
+        #expect(Verb("만들다")!.mistake(.eu("려던")) == "만들으려던")
+        #expect(Verb("만들다")!.mistake(.neun("는")) == "만들는")
+    }
+}
+
+@Suite struct PatternTests {
+    @Test func everyExampleFollowsItsOwnRule() throws {
+        #expect(Pattern.all.count == 12)
+        #expect(Set(Pattern.all.map(\.id)).count == 12)
+        for pattern in Pattern.all {
+            let marked = try #require(Blanks.parts(of: pattern.ko).first(where: \.isBlank)?.text)
+            #expect(pattern.found(in: Blanks.plain(pattern.ko)) == marked, "\(pattern.title)")
+            #expect(pattern.models.allSatisfy { Verb($0) != nil })
+            for tail in pattern.tails { for ending in pattern.endings {
+                let text = "그때 " + Verb("하다")!.form(ending) + tail + "."
+                #expect(pattern.found(in: text) != nil, "\(text)")
+            } }
+        }
+        #expect(cham.example("먹다") == "먹으려던 참이다")
+    }
+
+    @Test func otherWordsAreNotThePattern() {
+        #expect(Pattern.all[2].found(in: "그걸 샀어요.") == nil)
+        #expect(Pattern.all[3].found(in: "라면에서 김에 밥을 싸요.") == nil)
+        #expect(cham.found(in: "참이었어.") == nil)
+    }
+}
+
+@Suite struct DrillTests {
+    @Test func onlyRightFormsGetIn() {
+        func make(_ verb: String, _ ko: String, _ pattern: Pattern = cham) -> Drill? { Drill(pattern, verb: verb, situation: "s", ko: ko, en: "e") }
+        #expect(make("듣다", "그 노래를 **들으려던 참이었어**.") != nil)
+        #expect(make("듣다", "그 노래를 **듣으려던 참이었어**.") == nil)
+        #expect(make("만들다", "저녁을 **만들으려던 참이었어**.") == nil)
+        #expect(make("먹다", "밥을 **먹으려던** 참이었어.") == nil) // the pattern isn't all marked
+        #expect(make("먹다", "밥을 **먹으려던 참**.") == nil)
+        #expect(make("먹다", "밥을 **먹으려던 참이었어**요.") == nil)
+        #expect(make("먹다", "밥을 먹으려던 참이었어.") == nil)
+        #expect(make("좋다", "날씨가 **좋는 바람에** 나갔어요.", Pattern.all[1]) == nil)
+        #expect(make("바쁘다", "아마 **바쁠걸요**.", Pattern.all[2]) != nil)
+    }
+
+    @Test func blanks() throws {
+        let d = drill("먹다", "a")
+        #expect(d.answer(.form) == "먹으려던")
+        #expect(d.parts(.form) == [.text("막 그걸 "), .blank, .text(" 참이었어"), .text(".")])
+        #expect(d.parts(.whole) == [.text("막 그걸 "), .blank, .text(".")])
+        let walk = try #require(Drill(Pattern.all[4], verb: "걷다", situation: "s", ko: "매일 **걷다 보니** 건강해졌어요.", en: "e"))
+        #expect(walk.answer(.form) == "걷다 보니") // 걷다 alone would be the verb that's shown
+    }
+
+    @Test func answers() {
+        let d = drill("먹다", "a")
+        #expect(d.isRight("먹으려던", .form))
+        #expect(d.isRight("먹으려던 참이었어", .form))
+        #expect(!d.isRight("먹려던", .form))
+        #expect(d.isRight("먹으려던참이었어요", .whole))
+        #expect(!d.isRight("먹으려던", .whole))
+        #expect(!d.isRight("", .form))
+    }
+
+    @Test func building() throws {
+        let d = try #require(Drill(cham, verb: "만들다", situation: "s", ko: "안 그래도 저녁을 **만들려던 참이었어**.", en: "e",
+                                   orders: ["저녁을 안 그래도 만들려던 참이었어.", "저녁을 만들려던 참이었어."]))
+        #expect(d.pieces == ["안", "그래도", "저녁을", "만들려던", "참이었어"])
+        #expect(d.decoy == "만들으려던")
+        #expect(d.canBuild)
+        #expect(d.orders.count == 1) // the other one lost a word
+        #expect(d.isRight("저녁을 안 그래도 만들려던 참이었어", .build))
+        #expect(!d.isRight("만들려던 안 그래도 저녁을 참이었어", .build))
+        // An ending joined to the verb stays on the wrong form too
+        let guess = try #require(Drill(Pattern.all[2], verb: "듣다", situation: "s", ko: "지금 음악을 **들을걸요**.", en: "e"))
+        #expect(guess.decoy == "듣을걸요")
+    }
+}
+
+@Suite struct GrammarWeekTests {
+    private func library() -> Library {
+        var l = Library()
+        l.startGrammarWeek(on: sunday, calendar: calendar)
+        l.addDrills(["먹다", "가다", "듣다", "만들다", "돕다", "자다", "읽다", "보다"].enumerated().map { drill($1, "\($0)", before: "막 \($1)") })
+        return l
+    }
+
+    @Test func aRoundMixesKindsOfVerbs() {
+        let l = library(), round = l.drillRound()
+        #expect(round.count == 5)
+        #expect(Set(round.map(\.id)).count == 5)
+        #expect(round.map(\.kind) == [.form, .form, .form, .whole, .build])
+        let kinds = round.prefix(3).compactMap { l.drill($0.id) }.compactMap { Verb($0.verb)?.kind }
+        #expect(Set(kinds.map { "\($0)" }).count == 3)
+    }
+
+    @Test func sentencesDontRepeatUntilAllAreUsed() {
+        var l = library()
+        l.addDrills((0..<22).map { drill("전화하다", "x\($0)", before: "막 너\($0)") })
+        var seen: [String] = []
+        for _ in 0..<6 { for item in l.drillRound() { seen.append(item.id); l.finishDrill(item.id, missed: false, on: sunday) } }
+        #expect(seen.count == 30 && Set(seen).count == 30)
+        #expect(l.unusedDrills == 0)
+        #expect(l.drillRound().count == 5)
+    }
+
+    @Test func missedOnesComeBackTomorrow() {
+        var l = library()
+        l.finishDrill("2", missed: true, on: sunday)
+        l.finishDrill("2", missed: false, on: sunday) // right at the end of the same round
+        #expect(l.missedDrills(on: sunday).isEmpty)
+        #expect(l.missedDrills(on: "2026-12-28") == ["2"])
+        #expect(l.drillRound().contains { $0.id == "2" })
+        l.finishDrill("2", missed: false, on: "2026-12-28")
+        #expect(l.missedDrills(on: "2026-12-29").isEmpty)
+    }
+
+    @Test func theNextPatternWaitsForAFinishedScene() throws {
+        var l = library()
+        l.meetPattern(on: sunday)
+        l.startGrammarWeek(on: "2027-01-05", calendar: calendar)
+        #expect(l.pattern == cham)
+        l.add("동창", "schoolmate", on: sunday)
+        l.introduce("동창", on: sunday)
+        let line = Scene.Line(speaker: "", ko: "**동창**이 왔다.", en: "A schoolmate came.", words: ["동창"])
+        let scene = try #require(Scene(title: "t", lines: [line], allowed: ["동창"], week: sunday, pattern: cham.id))
+        l.addScenes([scene], on: sunday, calendar: calendar)
+        l.finishScene(scene.id, on: "2027-01-05", storyID: 1)
+        #expect(l.pattern == cham)
+        l.startGrammarWeek(on: "2027-01-06", calendar: calendar)
+        #expect(l.pattern == Pattern.all[1])
+        #expect(!l.hasMetPattern)
+        #expect(l.drills.isEmpty)
+    }
+
+    @Test func aFinishedPatternStaysThisWeek() {
+        var l = library()
+        l.finishPattern(cham.id)
+        l.startGrammarWeek(on: "2026-12-30", calendar: calendar)
+        #expect(l.pattern == cham)
+        l.startGrammarWeek(on: "2027-01-03", calendar: calendar)
+        #expect(l.pattern == Pattern.all[1])
+        // Each round now has one sentence from the week before
+        l.addDrills(["먹다", "가다", "만들다", "듣다", "오다", "자다"].enumerated().map { drill($1, "n\($0)", before: "비가 \($1)", pattern: Pattern.all[1]) })
+        let round = l.drillRound()
+        #expect(round.count == 5)
+        #expect(round.count { l.drill($0.id)?.pattern == cham.id } == 1)
+    }
+
+    @Test func theLastPatternStays() {
+        var l = library()
+        for i in 1...20 {
+            l.finishPattern(l.pattern.id)
+            l.startGrammarWeek(on: Days.adding(7 * i, to: sunday, calendar: calendar), calendar: calendar)
+        }
+        #expect(l.pattern == Pattern.all.last)
+    }
+
+    @Test func backupsKeepIt() throws {
+        var l = library()
+        l.meetPattern(on: sunday)
+        l.finishDrill("2", missed: true, on: sunday)
+        let file = try Backup(data: l.encoded())
+        #expect(Library(restoring: file) == l)
+        var other = Library()
+        _ = other.merge(file, on: sunday, calendar: calendar)
+        #expect(other.grammar == l.grammar)
+        // A file from before the grammar
+        let old = try Backup(data: Data(#"{"progress":{"words":{}},"stories":[],"weeklyLimit":10}"#.utf8))
+        #expect(Library(restoring: old).pattern == cham)
+    }
+}
+
+@Suite struct GrammarSessionTests {
+    private let words = ["가", "나"].map { Word(ko: $0, en: "x", added: sunday) }
+    private let all = Set(Session.Round.allCases)
+
+    @Test func order() {
+        let s = Session(.init(reviews: words, new: []), rounds: all, scene: "s", pattern: "p", drills: ["d1", "d2"], sentences: ["가"], shuffle: { $0 })
+        #expect(s.cards.map(\.round) == [.see, .see, .say, .say, .pattern, .scene, .use, .use, .type])
+        let off = Session(.init(reviews: words, new: []), rounds: all.subtracting([.use]), scene: "s", pattern: "p", drills: ["d1"], shuffle: { $0 })
+        #expect(off.cards.map(\.round) == [.see, .see, .say, .say, .scene])
+    }
+
+    @Test func lateArrivals() {
+        var s = Session(.init(reviews: words, new: []), rounds: all, sentences: ["가"], shuffle: { $0 })
+        s.addDrills(["d1"])
+        #expect(!s.cards.contains { $0.round == .use }) // no scene yet
+        s.addScene("s", pattern: "p")
+        s.addDrills(["d1", "d2"])
+        s.addDrills(["d1", "d2"])
+        #expect(s.cards.suffix(5).map(\.round) == [.pattern, .scene, .use, .use, .type])
+        while s.current?.round != .type { s.advance() }
+        s.addDrills(["d3"])
+        #expect(s.cards.last?.ko == "d3")
+    }
+
+    @Test func aRoundOnItsOwn() {
+        var s = Session(drills: ["a", "b"])
+        #expect(!s.isLastOfRound)
+        s.repeatCurrent()
+        s.advance()
+        #expect(!s.isLastOfRound)
+        s.advance()
+        #expect(s.current?.ko == "a" && s.isLastOfRound)
+    }
+}

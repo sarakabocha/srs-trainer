@@ -34,6 +34,7 @@ public struct Library: Equatable, Sendable {
     public var weeklyLimit = 10 { didSet { weeklyLimit = min(max(weeklyLimit, Self.weeklyRange.lowerBound), Self.weeklyRange.upperBound) } }
 
     public internal(set) var scenes: [Scene] = []
+    public internal(set) var grammar = GrammarProgress()
     /// Words worked out from their Hanja, so they aren't asked again.
     public var guessed: Set<String> = []
     /// What has been read of the DSi's log.
@@ -195,6 +196,12 @@ public struct Library: Equatable, Sendable {
         guessed.formUnion(file.guessed)
         let current = Set(scenes.map(\.id))
         scenes += file.scenes.filter { !current.contains($0.id) }
+        // Whichever is further along; sentences are only ever added
+        if let other = file.grammar {
+            let mine = grammar.drills
+            if wasEmpty || other.step > grammar.step { grammar = other; grammar.drills = mine }
+            addDrills(other.drills)
+        }
         sessions = max(sessions, file.sessions)
         if (file.lastDate ?? "") > (lastDate ?? "") { lastDate = file.lastDate; streak = file.streak }
         if wasEmpty, let limit = file.weeklyLimit { weeklyLimit = limit; dsi = file.dsi }

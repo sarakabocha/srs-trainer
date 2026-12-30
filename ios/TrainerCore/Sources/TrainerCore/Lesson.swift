@@ -66,15 +66,17 @@ public struct Scene: Codable, Identifiable, Equatable, Sendable {
     public var week: Day
     public var lines: [Line]
     public var done: Day?
+    /// The grammar it was written to use.
+    public var pattern: String?
 
     public var words: [String] { lines.flatMap(\.words) }
     /// What belongs in each blank, in order.
     public var answers: [String] { lines.flatMap { $0.parts.filter(\.isBlank).map(\.text) } }
 
     /// Keeps blanks only for `allowed` words, each once. Nil if none is left.
-    public init?(title: String, lines: [Line], allowed: Set<String>, week: Day, id: String = UUID().uuidString) {
+    public init?(title: String, lines: [Line], allowed: Set<String>, week: Day, pattern: String? = nil, id: String = UUID().uuidString) {
         var seen = Set<String>()
-        self.id = id; self.title = title; self.week = week
+        self.id = id; self.title = title; self.week = week; self.pattern = pattern
         self.lines = lines.filter { !Blanks.plain($0.ko).isEmpty }.map { line in
             let parts = line.parts, isMatched = parts.count(where: \.isBlank) == line.words.count
             var kept: [String] = [], text = "", i = 0
@@ -137,6 +139,7 @@ extension Library {
     public mutating func finishScene(_ id: String, on day: Day, storyID: Double) {
         guard let i = scenes.firstIndex(where: { $0.id == id }), scenes[i].done == nil else { return }
         scenes[i].done = day
+        finishPattern(scenes[i].pattern)
         let lines = scenes[i].lines
         func text(_ part: KeyPath<Scene.Line, String>) -> String {
             lines.map { ($0.speaker.isEmpty ? "" : "\($0.speaker): ") + $0[keyPath: part] }.joined(separator: "\n")

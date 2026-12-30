@@ -25,10 +25,11 @@ struct SettingsScreen: View {
                 LabeledContent("See it", value: "Always on")
                 toggle("Say it", .say)
                 toggle("Fill the scene", .scene)
+                toggle("Weekly grammar", .use)
                 toggle("Type it", .type)
                 Toggle("Guess the word", isOn: Binding { model.endsWithGuesses } set: { model.endsWithGuesses = $0 }).tint(Style.accent)
             } header: { Text("Rounds") } footer: {
-                Text("Say it: recall the Korean. Fill the scene: put the week’s words into a story. Type it: type the word missing from a sentence. Guess the word: work out two new words from Hanja in yours. It isn’t scored.\(model.hasKey ? "" : " Scenes and sentences need a Claude API key.")")
+                Text("Say it: recall the Korean. Fill the scene: put the week’s words into a story. Weekly grammar: one pattern a week, used in the story and in five sentences after each scene. Type it: type the word missing from a sentence. Guess the word: work out two new words from Hanja in yours. It isn’t scored.\(model.hasKey ? "" : " Scenes and sentences need a Claude API key.")")
             }
 
             Section {
@@ -44,7 +45,7 @@ struct SettingsScreen: View {
                     .foregroundStyle(key.isEmpty ? Style.secondary : .black).disabled(key.isEmpty)
                 }
             } header: { Text("AI features") } footer: {
-                Text("Adds the week’s story, sentences to complete, ideas for memory hooks, and meanings the dictionary doesn’t have. The key stays in this iPhone’s Keychain and is never put in a backup. Your words, their meanings and the week’s story are sent to Anthropic when these are used.")
+                Text("Adds the week’s story, sentences to complete, grammar practice, ideas for memory hooks, and meanings the dictionary doesn’t have. The key stays in this iPhone’s Keychain and is never put in a backup. Your words, their meanings and the week’s story are sent to Anthropic when these are used.")
             }
 
             Section {

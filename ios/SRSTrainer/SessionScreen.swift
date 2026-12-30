@@ -17,13 +17,21 @@ struct SessionScreen: View {
                             header(card.round.title)
                         }
                         Group {
-                            if let word = model.library.words[card.ko] {
+                            if model.showsDrillResults {
+                                DrillResults()
+                            } else if card.round == .pattern {
+                                PatternCard(pattern: model.library.pattern)
+                            } else if card.round == .use {
+                                if let drill = model.library.drill(card.ko) {
+                                    if model.kind(of: drill) == .build { BuildCard(drill: drill) } else { DrillCard(drill: drill, kind: model.kind(of: drill)) }
+                                }
+                            } else if let word = model.library.words[card.ko] {
                                 switch card.round {
                                 case .meet: MeetCard(word: word)
                                 case .see: SeeCard(word: word)
                                 case .say: SayCard(word: word)
                                 case .type: if let sentence = word.sentences?.first { SentenceCard(word: word, sentence: sentence) }
-                                case .scene: EmptyView()
+                                case .scene, .pattern, .use: EmptyView()
                                 }
                             } else if let scene = model.scene(card.ko) {
                                 SceneCard(scene: scene, bank: model.bank(for: scene))
@@ -97,7 +105,9 @@ extension Session.Round {
         case .meet: "New word"
         case .see: "See it"
         case .say: "Say it"
+        case .pattern: "This week’s grammar"
         case .scene: "Fill the scene"
+        case .use: "Use the pattern"
         case .type: "Type it"
         }
     }

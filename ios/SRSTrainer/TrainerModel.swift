@@ -7,7 +7,7 @@ import TrainerCore
 @Observable
 final class TrainerModel {
     struct Notice { let title: String; let message: String }
-    private enum Kind { case regular, everything, scene }
+    private enum Kind { case regular, everything, scene, grammar }
 
     private(set) var library = Library()
     private(set) var today = Days.day(of: .now)
@@ -18,7 +18,7 @@ final class TrainerModel {
     var rounds: Set<Session.Round> {
         didSet { UserDefaults.standard.set(Self.optional.subtracting(rounds).map(\.rawValue), forKey: "skippedRounds") }
     }
-    private static let optional: Set<Session.Round> = [.say, .scene, .type]
+    private static let optional: Set<Session.Round> = [.say, .scene, .use, .type]
     /// Whether a session ends with a few guesses.
     var endsWithGuesses: Bool {
         didSet { UserDefaults.standard.set(!endsWithGuesses, forKey: "skipsGuesses") }
@@ -51,6 +51,7 @@ final class TrainerModel {
             try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
             library = try file.load()
             canSave = true
+            startGrammarWeek()
         } catch {
             notice = Notice(title: "Your words couldn’t be opened", message: "Nothing you do now will be kept, so your saved file stays as it is. Close the app and open it again.")
         }
@@ -61,6 +62,8 @@ final class TrainerModel {
     func refreshDay() {
         let now = Days.day(of: .now)
         if now != today { today = now }
+        // Not in the middle of a round
+        if !isPracticing { startGrammarWeek() }
     }
 
     var plan: Library.Plan { library.plan(on: today) }
@@ -83,9 +86,15 @@ final class TrainerModel {
     func start(_ plan: Library.Plan) {
         guard !plan.isEmpty else { return }
         let words = plan.reviews + plan.new, meeting = Set(plan.new.map(\.ko))
-        begin(Session(plan, rounds: rounds, scene: library.nextScene(meeting: meeting)?.id, sentences: withSentences(words)), .regular)
+        startGrammarWeek()
+        let scene = rounds.contains(.scene) ? library.nextScene(meeting: meeting)?.id : nil
+        // A full round goes with a scene. On other days only what was missed comes back
+        let drills = scene == nil ? library.missedDrills(on: today).map { (id: $0, kind: Drill.Kind.form) } : library.drillRound()
+        begin(Session(plan, rounds: rounds, scene: scene, pattern: newPattern, drills: drills.map(\.id), sentences: withSentences(words)), .regular)
+        ask(drills)
         // Written during the first rounds, so nobody waits
         Task { await writeStory(meeting: meeting) }
+        Task { await writeDrills() }
         findSentences(for: words)
     }
 
@@ -98,9 +107,10 @@ final class TrainerModel {
 
     private func begin(_ new: Session, _ kind: Kind) {
         (guesses, guessPosition) = ([], 0)
+        (drillKinds, drillResults, showsDrillResults) = ([:], [], false)
         self.kind = kind
         session = new
-        expectsGuesses = kind != .scene && endsWithGuesses && !newGuesses(from: new.words, limit: 1).isEmpty
+        expectsGuesses = kind != .scene && kind != .grammar && endsWithGuesses && !newGuesses(from: new.words, limit: 1).isEmpty
     }
 
     /// One part of the progress bar.
@@ -114,7 +124,10 @@ final class TrainerModel {
     var segments: [Segment] {
         var all: [Segment] = []
         if let session {
-            all = session.phases.map { Segment(id: $0.round.rawValue, done: $0.done, total: $0.total, isCurrent: $0.round == session.current?.round) }
+            all = session.phases.map { phase in
+                let isOver = phase.round == .use && showsDrillResults
+                return Segment(id: phase.round.rawValue, done: isOver ? phase.total : phase.done, total: phase.total, isCurrent: phase.round == session.current?.round)
+            }
             if kind == .regular, !session.isFinished {
                 if isWritingStory, !all.contains(where: { $0.id == "scene" }) {
                     // Where the session will put it
@@ -151,16 +164,20 @@ final class TrainerModel {
         defer { isWritingStory = false }
         let earlier = library.currentScenes(on: today)
         do {
-            let drafts = try await Claude.scenes(for: groups, after: earlier)
+            let pattern = rounds.contains(.use) ? library.pattern : nil
+            let drafts = try await Claude.scenes(for: groups, after: earlier, using: pattern)
             var allowed = Set(earlier.flatMap(\.words))
             var scenes: [Scene] = []
             for (group, draft) in zip(groups, drafts) {
                 allowed.formUnion(group.map(\.ko))
-                if let scene = Scene(title: draft.title, lines: draft.lines, allowed: allowed, week: Days.weekStart(of: today)) { scenes.append(scene) }
+                if let scene = Scene(title: draft.title, lines: draft.lines, allowed: allowed, week: Days.weekStart(of: today), pattern: pattern?.id) { scenes.append(scene) }
             }
             guard !scenes.isEmpty else { throw Claude.Problem("The story didn’t work out. Try again.") }
             change { $0.addScenes(scenes, on: today) }
-            if kind == .regular, let session, let next = library.nextScene(meeting: Set(session.words)) { self.session?.addScene(next.id) }
+            if kind == .regular, let session, let next = library.nextScene(meeting: Set(session.words)) {
+                self.session?.addScene(next.id, pattern: newPattern)
+                addDrillRound()
+            }
         } catch is CancellationError {} catch { storyProblem = error.localizedDescription }
     }
 
@@ -176,6 +193,89 @@ final class TrainerModel {
 
     func finishScene(_ scene: Scene) {
         change { $0.finishScene(scene.id, on: today, storyID: (Date.now.timeIntervalSince1970 * 1000).rounded()) }
+        advance()
+    }
+
+    // MARK: Grammar
+
+    /// How each sentence in the session is asked.
+    private var drillKinds: [String: Drill.Kind] = [:]
+    /// The first answer to each, in order.
+    private(set) var drillResults: [(drill: Drill, isRight: Bool)] = []
+    private(set) var showsDrillResults = false
+    private(set) var isWritingDrills = false
+    private(set) var drillProblem: String?
+
+    var hasGrammar: Bool { rounds.contains(.use) }
+    /// The week's pattern, if it still has to be shown.
+    private var newPattern: String? { library.hasMetPattern ? nil : library.pattern.id }
+    /// The sentences are running out.
+    var lacksDrills: Bool { library.unusedDrills < Library.drillsPerRound }
+
+    private func startGrammarWeek() {
+        var next = library
+        next.startGrammarWeek(on: today)
+        if next != library { change { $0 = next } }
+    }
+
+    private func ask(_ drills: [(id: String, kind: Drill.Kind)]) { for drill in drills { drillKinds[drill.id] = drill.kind } }
+    func kind(of drill: Drill) -> Drill.Kind { drillKinds[drill.id] ?? .form }
+
+    private func addDrillRound() {
+        guard kind == .regular, hasGrammar, let session, session.cards.contains(where: { $0.round == .scene }),
+              !session.cards.contains(where: { $0.round == .use && library.drill($0.ko)?.pattern == library.pattern.id && $0.id != session.current?.id }) else { return }
+        let round = library.drillRound().filter { item in !session.cards.contains { $0.ko == item.id } }
+        ask(round)
+        self.session?.addDrills(round.map(\.id))
+    }
+
+    /// A round on its own, as often as you like.
+    func startDrills() {
+        let round = library.drillRound()
+        guard !round.isEmpty else { return }
+        begin(Session(drills: round.map(\.id)), .grammar)
+        ask(round)
+    }
+
+    /// Enough for the week the first time, then more whenever they're asked for.
+    func writeDrills() async {
+        guard hasKey, hasGrammar, lacksDrills, !isWritingDrills else { return }
+        isWritingDrills = true
+        drillProblem = nil
+        defer { isWritingDrills = false }
+        let pattern = library.pattern, old = library.drills.map(\.plain)
+        let words = Array(library.learning.sorted { ($0.introduced ?? "") > ($1.introduced ?? "") }.prefix(12))
+        await withTaskGroup(of: Result<[Drill], any Error>.self) { group in
+            for verbs in Claude.VerbGroup.allCases {
+                group.addTask {
+                    do { return .success(try await Claude.drills(pattern, verbs, words: verbs == .mixed ? words : [], besides: old)) } catch { return .failure(error) }
+                }
+            }
+            for await result in group {
+                switch result {
+                case .success(let new): change { $0.addDrills(new) }
+                case .failure(let error): if !(error is CancellationError) { drillProblem = error.localizedDescription }
+                }
+            }
+        }
+        // All at once, so a round has different kinds of verbs
+        if library.unusedDrills > 0 { addDrillRound() } else if drillProblem == nil { drillProblem = "The sentences didn’t work out. Try again." }
+    }
+
+    func meetPattern() { if !library.hasMetPattern { change { $0.meetPattern(on: today) } } }
+
+    func finishDrill(_ drill: Drill, missed: Bool) {
+        change { $0.finishDrill(drill.id, missed: missed, on: today) }
+        if !drillResults.contains(where: { $0.drill.id == drill.id }) { drillResults.append((drill, !missed)) }
+        if !missed, session?.isLastOfRound == true, drillResults.count > 2 {
+            showsDrillResults = true
+            // Without scenes there's no story to finish, so a round will do
+            if !rounds.contains(.scene) { change { $0.finishPattern($0.pattern.id) } }
+        } else { advance(repeating: missed) }
+    }
+
+    func leaveDrillResults() {
+        showsDrillResults = false
         advance()
     }
 
@@ -233,7 +333,7 @@ final class TrainerModel {
     private func finishIfDone() {
         guard let session, session.isFinished else { return }
         change { $0.finishSession(on: today) }
-        if kind == .scene { closeSession(); return }
+        if kind == .scene || kind == .grammar { closeSession(); return }
         if endsWithGuesses { findGuesses(from: session.words, limit: 2) }
     }
 

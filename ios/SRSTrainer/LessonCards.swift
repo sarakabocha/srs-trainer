@@ -76,6 +76,7 @@ struct SceneCard: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .onChange(of: current) { if let current { withAnimation { scroll.scrollTo(line(of: current), anchor: .center) } } }
+            .onChange(of: isSolved) { if let line = scene.lines.indices.first(where: { found($0) != nil }) { withAnimation { scroll.scrollTo(line, anchor: .center) } } }
         }
         .frame(maxHeight: .infinity)
         .card()
@@ -105,7 +106,17 @@ struct SceneCard: View {
             out += piece
             blank += 1
         }
+        // The week's grammar, once the scene is whole
+        if isSolved, let found = found(line), let range = out.range(of: found) {
+            out[range].backgroundColor = Style.accent.opacity(0.2)
+            out[range].font = .title3.bold()
+        }
         return out
+    }
+
+    /// The week's pattern, if this line uses it.
+    private func found(_ line: Int) -> String? {
+        Pattern.all.first { $0.id == scene.pattern }?.found(in: Blanks.plain(scene.lines[line].ko))
     }
 
     private func spoken(_ line: Int) -> String {
@@ -139,10 +150,10 @@ struct SceneCard: View {
     }
 }
 
-private extension AttributedString {
+extension AttributedString {
     /// An empty line to fill in. Letters no one can see, since a line of text drops the spaces at its ends.
-    static func blank(_ color: Color) -> AttributedString {
-        var out = AttributedString("mmm\u{2060}") // the last one keeps the particle on the same line
+    static func blank(_ color: Color, width: Int = 3) -> AttributedString {
+        var out = AttributedString(String(repeating: "m", count: width) + "\u{2060}") // the last one keeps the particle on the same line
         out.foregroundColor = .clear
         out.underlineStyle = Text.LineStyle(pattern: .solid, color: color)
         return out
@@ -150,7 +161,7 @@ private extension AttributedString {
 }
 
 /// A word in the bank.
-private struct Chip: ButtonStyle {
+struct Chip: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.headline.bold()).foregroundStyle(.black).lineLimit(1).minimumScaleFactor(0.6)
@@ -159,7 +170,7 @@ private struct Chip: ButtonStyle {
     }
 }
 
-private struct HearButton: View {
+struct HearButton: View {
     let reader: Reader
     let lines: [(speaker: String, text: String)]
     var body: some View {

@@ -2,10 +2,10 @@ import Foundation
 
 /// One sitting: every word goes through one round before the next round starts.
 public struct Session: Equatable, Sendable {
-    public enum Round: String, Codable, CaseIterable, Sendable { case meet, see, say, scene, type }
+    public enum Round: String, Codable, CaseIterable, Sendable { case meet, see, say, pattern, scene, use, type }
     public struct Card: Identifiable, Equatable, Sendable {
         public let id: Int
-        /// The word, or the scene's id.
+        /// The word, or the id of the pattern, scene or drill.
         public let ko: String
         public let round: Round
     }
@@ -23,18 +23,24 @@ public struct Session: Equatable, Sendable {
     private var nextID = 0
 
     /// `scene` and the words in `sentences` can also be added later.
-    public init(_ plan: Library.Plan, rounds: Set<Round>, scene: String? = nil, sentences: Set<String> = [], shuffle: ([Word]) -> [Word] = { $0.shuffled() }) {
+    public init(_ plan: Library.Plan, rounds: Set<Round>, scene: String? = nil, pattern: String? = nil, drills: [String] = [], sentences: Set<String> = [], shuffle: ([Word]) -> [Word] = { $0.shuffled() }) {
         // A word studied before is tested, not shown, to find out what's left of it
         for word in plan.new where !word.wasStudied { append(word.ko, .meet) }
         let words = shuffle(plan.reviews + plan.new)
         for word in words { append(word.ko, .see) }
         if rounds.contains(.say) { for word in words { append(word.ko, .say) } }
-        if let scene, rounds.contains(.scene) { append(scene, .scene) }
+        if let scene, rounds.contains(.scene) {
+            if let pattern, rounds.contains(.use) { append(pattern, .pattern) }
+            append(scene, .scene)
+        }
+        if rounds.contains(.use) { for drill in drills { append(drill, .use) } }
         if rounds.contains(.type) { for word in words where sentences.contains(word.ko) { append(word.ko, .type) } }
     }
 
     /// Just a scene.
     public init(scene: String) { append(scene, .scene) }
+    /// Just a round of the week's grammar.
+    public init(drills: [String]) { for drill in drills { append(drill, .use) } }
 
     public var current: Card? { position < cards.count ? cards[position] : nil }
     public var isFinished: Bool { position >= cards.count }
@@ -71,11 +77,22 @@ public struct Session: Equatable, Sendable {
     }
 
     /// A scene that arrives late goes before the sentences, unless those have begun.
-    public mutating func addScene(_ id: String) {
+    public mutating func addScene(_ id: String, pattern: String? = nil) {
         guard !isFinished, !cards.contains(where: { $0.round == .scene }) else { return }
-        let at = cards.firstIndex { $0.round == .type } ?? cards.count
-        cards.insert(make(id, .scene), at: position < at ? at : cards.count)
+        let first = cards.firstIndex { $0.round == .use || $0.round == .type } ?? cards.count
+        let at = position < first ? first : cards.count
+        cards.insert(contentsOf: (pattern.map { [make($0, .pattern)] } ?? []) + [make(id, .scene)], at: at)
     }
+
+    /// Grammar goes with a scene, so without one these stay out. After it, and before the sentences unless those have begun.
+    public mutating func addDrills(_ ids: [String]) {
+        guard !isFinished, let scene = cards.lastIndex(where: { $0.round == .scene }) else { return }
+        let new = ids.filter { id in !cards.contains { $0.ko == id } }
+        let first = cards[scene...].firstIndex { $0.round == .type } ?? cards.count
+        cards.insert(contentsOf: new.map { make($0, .use) }, at: position < first ? first : cards.count)
+    }
+    /// The last card of its round.
+    public var isLastOfRound: Bool { current.map { card in !cards[(position + 1)...].contains { $0.round == card.round } } ?? false }
 
     public mutating func addSentences(_ found: [String]) {
         guard !isFinished else { return }

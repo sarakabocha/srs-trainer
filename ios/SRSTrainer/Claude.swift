@@ -46,19 +46,27 @@ enum Claude {
     }
 
     struct SceneDraft: Decodable { let title: String; let lines: [Scene.Line] }
-    /// One scene for each group of words. `earlier` is the week's story so far.
-    static func scenes(for groups: [[Word]], after earlier: [Scene]) async throws -> [SceneDraft] {
+    /// One scene for each group of words. `earlier` is the week's story so far, and `pattern` the week's grammar.
+    static func scenes(for groups: [[Word]], after earlier: [Scene], using pattern: Pattern?) async throws -> [SceneDraft] {
         struct Reply: Decodable { let scenes: [SceneDraft] }
         func list(_ words: [(ko: String, en: String)]) -> String { words.map { "\($0.ko) (\($0.en))" }.joined(separator: ", ") }
         let wanted = groups.enumerated().map { "Scene \($0 + 1): \(list($1.map { ($0.ko, $0.en) }))" }.joined(separator: "\n")
         let before = earlier.map { "\($0.title)\n" + $0.lines.map { "\($0.speaker): \(Blanks.plain($0.ko))" }.joined(separator: "\n") }.joined(separator: "\n\n")
+        let grammar = pattern.map { """
+
+            This week's grammar is \($0.title) (\($0.meaning)), as in: \(Blanks.plain($0.ko))
+            - Use it exactly once in every scene, spoken by one of the people, where it fits what's happening.
+            - It isn't left out of the text: don't mark it, and don't use one of the week's words in the same phrase.
+            - Idea for the story: \($0.situation). If the words don't suit that, choose another situation. The words matter more.
+
+            """ } ?? ""
         let line = object(["speaker": string, "ko": string, "en": string, "words": array(string)])
         let reply: Reply = try await ask(writer, """
             Write a short story in Korean for an upper-intermediate learner, told in \(groups.count) \(groups.count == 1 ? "scene" : "scenes"). \
             The learner fills in this week's words, which are left out of the text.
 
             \(wanted)
-            \(before.isEmpty ? "" : "\nThe story so far, to continue with the same people:\n\n\(before)\n")
+            \(before.isEmpty ? "" : "\nThe story so far, to continue with the same people:\n\n\(before)\n")\(grammar)
             Story:
             - An everyday situation that could really happen, with a small problem or joke that carries on from scene to scene.
             - If the words don't fit one story naturally, tell two. Never force a word in.
@@ -94,6 +102,38 @@ enum Claude {
             - "en" is a natural translation, with the matching English words marked **like this** too.
             """, schema: object(["words": array(object(["ko": string, "sentences": array(object(["ko": string, "en": string]))]))]), seconds: 180)
         return reply.words
+    }
+
+    nonisolated enum VerbGroup: CaseIterable {
+        case open, closed, mixed
+        var wish: String {
+            switch self {
+            case .open: "Use verbs whose stem ends in a vowel, such as 가다, 쓰다 or 전화하다, and at least 3 whose stem ends in ㄹ, such as 만들다."
+            case .closed: "Use verbs whose stem ends in a consonant, such as 먹다 or 받다, and at least 4 irregular ones, such as 듣다, 걷다, 돕다, 눕다 or 짓다."
+            case .mixed: "Mix regular and irregular verbs."
+            }
+        }
+    }
+    private struct DrillDraft: Decodable { let verb: String; let situation: String; let ko: String; let en: String; let orders: [String] }
+    /// Ten sentences that use the week's grammar. Any with a wrong form are left out.
+    static func drills(_ pattern: Pattern, _ group: VerbGroup, words: [Word], besides old: [String]) async throws -> [Drill] {
+        struct Reply: Decodable { let sentences: [DrillDraft] }
+        let reply: Reply = try await ask(writer, """
+            Write 11 short, natural Korean sentences for an upper-intermediate learner practicing the grammar pattern \(pattern.title), "\(pattern.meaning)". \(pattern.use)
+            Example: \(pattern.ko) (\(pattern.en))
+
+            - "verb" is a common verb in its dictionary form\(pattern.takesAdjectives ? ", or now and then an adjective" : ", never an adjective"). Use a different one in each sentence. \(group.wish) Don't use 묻다, 이르다 or 누르다.
+            - "ko" is the sentence, with the verb and the pattern marked together **like this**, as in the example. Conjugate the verb correctly. \
+            The marked part ends in one of these: \(pattern.tails.map { "\"\($0.trimmingCharacters(in: .whitespaces))\"" }.filter { $0 != "\"\"" }.joined(separator: ", ")). Nothing is attached after it.
+            - 3 to 5 words in all, counting the marked ones, in at least 8 of the sentences. The others have at most 9.
+            - Each sentence must make sense only with this pattern, and differ from the others in situation.
+            - Apart from the verb, use easy words.\(words.isEmpty ? "" : " Where it's natural, use some of the words the learner is studying: " + words.map { "\($0.ko) (\($0.en))" }.joined(separator: ", ") + ".")
+            - "situation" sets the scene in English, in at most 8 words, without translating the sentence. Example: "A friend calls you for lunch."
+            - "en" is a natural translation, with no marks.
+            - "orders" lists the same sentence in every other word order a native speaker would accept, with the same words and no marks, such as 밥을 막 … beside 막 밥을 …. \
+            The learner puts the words in order, and an order you leave out is marked wrong. It's empty only if no other order works.\(old.isEmpty ? "" : "\nDon't repeat these:\n" + old.map { "- \($0)" }.joined(separator: "\n"))
+            """, schema: object(["sentences": array(object(["verb": string, "situation": string, "ko": string, "en": string, "orders": array(string)]))]), effort: "medium", seconds: 180)
+        return reply.sentences.compactMap { Drill(pattern, verb: $0.verb, situation: $0.situation, ko: $0.ko, en: $0.en, orders: $0.orders) }
     }
 
     // MARK: Request

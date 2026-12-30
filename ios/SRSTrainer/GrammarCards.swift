@@ -1,0 +1,369 @@
+import SwiftUI
+import TrainerCore
+
+/// What the pattern means, how it attaches, and an example.
+private struct PatternInfo: View {
+    let pattern: Pattern
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 6) {
+                Text(pattern.title).font(.title.bold()).foregroundStyle(.black)
+                Text(pattern.meaning).font(.title3.bold()).foregroundStyle(Style.accent)
+            }
+            Text(pattern.use).font(.callout.weight(.medium)).foregroundStyle(Style.secondary)
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 12) {
+                ForEach(pattern.models, id: \.self) { verb in
+                    GridRow {
+                        Text(verb).foregroundStyle(Style.secondary)
+                        Image(systemName: "arrow.right").font(.footnote.bold()).foregroundStyle(Style.secondary).accessibilityLabel("becomes")
+                        Text(pattern.example(verb)).bold().foregroundStyle(.black)
+                    }
+                }
+            }
+            .font(.body.weight(.medium))
+            .padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).background(Style.page, in: .rect(cornerRadius: 20, style: .continuous))
+            VStack(spacing: 6) {
+                Text(example).font(.title3.weight(.medium)).foregroundStyle(.black).lineSpacing(5)
+                Text(pattern.en).font(.callout.weight(.medium)).foregroundStyle(Style.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+    }
+
+    private var example: AttributedString {
+        Blanks.parts(of: pattern.ko).reduce(into: AttributedString()) { out, part in
+            var piece = AttributedString(part.text)
+            if part.isBlank { piece.foregroundColor = Style.accent; piece.font = .title3.bold() }
+            out += piece
+        }
+    }
+}
+
+/// The week's pattern, before its first scene.
+struct PatternCard: View {
+    @Environment(TrainerModel.self) private var model
+    let pattern: Pattern
+
+    var body: some View {
+        Halves(fills: true) {
+            PromptCard { PatternInfo(pattern: pattern) }
+        } second: {
+            HStack(spacing: 10) {
+                Link("Read Lesson \(pattern.lesson)", destination: pattern.link).buttonStyle(BigButton(isMain: false)).accessibilityHint("Opens howtostudykorean.com")
+                Button("Got it") { model.meetPattern(); model.advance() }.buttonStyle(BigButton())
+            }
+        }
+    }
+}
+
+/// The week's pattern from the Today screen, with extra practice.
+struct PatternScreen: View {
+    @Environment(TrainerModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                PageTitle("This week’s grammar")
+                PatternInfo(pattern: model.library.pattern).padding(Style.inset).card()
+                lesson(model.library.pattern)
+                practice
+            }
+            .padding(.horizontal, Style.margin).padding(.vertical, 8)
+            .frame(maxWidth: 720).frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .page()
+        .onAppear { model.meetPattern() }
+    }
+
+    private func lesson(_ pattern: Pattern) -> some View {
+        Link(destination: pattern.link) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Read more: Lesson \(pattern.lesson)").font(.headline.bold()).foregroundStyle(.black)
+                    Text("howtostudykorean.com").note()
+                }
+                Spacer()
+                Image(systemName: "arrow.up.right").font(.footnote.bold()).foregroundStyle(Style.secondary)
+            }
+            .padding(.horizontal, Style.inset).padding(.vertical, 18).contentShape(.rect)
+        }
+        .buttonStyle(.plain).card()
+    }
+
+    @ViewBuilder private var practice: some View {
+        let count = model.library.drills.count
+        if count > 0 { Button("Practice") { model.startDrills() }.buttonStyle(BigButton()) }
+        if model.isWritingDrills {
+            HStack(spacing: 10) { ProgressView(); Text("Writing sentences takes about a minute").note() }.frame(maxWidth: .infinity, minHeight: 44)
+        } else if !model.hasKey {
+            if count == 0 { Text("Practice sentences need a Claude API key. You can add one in Settings.").note().frame(maxWidth: .infinity) }
+        } else if model.lacksDrills {
+            Button(count == 0 ? "Write sentences" : "Write more sentences") { Task { await model.writeDrills() } }.buttonStyle(BigButton(isMain: count == 0))
+        }
+        if let problem = model.drillProblem, !model.isWritingDrills { Text(problem).note().frame(maxWidth: .infinity) }
+    }
+}
+
+/// A sentence with the verb's form, or the whole pattern, left out.
+struct DrillCard: View {
+    @Environment(TrainerModel.self) private var model
+    let drill: Drill
+    let kind: Drill.Kind
+    @State private var text = ""
+    @State private var isAnswered = false
+    @State private var isShown = false
+    @State private var reader = Reader()
+
+    /// Nil until answered. Goes by the text on screen, since the last key can arrive after a tap on Check.
+    private var isRight: Bool? { isAnswered ? !isShown && drill.isRight(text, kind) : nil }
+
+    var body: some View {
+        Halves(fills: true) {
+            PromptCard {
+                PatternName(drill: drill)
+                if isRight == nil { Text(drill.situation).font(.callout.weight(.medium)).foregroundStyle(Style.secondary) }
+                Text(sentence).font(.title2.weight(.medium)).foregroundStyle(.black).lineSpacing(5).accessibilityLabel(spoken)
+                Text(drill.en).font(.callout.weight(.medium)).foregroundStyle(Style.secondary)
+                if let isRight {
+                    DrillAnswer(drill: drill, answer: drill.answer(kind), typed: isRight || isShown ? nil : text, isRight: isRight)
+                } else {
+                    Text(drill.verb).font(.headline.bold()).foregroundStyle(.black)
+                        .padding(.horizontal, 24).padding(.vertical, 9).background(Style.page, in: .capsule)
+                }
+            }
+        } second: {
+            if let isRight {
+                AfterDrill(drill: drill, isRight: isRight, reader: reader)
+            } else {
+                VStack(spacing: 10) {
+                    KoreanField(text: $text, placeholder: kind == .form ? "Type the missing word" : "Type the verb and the pattern", size: 20, returnKey: .go, onSubmit: check)
+                        .padding(.horizontal, 20).frame(minHeight: 56).background(.white, in: .capsule)
+                    HStack(spacing: 10) {
+                        Button("Show answer") { withAnimation(.snappy) { (isShown, isAnswered) = (true, true) } }.buttonStyle(BigButton(isMain: false))
+                        Button("Check", action: check).buttonStyle(BigButton()).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+            }
+        }
+        .onDisappear { reader.stop() }
+    }
+
+    private var sentence: AttributedString {
+        drill.parts(kind).reduce(into: AttributedString()) { out, part in
+            switch part {
+            case .text(let text): out += AttributedString(text)
+            case .blank:
+                guard isRight != nil else { out += .blank(Style.accent, width: kind == .form ? 4 : 7); return }
+                var piece = AttributedString(drill.answer(kind))
+                piece.foregroundColor = Style.accent
+                piece.font = .title2.bold()
+                out += piece
+            }
+        }
+    }
+    private var spoken: String {
+        isRight != nil ? drill.plain : drill.parts(kind).map { if case .text(let text) = $0 { text } else { "blank" } }.joined()
+    }
+
+    private func check() {
+        guard isRight == nil, !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        withAnimation(.snappy) { isAnswered = true }
+    }
+}
+
+/// The whole sentence, put together from its words. One piece is a wrong form.
+struct BuildCard: View {
+    @Environment(TrainerModel.self) private var model
+    let drill: Drill
+    @State private var bank: [String]
+    /// Places in the bank, in the order tapped.
+    @State private var chosen: [Int] = []
+    @State private var isRight: Bool?
+    @State private var reader = Reader()
+
+    init(drill: Drill) {
+        self.drill = drill
+        _bank = State(initialValue: (drill.pieces + [drill.decoy].compactMap { $0 }).shuffled())
+    }
+
+    private var built: String { chosen.map { bank[$0] }.joined(separator: " ") }
+
+    var body: some View {
+        Halves(fills: true) {
+            PromptCard {
+                PatternName(drill: drill)
+                if isRight == nil { Text(drill.situation).font(.callout.weight(.medium)).foregroundStyle(Style.secondary) }
+                if let isRight {
+                    Text(isRight ? built : drill.plain).font(.title2.weight(.medium)).foregroundStyle(.black).lineSpacing(5)
+                    Text(drill.en).font(.callout.weight(.medium)).foregroundStyle(Style.secondary)
+                    DrillAnswer(drill: drill, answer: drill.plain, typed: isRight ? nil : built, isRight: isRight)
+                } else {
+                    Text(drill.en).font(.headline.bold()).foregroundStyle(.black)
+                    Flow {
+                        ForEach(chosen, id: \.self) { i in
+                            Button(bank[i]) { withAnimation(.snappy) { chosen.removeAll { $0 == i } } }.buttonStyle(Piece()).accessibilityHint("Takes it out")
+                        }
+                        if chosen.count < drill.pieces.count {
+                            Capsule().fill(Style.accent.opacity(0.15)).overlay { Capsule().strokeBorder(Style.accent, style: .init(lineWidth: 1.5, dash: [4, 4])) }
+                                .frame(width: 72, height: 44).accessibilityHidden(true)
+                        }
+                    }
+                    Text("Tap the pieces in order. One doesn’t belong.").note()
+                }
+            }
+        } second: {
+            if let isRight {
+                AfterDrill(drill: drill, isRight: isRight, reader: reader)
+            } else {
+                VStack(spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
+                        ForEach(bank.indices, id: \.self) { i in
+                            Button(bank[i]) { withAnimation(.snappy) { chosen.append(i) } }.buttonStyle(Chip())
+                                .disabled(chosen.contains(i) || chosen.count == drill.pieces.count)
+                        }
+                    }
+                    HStack(spacing: 10) {
+                        Button("Show answer") { chosen = []; finish(false) }.buttonStyle(BigButton(isMain: false))
+                        Button("Check") { finish(drill.isRight(built, .build)) }.buttonStyle(BigButton()).disabled(chosen.count < drill.pieces.count)
+                    }
+                }
+            }
+        }
+        .onDisappear { reader.stop() }
+    }
+
+    private func finish(_ right: Bool) { withAnimation(.snappy) { isRight = right } }
+}
+
+private struct PatternName: View {
+    let drill: Drill
+    var body: some View {
+        if let pattern = Pattern.all.first(where: { $0.id == drill.pattern }) { Text(pattern.title).font(.subheadline.bold()).foregroundStyle(Style.secondary) }
+    }
+}
+
+/// Whether it was right, and the rule behind the form.
+private struct DrillAnswer: View {
+    let drill: Drill
+    let answer: String
+    /// What was typed, if it was wrong. Empty when the answer was asked for.
+    let typed: String?
+    let isRight: Bool
+
+    var body: some View {
+        if isRight { Label("Correct", systemImage: "checkmark").font(.headline.bold()).foregroundStyle(Style.right) }
+        VStack(alignment: .leading, spacing: 8) {
+            if let typed, !typed.isEmpty {
+                line("You wrote", typed, Style.wrong)
+                line("It’s", answer, .black)
+            }
+            Text(drill.rule).note()
+        }
+        .multilineTextAlignment(.leading)
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Style.page, in: .rect(cornerRadius: 20, style: .continuous))
+        if !isRight { Text("It comes back at the end of this round, and again tomorrow.").note() }
+    }
+
+    private func line(_ title: String, _ text: String, _ color: Color) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Style.secondary)
+            Spacer()
+            Text(text).font(.headline.bold()).foregroundStyle(color).multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+private struct AfterDrill: View {
+    @Environment(TrainerModel.self) private var model
+    let drill: Drill
+    let isRight: Bool
+    let reader: Reader
+    var body: some View {
+        HStack(spacing: 10) {
+            HearButton(reader: reader, lines: [("", drill.plain)])
+            Button("Next") { reader.stop(); model.finishDrill(drill, missed: !isRight) }.buttonStyle(BigButton())
+        }
+    }
+}
+
+/// The forms of the round side by side.
+struct DrillResults: View {
+    @Environment(TrainerModel.self) private var model
+
+    var body: some View {
+        let results = model.drillResults
+        Halves(fills: true) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(results.count { $0.isRight }) of \(results.count)").font(.largeTitle.bold()).foregroundStyle(Style.accent)
+                        Text("right the first time").font(.callout.weight(.medium)).foregroundStyle(Style.secondary)
+                    }
+                    .padding(.horizontal, Style.inset).padding(.bottom, 14)
+                    ForEach(results, id: \.drill.id) { result in
+                        RowDivider()
+                        HStack(spacing: 12) {
+                            Text(result.drill.verb).font(.body.weight(.medium)).foregroundStyle(Style.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(result.drill.answer(.form)).font(.headline.bold()).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading)
+                            // As wide in every row, so the forms line up
+                            Text("tomorrow").note().opacity(result.isRight ? 0 : 1).accessibilityLabel(result.isRight ? "Right" : "Comes back tomorrow")
+                                .overlay(alignment: .trailing) {
+                                    if result.isRight { Image(systemName: "checkmark").font(.headline.bold()).foregroundStyle(Style.right).accessibilityHidden(true) }
+                                }
+                        }
+                        .padding(.horizontal, Style.inset).padding(.vertical, 10).accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.vertical, Style.inset)
+            }
+            .scrollBounceBehavior(.basedOnSize).card()
+        } second: {
+            Button("Next") { model.leaveDrillResults() }.buttonStyle(BigButton())
+        }
+    }
+}
+
+/// A piece already placed, on the white card.
+private struct Piece: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.headline.bold()).foregroundStyle(.black).padding(.horizontal, 16).frame(minHeight: 44)
+            .background(Style.page, in: .capsule).contentShape(.capsule).opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Centered rows that wrap, like words in a line of text.
+private struct Flow: Layout {
+    var spacing: CGFloat = 8
+
+    private func rows(_ width: CGFloat, _ views: Subviews) -> [[(view: Subviews.Element, size: CGSize)]] {
+        var rows: [[(view: Subviews.Element, size: CGSize)]] = [[]], used: CGFloat = 0
+        for view in views {
+            let size = view.sizeThatFits(.unspecified)
+            if used > 0, used + spacing + size.width > width { rows.append([]); used = 0 }
+            rows[rows.count - 1].append((view, size))
+            used += (used > 0 ? spacing : 0) + size.width
+        }
+        return rows
+    }
+    private func height(_ row: [(view: Subviews.Element, size: CGSize)]) -> CGFloat { row.map(\.size.height).max() ?? 0 }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity, rows = rows(width, subviews)
+        let widest = rows.map { $0.reduce(0) { $0 + $1.size.width } + spacing * CGFloat(max($0.count - 1, 0)) }.max() ?? 0
+        return CGSize(width: width.isFinite ? width : widest, height: rows.reduce(0) { $0 + height($1) } + spacing * CGFloat(max(rows.count - 1, 0)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(bounds.width, subviews) {
+            var x = bounds.midX - (row.reduce(0) { $0 + $1.size.width } + spacing * CGFloat(max(row.count - 1, 0))) / 2
+            for item in row {
+                item.view.place(at: CGPoint(x: x, y: y + (height(row) - item.size.height) / 2), proposal: .unspecified)
+                x += item.size.width + spacing
+            }
+            y += height(row) + spacing
+        }
+    }
+}

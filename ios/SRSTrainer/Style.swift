@@ -83,13 +83,12 @@ extension EnvironmentValues {
 
 /// Two parts of a screen, laid out for the open iPhone Duo. Today's go side by side when the screen is wide, clear of the
 /// fold. The rail takes space on one side only, so they are measured from the window's middle, not from their own.
-/// A lesson (`fills`) always has its card above its buttons, at full width; when the screen is turned, they keep to
-/// either side of the fold. On a narrow screen both simply stack.
+/// A lesson (`fills`) always has its card above its buttons, at full width. On a narrow screen both simply stack.
 struct Halves<First: View, Second: View>: View {
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.windowSize) private var window
-    @State private var origin = CGPoint(x: Style.margin, y: 0)
-    /// Takes all the height there is, with the second half's content at the bottom.
+    @State private var left = Style.margin
+    /// The first half takes all the height the second leaves.
     var fills = false
     @ViewBuilder let first: First
     @ViewBuilder let second: Second
@@ -97,26 +96,20 @@ struct Halves<First: View, Second: View>: View {
     private let gap: CGFloat = 32
 
     var body: some View {
-        let isLarge = width == .regular && window.width > 0
-        let isLandscape = window.width > window.height
-        let isWide = isLarge && isLandscape && !fills
-        let isTall = isLarge && !isLandscape && fills
-        let layout = isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: gap)) : AnyLayout(VStackLayout(spacing: isTall ? gap : 14))
+        let isWide = width == .regular && window.width > window.height && !fills
+        let layout = isWide ? AnyLayout(HStackLayout(alignment: .top, spacing: gap)) : AnyLayout(VStackLayout(spacing: 14))
         layout {
             first
-                .frame(width: isWide ? max(window.width / 2 - origin.x - gap / 2, 0) : nil)
-                .frame(height: isTall ? max(window.height / 2 - origin.y - gap / 2, 0) : nil)
-                .frame(maxWidth: isWide ? nil : .infinity, maxHeight: fills && !isTall ? .infinity : nil, alignment: .top)
+                .frame(width: isWide ? max(window.width / 2 - left - gap / 2, 0) : nil)
+                .frame(maxWidth: isWide ? nil : .infinity, maxHeight: fills ? .infinity : nil, alignment: .top)
             second
-                .frame(maxWidth: .infinity, maxHeight: isTall ? .infinity : nil, alignment: isTall ? .bottom : .top)
+                .frame(maxWidth: .infinity, alignment: .top)
         }
-        .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { new in
-            // Scrolling moves the content, but the columns only depend on x
-            guard fills || new.x != origin.x else { return }
-            // Without animation, or each new card would visibly shift into place
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { new in
+            // Without animation, or the columns would visibly shift into place
             var still = Transaction()
             still.disablesAnimations = true
-            withTransaction(still) { origin = new }
+            withTransaction(still) { left = new }
         }
     }
 }

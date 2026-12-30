@@ -208,7 +208,6 @@ struct SentenceCard: View {
                     Text(marked(sentence.en, blank: false)).font(.callout.weight(.medium)).foregroundStyle(Style.secondary).transition(.opacity)
                 }
                 if result == .right { Label("Correct", systemImage: "checkmark").font(.headline.bold()).foregroundStyle(Style.right) }
-                if isMissed { Text("\(word.ko), \(word.en). It comes back in this round, and again tomorrow.").note() }
             }
         } second: {
             if isOver {

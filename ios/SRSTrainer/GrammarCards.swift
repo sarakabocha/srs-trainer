@@ -336,14 +336,25 @@ struct BuildCard: View {
     @Environment(TrainerModel.self) private var model
     let drill: Drill
     @State private var bank: [String]
-    /// Places in the bank, in the order tapped.
+    /// Places in the bank, in the order they stand on the card.
     @State private var chosen: [Int] = []
+    /// Where each piece stands among the others, to tell which ones a dragged piece has passed.
+    @State private var frames: [Int: CGRect] = [:]
+    /// Goes back to nil by itself, even if the drag is interrupted.
+    @GestureState(resetTransaction: Transaction(animation: .snappy)) private var dragged: Dragged?
     @State private var isRight: Bool?
     @State private var reader = Reader()
 
     init(drill: Drill) {
         self.drill = drill
         _bank = State(initialValue: (drill.pieces + [drill.decoy].compactMap { $0 }).shuffled())
+    }
+
+    private struct Dragged {
+        let piece: Int
+        /// Where in the piece the finger is.
+        let grip: CGSize
+        var corner: CGPoint
     }
 
     private var built: String { chosen.map { bank[$0] }.joined(separator: " ") }
@@ -361,13 +372,14 @@ struct BuildCard: View {
                     Text(drill.en).font(.headline.bold()).foregroundStyle(.black)
                     Flow {
                         ForEach(chosen, id: \.self) { i in
-                            Button(bank[i]) { withAnimation(.snappy) { chosen.removeAll { $0 == i } } }.buttonStyle(Piece()).accessibilityHint("Takes it out")
+                            placed(i)
                         }
-                        if chosen.count < drill.pieces.count {
+                        if chosen.isEmpty {
                             Capsule().fill(Style.accent.opacity(0.15)).overlay { Capsule().strokeBorder(Style.accent, style: .init(lineWidth: 1.5, dash: [4, 4])) }
                                 .frame(width: 72, height: 44).accessibilityHidden(true)
                         }
                     }
+                    .coordinateSpace(.named("built"))
                     Text("Tap the pieces in order. One doesn’t belong.").note()
                 }
             }
@@ -379,17 +391,58 @@ struct BuildCard: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
                         ForEach(bank.indices, id: \.self) { i in
                             Button(bank[i]) { withAnimation(.snappy) { chosen.append(i) } }.buttonStyle(Chip())
-                                .disabled(chosen.contains(i) || chosen.count == drill.pieces.count)
+                                .disabled(chosen.contains(i))
                         }
                     }
                     HStack(spacing: 10) {
                         Button("Show answer") { chosen = []; finish(false) }.buttonStyle(BigButton(isMain: false))
-                        Button("Check") { finish(drill.isRight(built, .build)) }.buttonStyle(BigButton()).disabled(chosen.count < drill.pieces.count)
+                        Button("Check") { finish(drill.isRight(built, .build)) }.buttonStyle(BigButton()).disabled(chosen.isEmpty)
                     }
                 }
             }
         }
         .onDisappear { reader.stop() }
+    }
+
+    /// Tapping takes it out, dragging moves it.
+    private func placed(_ i: Int) -> some View {
+        let isDragged = dragged?.piece == i
+        return Button(bank[i]) { withAnimation(.snappy) { chosen.removeAll { $0 == i } } }
+            .buttonStyle(Piece())
+            .shadow(color: .black.opacity(isDragged ? 0.2 : 0), radius: 6, y: 2)
+            .highPriorityGesture(drag(i))
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("built")) } action: { frames[i] = $0 }
+            .layoutValue(key: Flow.Corner.self, value: isDragged ? dragged?.corner : nil)
+            .zIndex(isDragged ? 1 : 0)
+            .accessibilityHint("Takes it out")
+            .accessibilityAction(named: "Move earlier") { shift(i, by: -1) }
+            .accessibilityAction(named: "Move later") { shift(i, by: 1) }
+    }
+
+    private func drag(_ i: Int) -> some Gesture {
+        DragGesture(minimumDistance: 6, coordinateSpace: .named("built"))
+            .updating($dragged) { value, state, _ in
+                let start = frames[i]?.origin ?? value.startLocation
+                let grip = state?.grip ?? CGSize(width: value.startLocation.x - start.x, height: value.startLocation.y - start.y)
+                state = Dragged(piece: i, grip: grip, corner: CGPoint(x: value.location.x - grip.width, y: value.location.y - grip.height))
+            }
+            .onChanged { value in
+                guard chosen.contains(i) else { return }
+                let finger = value.location
+                var order = chosen.filter { $0 != i }
+                // In front of it are the rows above, and in its own row the pieces whose middle it has passed
+                let place = order.count { other in
+                    guard let frame = frames[other] else { return false }
+                    return frame.maxY < finger.y || (frame.minY <= finger.y && frame.midX < finger.x)
+                }
+                order.insert(i, at: place)
+                if order != chosen { withAnimation(.snappy) { chosen = order } }
+            }
+    }
+
+    private func shift(_ i: Int, by step: Int) {
+        guard let from = chosen.firstIndex(of: i), chosen.indices.contains(from + step) else { return }
+        withAnimation(.snappy) { chosen.swapAt(from, from + step) }
     }
 
     private func finish(_ right: Bool) { withAnimation(.snappy) { isRight = right } }
@@ -417,10 +470,11 @@ private struct DrillAnswer: View {
                 line("You wrote", typed, Style.wrong)
                 line("It’s", answer, .black)
             }
-            Text(drill.rule).note()
+            Text(drill.rule).font(.subheadline.weight(.medium)).foregroundStyle(Style.secondary)
         }
         .multilineTextAlignment(.leading)
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Style.page, in: .rect(cornerRadius: 20, style: .continuous))
+        .padding(.top, 14)
         if !isRight { Text("It comes back at the end of this round, and again tomorrow.").note() }
     }
 
@@ -493,6 +547,9 @@ private struct Piece: ButtonStyle {
 
 /// Centered rows that wrap, like words in a line of text.
 private struct Flow: Layout {
+    /// Where a dragged piece is held. Its place in the row stays open for it.
+    struct Corner: LayoutValueKey { static let defaultValue: CGPoint? = nil }
+
     var spacing: CGFloat = 8
 
     private func rows(_ width: CGFloat, _ views: Subviews) -> [[(view: Subviews.Element, size: CGSize)]] {
@@ -518,7 +575,8 @@ private struct Flow: Layout {
         for row in rows(bounds.width, subviews) {
             var x = bounds.midX - (row.reduce(0) { $0 + $1.size.width } + spacing * CGFloat(max(row.count - 1, 0))) / 2
             for item in row {
-                item.view.place(at: CGPoint(x: x, y: y + (height(row) - item.size.height) / 2), proposal: .unspecified)
+                let place = item.view[Corner.self].map { CGPoint(x: bounds.minX + $0.x, y: bounds.minY + $0.y) }
+                item.view.place(at: place ?? CGPoint(x: x, y: y + (height(row) - item.size.height) / 2), proposal: .unspecified)
                 x += item.size.width + spacing
             }
             y += height(row) + spacing

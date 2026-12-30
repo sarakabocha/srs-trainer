@@ -72,18 +72,62 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
 
 @Suite struct PatternTests {
     @Test func everyExampleFollowsItsOwnRule() throws {
-        #expect(Pattern.all.count == 12)
-        #expect(Set(Pattern.all.map(\.id)).count == 12)
+        #expect(Pattern.all.count == 47)
+        #expect(Set(Pattern.all.map(\.id)).count == 47)
+        #expect(Set(Pattern.all.map(\.lesson)).isSuperset(of: 167...205))
         for pattern in Pattern.all {
             let marked = try #require(Blanks.parts(of: pattern.ko).first(where: \.isBlank)?.text)
             #expect(pattern.found(in: Blanks.plain(pattern.ko)) == marked, "\(pattern.title)")
-            #expect(pattern.models.allSatisfy { Verb($0) != nil })
+            #expect(pattern.models.allSatisfy { pattern.base($0)?.form(pattern.endings[0]) != nil }, "\(pattern.title)")
             for tail in pattern.tails { for ending in pattern.endings {
-                let text = "그때 " + Verb("하다")!.form(ending) + tail + "."
+                let word = pattern.takesNouns ? (pattern.id == "je-hoe" ? "3" : "사과") : { if case .adjective = ending { "편하다" } else { "하다" } }()
+                let form = try #require(pattern.base(word)?.form(ending), "\(pattern.title)")
+                let text = "그때 " + form + tail + "."
                 #expect(pattern.found(in: text) != nil, "\(text)")
             } }
         }
         #expect(cham.example("먹다") == "먹으려던 참이다")
+    }
+
+    /// The word each example of the later weeks is made with.
+    private static let words = [
+        "gineunyo": "잘하다", "gi-maryeon": "실수하다", "l-gyeom": "하다", "jocha": "점심", "da-sipda": "늦다", "neun-deda": "싸다", "geona-malgeona": "웃다", "goseoya": "쓰다",
+        "dapda": "너", "l-kka-sipda": "막히다", "keonyeong": "휴가", "ryeoni": "오다", "llak-mallak": "들다", "chigo": "한국인", "deuthada": "오다", "na-mana": "보다", "majeo": "버스",
+        "neun-dung": "먹다", "myeon-sipda": "쉬다", "burida": "고집", "goseo": "씻다", "guyo": "좋다", "inama": "잠시", "na-na": "앉다", "geoni": "알다", "ropda": "향기",
+        "rirago": "만나다", "ryeom": "쉬다", "eunama": "적다", "je-hoe": "10", "danda": "뛰다", "euna-written": "다하다", "ba": "말하다", "gi-geujieopda": "외롭다", "oni": "위험하다",
+    ]
+
+    @Test func everyLaterWeekCanBePracticed() throws {
+        for pattern in Pattern.all.dropFirst(12) {
+            let word = try #require(Self.words[pattern.id], "\(pattern.id)")
+            let drill = try #require(Drill(pattern, verb: word, situation: "s", ko: pattern.ko, en: pattern.en), "\(pattern.title)")
+            #expect(drill.isRight(drill.answer(.form), .form) && drill.isRight(drill.whole, .whole) && !drill.rule.isEmpty)
+            let decoy = try #require(drill.decoy, "\(pattern.title)")
+            #expect(!drill.isRight(decoy, .form), "\(pattern.title) \(decoy)")
+            #expect(!pattern.shapes.isEmpty)
+        }
+    }
+
+    @Test func nounsAndNewEndings() {
+        func form(_ id: String, _ word: String, _ i: Int = 0) -> String? { Pattern.all.first { $0.id == id }?.base(word)?.form(Pattern.all.first { $0.id == id }!.endings[i]) }
+        #expect(form("keonyeong", "밥") == "밥은커녕" && form("keonyeong", "휴가") == "휴가는커녕")
+        #expect(form("inama", "조금") == "조금이나마" && form("inama", "잠시") == "잠시나마")
+        #expect(form("je-hoe", "3") == "제3회" && form("je-hoe", "2", 1) == "제2차" && form("je-hoe", "사과") == nil)
+        #expect(form("na-mana", "만들다") == "만드나" && form("na-mana", "듣다") == "들으나" && form("na-mana", "가다") == "가나" && form("na-mana", "돕다") == "도우나")
+        #expect(form("danda", "먹다") == "먹는단다" && form("danda", "만들다") == "만든단다" && form("danda", "듣다") == "듣는단다" && form("danda", "좋다") == nil && form("danda", "좋다", 2) == "좋단다")
+        #expect(form("euna-written", "가다") == "갔으나" && form("euna-written", "돕다") == "도왔으나")
+        #expect(form("oni", "먹다") == nil && form("oni", "드리다") == "드리오니")
+        #expect(form("neun-deda", "좋다") == nil && form("neun-deda", "좋다", 1) == "좋은")
+        #expect(form("ryeom", "듣다") == "들으렴" && form("ryeom", "만들다") == "만들렴")
+    }
+
+    @Test func tailsThatDifferInMeaning() throws {
+        let pattern = Pattern.all.first { $0.id == "da-sipda" }!
+        let d = try #require(Drill(pattern, verb: "늦다", situation: "s", ko: "좀 **늦었다 싶었어**.", en: "e"))
+        #expect(d.isRight("늦었다 싶었어요", .whole))
+        #expect(!d.isRight("늦었다 싶으면", .whole))
+        let burida = Pattern.all.first { $0.id == "burida" }!
+        #expect(Drill(burida, verb: "고집", situation: "s", ko: burida.ko, en: "e")?.usual == .whole)
     }
 
     @Test func otherWordsAreNotThePattern() {
@@ -245,12 +289,12 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
 
     @Test func theLastPatternStays() {
         var l = library()
-        for i in 1...20 {
+        for i in 1...60 {
             l.finishPattern(l.pattern.id)
             l.startGrammarWeek(on: Days.adding(7 * i, to: sunday, calendar: calendar), calendar: calendar)
         }
         #expect(l.pattern == Pattern.all.last)
-        #expect(l.patternsDone == 12 && l.nextPatternDay(after: sunday, calendar: calendar) == nil)
+        #expect(l.patternsDone == 47 && l.nextPatternDay(after: sunday, calendar: calendar) == nil)
     }
 
     @Test func backupsKeepIt() throws {

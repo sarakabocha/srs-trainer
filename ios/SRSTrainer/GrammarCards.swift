@@ -160,41 +160,59 @@ private func marked(_ ko: String) -> AttributedString {
     }
 }
 
-/// How much of the plan is done, a bar for each pattern.
+/// How much of the plan is done, with the week under way in a lighter color.
 struct PlanBar: View {
     @Environment(TrainerModel.self) private var model
     var body: some View {
-        HStack(spacing: 5) {
-            ForEach(Pattern.all) { pattern in
-                let stage = model.library.stage(of: pattern)
-                Capsule().fill(stage == .done ? Style.accent : stage == .current ? Style.accent.opacity(0.35) : Style.page).frame(height: 10)
+        let done = model.library.patternsDone, all = Double(Pattern.all.count)
+        GeometryReader { space in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Style.page)
+                Capsule().fill(Style.accent.opacity(0.35)).frame(width: space.size.width * min(Double(done + 1) / all, 1))
+                if done > 0 { Capsule().fill(Style.accent).frame(width: space.size.width * Double(done) / all) }
             }
         }
-        .accessibilityHidden(true)
+        .frame(height: 10).accessibilityHidden(true)
     }
 }
 
-/// All twelve weeks of grammar, and how far along they are.
+/// Every week of grammar, and how far along they are.
 struct PlanScreen: View {
     @Environment(TrainerModel.self) private var model
+    @State private var hasScrolled = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                PageTitle("\(Pattern.all.count)-week plan")
-                progress
-                VStack(spacing: 0) {
-                    ForEach(Array(Pattern.all.enumerated()), id: \.element.id) { i, pattern in
-                        if i > 0 { RowDivider() }
-                        NavigationLink(value: TodayScreen.Place.pattern(pattern.id)) { row(pattern, week: i + 1) }.buttonStyle(.plain)
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    PageTitle("\(Pattern.all.count)-week plan")
+                    progress
+                    ForEach(Array(stride(from: 0, to: Pattern.all.count, by: 12)), id: \.self) { start in
+                        weeks(start..<min(start + 12, Pattern.all.count))
                     }
                 }
-                .padding(.vertical, 8).card()
+                .padding(.horizontal, Style.margin).padding(.vertical, 8)
+                .frame(maxWidth: 720).frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, Style.margin).padding(.vertical, 8)
-            .frame(maxWidth: 720).frame(maxWidth: .infinity)
+            // Further on, this week would be out of sight
+            .onAppear {
+                guard !hasScrolled, (Pattern.all.firstIndex(of: model.library.pattern) ?? 0) > 6 else { return }
+                hasScrolled = true
+                scroll.scrollTo(model.library.pattern.id, anchor: .center)
+            }
         }
         .page()
+    }
+
+    private func weeks(_ range: Range<Int>) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Weeks \(range.lowerBound + 1)–\(range.upperBound)").font(.headline.bold()).padding(.horizontal, Style.inset).padding(.vertical, 14).accessibilityAddTraits(.isHeader)
+            ForEach(range, id: \.self) { i in
+                RowDivider()
+                NavigationLink(value: TodayScreen.Place.pattern(Pattern.all[i].id)) { row(Pattern.all[i], week: i + 1) }.buttonStyle(.plain).id(Pattern.all[i].id)
+            }
+        }
+        .padding(.vertical, 8).card()
     }
 
     private var progress: some View {
@@ -278,7 +296,7 @@ struct DrillCard: View {
                 AfterDrill(drill: drill, isRight: isRight, reader: reader)
             } else {
                 VStack(spacing: 10) {
-                    KoreanField(text: $text, placeholder: kind == .form ? "Type the missing word" : "Type the verb and the pattern", size: 20, returnKey: .go, onSubmit: check)
+                    KoreanField(text: $text, placeholder: kind == .form ? "Type the missing word" : "Type it with the pattern", size: 20, returnKey: .go, onSubmit: check)
                         .padding(.horizontal, 20).frame(minHeight: 56).background(.white, in: .capsule)
                     HStack(spacing: 10) {
                         Button("Show answer") { withAnimation(.snappy) { (isShown, isAnswered) = (true, true) } }.buttonStyle(BigButton(isMain: false))
@@ -446,7 +464,7 @@ struct DrillResults: View {
                         RowDivider()
                         HStack(spacing: 12) {
                             Text(result.drill.verb).font(.body.weight(.medium)).foregroundStyle(Style.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                            Text(result.drill.answer(.form)).font(.headline.bold()).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(result.drill.answer(result.drill.usual)).font(.headline.bold()).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading)
                             // As wide in every row, so the forms line up
                             Text("tomorrow").note().opacity(result.isRight ? 0 : 1).accessibilityLabel(result.isRight ? "Right" : "Comes back tomorrow")
                                 .overlay(alignment: .trailing) {

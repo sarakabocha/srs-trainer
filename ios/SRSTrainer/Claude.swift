@@ -55,7 +55,7 @@ enum Claude {
         let grammar = pattern.map { """
 
             This week's grammar is \($0.title) (\($0.meaning)), as in: \(Blanks.plain($0.ko))
-            - Use it exactly once in every scene, spoken by one of the people, where it fits what's happening.
+            - Use it exactly once in every scene, spoken by one of the people, where it fits what's happening. If it's only used in writing, put it in the narration, or in a message or sign they read.
             - It isn't left out of the text: don't mark it, and don't use one of the week's words in the same phrase.
             - Idea for the story: \($0.situation). If the words don't suit that, choose another situation. The words matter more.
 
@@ -114,6 +114,17 @@ enum Claude {
             }
         }
     }
+    /// Which words to use, for a pattern that follows nouns or suits only some words.
+    private static func wish(_ pattern: Pattern, _ group: VerbGroup) -> String {
+        let special = pattern.wish.map { " " + $0 } ?? " Use a different one in each sentence."
+        guard pattern.takesNouns else { return special + (pattern.wish == nil ? " " + group.wish : "") + " Don't use 묻다, 이르다 or 누르다." }
+        guard pattern.wish == nil else { return special }
+        switch group {
+        case .open: return special + " Use nouns that end in a vowel."
+        case .closed: return special + " Use nouns that end in a consonant."
+        case .mixed: return special + " Mix nouns that end in a vowel and in a consonant."
+        }
+    }
     private struct DrillDraft: Decodable { let verb: String; let situation: String; let ko: String; let en: String; let orders: [String] }
     /// Ten sentences that use the week's grammar. Any with a wrong form are left out.
     static func drills(_ pattern: Pattern, _ group: VerbGroup, words: [Word], besides old: [String]) async throws -> [Drill] {
@@ -122,12 +133,12 @@ enum Claude {
             Write 11 short, natural Korean sentences for an upper-intermediate learner practicing the grammar pattern \(pattern.title), "\(pattern.meaning)". \(pattern.use)
             Example: \(pattern.ko) (\(pattern.en))
 
-            - "verb" is a common verb in its dictionary form\(pattern.takesAdjectives ? ", or now and then an adjective" : ", never an adjective"). Use a different one in each sentence. \(group.wish) Don't use 묻다, 이르다 or 누르다.
-            - "ko" is the sentence, with the verb and the pattern marked together **like this**, as in the example. Conjugate the verb correctly. \
-            The marked part ends in one of these: \(pattern.tails.map { "\"\($0.trimmingCharacters(in: .whitespaces))\"" }.filter { $0 != "\"\"" }.joined(separator: ", ")). Nothing is attached after it.
+            - "verb" is \(pattern.takesNouns ? "the one-word noun the pattern follows, on its own" : "a common verb in its dictionary form" + (pattern.takesAdjectives ? ", or now and then an adjective" : ", never an adjective")).\(wish(pattern, group))
+            - "ko" is the sentence, with the \(pattern.takesNouns ? "noun" : "verb") and the pattern marked together **like this**, as in the example. \(pattern.takesNouns ? "" : "Conjugate the verb correctly. ")\
+            With \(pattern.models[0]), the marked part would be one of these, and nothing else: \(pattern.shapes.joined(separator: ", ")). Nothing is attached after it.
             - 3 to 5 words in all, counting the marked ones, in at least 8 of the sentences. The others have at most 9.
             - Each sentence must make sense only with this pattern, and differ from the others in situation.
-            - Apart from the verb, use easy words.\(words.isEmpty ? "" : " Where it's natural, use some of the words the learner is studying: " + words.map { "\($0.ko) (\($0.en))" }.joined(separator: ", ") + ".")
+            - Apart from the \(pattern.takesNouns ? "noun" : "verb"), use easy words.\(words.isEmpty ? "" : " Where it's natural, use some of the words the learner is studying: " + words.map { "\($0.ko) (\($0.en))" }.joined(separator: ", ") + ".")
             - "situation" sets the scene in English, in at most 8 words, without translating the sentence. Example: "A friend calls you for lunch."
             - "en" is a natural translation, with no marks.
             - "orders" lists the same sentence in every other word order a native speaker would accept, with the same words and no marks, such as 밥을 막 … beside 막 밥을 …. \

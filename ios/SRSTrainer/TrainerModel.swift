@@ -89,7 +89,7 @@ final class TrainerModel {
         startGrammarWeek()
         let scene = rounds.contains(.scene) ? library.nextScene(meeting: meeting)?.id : nil
         // A full round goes with a scene. On other days only what was missed comes back
-        let drills = scene == nil ? library.missedDrills(on: today).map { (id: $0, kind: Drill.Kind.form) } : library.drillRound()
+        let drills = scene == nil ? library.missedDrills(on: today).map { (id: $0, kind: library.drill($0)?.usual ?? .form) } : library.drillRound()
         begin(Session(plan, rounds: rounds, scene: scene, pattern: newPattern, drills: drills.map(\.id), sentences: withSentences(words)), .regular)
         ask(drills)
         // Written during the first rounds, so nobody waits

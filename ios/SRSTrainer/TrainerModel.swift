@@ -107,7 +107,7 @@ final class TrainerModel {
 
     private func begin(_ new: Session, _ kind: Kind) {
         (guesses, guessPosition) = ([], 0)
-        (drillKinds, drillResults, showsDrillResults) = ([:], [], false)
+        (drillKinds, drillResults, showsDrillResults, reviewed) = ([:], [], false, nil)
         self.kind = kind
         session = new
         expectsGuesses = kind != .scene && kind != .grammar && endsWithGuesses && !newGuesses(from: new.words, limit: 1).isEmpty
@@ -203,14 +203,19 @@ final class TrainerModel {
     /// The first answer to each, in order.
     private(set) var drillResults: [(drill: Drill, isRight: Bool)] = []
     private(set) var showsDrillResults = false
-    private(set) var isWritingDrills = false
-    private(set) var drillProblem: String?
+    /// The patterns whose sentences are being written, and what went wrong with others.
+    private var writingDrills: Set<String> = []
+    private var drillProblems: [String: String] = [:]
+    /// The earlier pattern a round goes over.
+    private var reviewed: String?
 
     var hasGrammar: Bool { rounds.contains(.use) }
     /// The week's pattern, if it still has to be shown.
     private var newPattern: String? { library.hasMetPattern ? nil : library.pattern.id }
     /// The sentences are running out.
-    var lacksDrills: Bool { library.unusedDrills < Library.drillsPerRound }
+    func lacksDrills(_ pattern: Pattern) -> Bool { library.unusedDrills(of: pattern) < Library.drillsPerRound }
+    func isWritingDrills(_ pattern: Pattern) -> Bool { writingDrills.contains(pattern.id) }
+    func drillProblem(_ pattern: Pattern) -> String? { drillProblems[pattern.id] }
 
     private func startGrammarWeek() {
         var next = library
@@ -229,21 +234,24 @@ final class TrainerModel {
         self.session?.addDrills(round.map(\.id))
     }
 
-    /// A round on its own, as often as you like.
-    func startDrills() {
-        let round = library.drillRound()
+    /// A round on its own, as often as you like. One for an earlier pattern has only that pattern's sentences.
+    func startDrills(_ pattern: Pattern) {
+        let isEarlier = pattern != library.pattern
+        let round = library.drillRound(reviewing: isEarlier ? pattern : nil)
         guard !round.isEmpty else { return }
         begin(Session(drills: round.map(\.id)), .grammar)
+        if isEarlier { reviewed = pattern.id }
         ask(round)
     }
 
     /// Enough for the week the first time, then more whenever they're asked for.
-    func writeDrills() async {
-        guard hasKey, hasGrammar, lacksDrills, !isWritingDrills else { return }
-        isWritingDrills = true
-        drillProblem = nil
-        defer { isWritingDrills = false }
-        let pattern = library.pattern, old = library.drills.map(\.plain)
+    func writeDrills(_ chosen: Pattern? = nil) async {
+        let pattern = chosen ?? library.pattern
+        guard hasKey, hasGrammar, lacksDrills(pattern), !isWritingDrills(pattern) else { return }
+        writingDrills.insert(pattern.id)
+        drillProblems[pattern.id] = nil
+        defer { writingDrills.remove(pattern.id) }
+        let old = library.drills(of: pattern).map(\.plain)
         let words = Array(library.learning.sorted { ($0.introduced ?? "") > ($1.introduced ?? "") }.prefix(12))
         await withTaskGroup(of: Result<[Drill], any Error>.self) { group in
             for verbs in Claude.VerbGroup.allCases {
@@ -254,12 +262,14 @@ final class TrainerModel {
             for await result in group {
                 switch result {
                 case .success(let new): change { $0.addDrills(new) }
-                case .failure(let error): if !(error is CancellationError) { drillProblem = error.localizedDescription }
+                case .failure(let error): if !(error is CancellationError) { drillProblems[pattern.id] = error.localizedDescription }
                 }
             }
         }
         // All at once, so a round has different kinds of verbs
-        if library.unusedDrills > 0 { addDrillRound() } else if drillProblem == nil { drillProblem = "The sentences didn’t work out. Try again." }
+        if library.unusedDrills(of: pattern) > 0 {
+            if pattern == library.pattern { addDrillRound() }
+        } else if drillProblems[pattern.id] == nil { drillProblems[pattern.id] = "The sentences didn’t work out. Try again." }
     }
 
     func meetPattern() { if !library.hasMetPattern { change { $0.meetPattern(on: today) } } }
@@ -270,7 +280,7 @@ final class TrainerModel {
         if !missed, session?.isLastOfRound == true, drillResults.count > 2 {
             showsDrillResults = true
             // Without scenes there's no story to finish, so a round will do
-            if !rounds.contains(.scene) { change { $0.finishPattern($0.pattern.id) } }
+            if !rounds.contains(.scene), reviewed == nil { change { $0.finishPattern($0.pattern.id) } }
         } else { advance(repeating: missed) }
     }
 

@@ -3,10 +3,10 @@ import TrainerCore
 
 /// Home: what there is to do today, and how full the week is.
 struct TodayScreen: View {
-    enum Place: Hashable { case words, upNext, stories, settings, grammar }
+    enum Place: Hashable { case words, upNext, stories, settings, grammar, plan, pattern(String) }
 
     @Environment(TrainerModel.self) private var model
-    @State private var path: [Place] = []
+    @Binding var path: [Place]
     @State private var isAdding = false
     @State private var isImporting = false
 
@@ -49,6 +49,8 @@ struct TodayScreen: View {
                 case .stories: StoriesScreen()
                 case .settings: SettingsScreen()
                 case .grammar: PatternScreen()
+                case .plan: PlanScreen()
+                case .pattern(let id): PatternScreen(chosen: Pattern.all.first { $0.id == id })
                 }
             }
         }
@@ -124,17 +126,32 @@ struct TodayScreen: View {
 
     private var grammarCard: some View {
         let pattern = model.library.pattern
-        return Button { path = [.grammar] } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("This week’s grammar").note()
-                    Text(pattern.title).font(.title3.bold()).foregroundStyle(.black)
-                    Text(pattern.meaning).font(.callout.weight(.semibold)).foregroundStyle(Style.accent)
+        return VStack(spacing: 0) {
+            Button { path = [.grammar] } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("This week’s grammar").note()
+                        Text(pattern.title).font(.title3.bold()).foregroundStyle(.black)
+                        Text(pattern.meaning).font(.callout.weight(.semibold)).foregroundStyle(Style.accent)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Style.secondary)
                 }
-                Spacer()
-                Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Style.secondary)
+                .padding(.horizontal, Style.inset).padding(.vertical, 18).contentShape(.rect)
             }
-            .padding(.horizontal, Style.inset).padding(.vertical, 18).contentShape(.rect)
+            RowDivider()
+            Button { path = [.plan] } label: {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("\(Pattern.all.count)-week plan").font(.headline.bold()).foregroundStyle(.black)
+                        Spacer()
+                        Text("\(model.library.patternsDone) of \(Pattern.all.count) done").note()
+                        Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Style.secondary)
+                    }
+                    PlanBar()
+                }
+                .padding(.horizontal, Style.inset).padding(.vertical, 18).contentShape(.rect)
+            }
         }
         .buttonStyle(.plain).card()
     }

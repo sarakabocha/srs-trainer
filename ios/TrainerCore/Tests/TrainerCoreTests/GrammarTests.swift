@@ -211,6 +211,38 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
         #expect(round.count { l.drill($0.id)?.pattern == cham.id } == 1)
     }
 
+    @Test func thePlanShowsHowFarItIs() {
+        var l = library()
+        #expect(l.patternsDone == 0)
+        #expect(l.stage(of: cham) == .current && l.stage(of: Pattern.all[1]) == .ahead)
+        #expect(l.nextPatternDay(after: sunday, calendar: calendar) == nil)
+        l.finishPattern(cham.id)
+        #expect(l.patternsDone == 1 && l.stage(of: cham) == .done)
+        #expect(l.nextPatternDay(after: "2026-12-30", calendar: calendar) == "2027-01-03")
+        l.startGrammarWeek(on: "2027-01-03", calendar: calendar)
+        #expect(l.patternsDone == 1 && l.stage(of: Pattern.all[1]) == .current && l.stage(of: Pattern.all[2]) == .ahead)
+        #expect(l.nextPatternDay(after: "2027-01-03", calendar: calendar) == nil)
+    }
+
+    @Test func anEarlierPatternCanBeReviewed() {
+        var l = library()
+        l.finishPattern(cham.id)
+        l.startGrammarWeek(on: "2027-01-03", calendar: calendar)
+        l.addDrills(["먹다", "가다", "만들다", "듣다", "오다", "자다"].enumerated().map { drill($1, "n\($0)", before: "비가 \($1)", pattern: Pattern.all[1]) })
+        let round = l.drillRound(reviewing: cham)
+        #expect(round.map(\.kind) == [.form, .form, .form, .whole, .build])
+        #expect(Set(round.map(\.id)).count == 5)
+        #expect(round.allSatisfy { l.drill($0.id)?.pattern == cham.id })
+        #expect(l.practiced(cham).isEmpty)
+        l.finishDrill("1", missed: false, on: "2027-01-03")
+        l.finishDrill("2", missed: true, on: "2027-01-04")
+        #expect(l.practiced(cham).map(\.id) == ["2", "1"])
+        #expect(l.unusedDrills(of: cham) == 6 && l.unusedDrills == 6)
+        // Going over an old one doesn't move the plan
+        #expect(l.pattern == Pattern.all[1] && l.patternsDone == 1)
+        #expect(l.drillRound(reviewing: Pattern.all[5]).isEmpty)
+    }
+
     @Test func theLastPatternStays() {
         var l = library()
         for i in 1...20 {
@@ -218,6 +250,7 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
             l.startGrammarWeek(on: Days.adding(7 * i, to: sunday, calendar: calendar), calendar: calendar)
         }
         #expect(l.pattern == Pattern.all.last)
+        #expect(l.patternsDone == 12 && l.nextPatternDay(after: sunday, calendar: calendar) == nil)
     }
 
     @Test func backupsKeepIt() throws {

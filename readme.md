@@ -8,7 +8,7 @@ A spaced repetition vocabulary trainer for Korean, for iPhone and Nintendo DSi.
 
 It also has:
 
-- **Weekly grammar** — practice one grammar pattern a week, with sentences written by Claude (requires API key). Each pattern links out to a lesson on [HowToStudyKorean](https://www.howtostudykorean.com/) for a full explanation and more learning. This project isn't affiliated with the site.
+- **Weekly grammar** — practice one grammar pattern a week, with sentences written by Claude (requires API key). The 12-week plan shows your progress and lets you practice past weeks again. Each pattern links out to a lesson on [HowToStudyKorean](https://www.howtostudykorean.com/) for a full explanation and more learning. This project isn't affiliated with the site.
 - **Guess the word** — work out new words from Hanja you already know
 - **Memory hooks** — add a sound-alike or odd picture to a word, or ask Claude for ideas (requires API key)
 - **Practice all** — go through every word you've started, even when nothing is due

@@ -161,8 +161,27 @@ extension Library {
     public var hasMetPattern: Bool { grammar.met != nil }
     public func drill(_ id: String) -> Drill? { grammar.drills.first { $0.id == id } }
     /// The sentences of the week's pattern.
-    public var drills: [Drill] { grammar.drills.filter { $0.pattern == pattern.id } }
-    public var unusedDrills: Int { drills.count { $0.used == nil } }
+    public var drills: [Drill] { drills(of: pattern) }
+    public var unusedDrills: Int { unusedDrills(of: pattern) }
+    public func drills(of pattern: Pattern) -> [Drill] { grammar.drills.filter { $0.pattern == pattern.id } }
+    public func unusedDrills(of pattern: Pattern) -> Int { drills(of: pattern).count { $0.used == nil } }
+
+    /// Where a pattern is in the plan. The current one is done once a scene with it is finished, and stays until the week is over.
+    public enum Stage: Equatable, Sendable { case done, current, ahead }
+    public func stage(of pattern: Pattern) -> Stage {
+        let i = Pattern.all.firstIndex(of: pattern) ?? 0, now = Pattern.all.firstIndex(of: self.pattern) ?? 0
+        return i < now || (i == now && grammar.isDone) ? .done : i == now ? .current : .ahead
+    }
+    public var patternsDone: Int { Pattern.all.count { stage(of: $0) == .done } }
+    /// The day the next pattern can come. Nil while this one isn't finished, and after the last.
+    public func nextPatternDay(after day: Day, calendar: Calendar = .current) -> Day? {
+        guard grammar.isDone, grammar.step + 1 < Pattern.all.count else { return nil }
+        return Days.adding(7, to: Days.weekStart(of: day, calendar: calendar), calendar: calendar)
+    }
+    /// Sentences already practiced, the latest first.
+    public func practiced(_ pattern: Pattern) -> [Drill] {
+        drills(of: pattern).filter { $0.used != nil }.enumerated().sorted { ($0.element.used ?? "", $0.offset) > ($1.element.used ?? "", $1.offset) }.map(\.element)
+    }
 
     /// A new week brings the next pattern, but only once a scene with this one is finished. The last one stays.
     public mutating func startGrammarWeek(on day: Day, calendar: Calendar = .current) {
@@ -188,16 +207,17 @@ extension Library {
         }.map(\.element)
     }
 
-    /// Three forms of different kinds, one whole pattern and one sentence to build. One of the forms is from an earlier week.
-    public func drillRound() -> [(id: String, kind: Drill.Kind)] {
-        var pool = Self.inTurn(drills)
+    /// Three forms of different kinds, one whole pattern and one sentence to build. One of the forms is from an earlier week,
+    /// unless the round is to go over `reviewed`, a pattern of its own.
+    public func drillRound(reviewing reviewed: Pattern? = nil) -> [(id: String, kind: Drill.Kind)] {
+        var pool = Self.inTurn(drills(of: reviewed ?? pattern))
         guard !pool.isEmpty else { return [] }
         // Variety never brings back an old sentence while there are enough new ones
         let due = pool.filter { $0.used == nil || $0.missed != nil }
         if due.count >= Self.drillsPerRound { pool = due }
         let build = pool.firstIndex(where: \.canBuild).map { pool.remove(at: $0) }
         let whole = pool.isEmpty ? nil : pool.removeFirst()
-        let earlier = Self.inTurn(grammar.drills.filter { $0.pattern != pattern.id }).first
+        let earlier = reviewed != nil ? nil : Self.inTurn(grammar.drills.filter { $0.pattern != pattern.id }).first
         var forms: [Drill] = [], kinds: [Verb.Kind] = []
         let wanted = Self.drillsPerRound - (build == nil ? 0 : 1) - (whole == nil ? 0 : 1) - (earlier == nil ? 0 : 1)
         while forms.count < wanted, !pool.isEmpty {

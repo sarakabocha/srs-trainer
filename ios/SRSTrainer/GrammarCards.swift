@@ -57,27 +57,40 @@ struct PatternCard: View {
     }
 }
 
-/// The week's pattern from the Today screen, with extra practice.
+/// A pattern of the plan: what it means, its lesson, more practice and the sentences so far. The ones ahead can only be read.
 struct PatternScreen: View {
     @Environment(TrainerModel.self) private var model
+    /// Nil for this week's.
+    var chosen: Pattern?
+    @State private var reader = Reader()
+
+    private var pattern: Pattern { chosen ?? model.library.pattern }
+    private var isCurrent: Bool { pattern == model.library.pattern }
+    private var title: String { isCurrent ? "This week’s grammar" : "Week \((Pattern.all.firstIndex(of: pattern) ?? 0) + 1)" }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                PageTitle("This week’s grammar")
-                PatternInfo(pattern: model.library.pattern).padding(Style.inset).card()
-                lesson(model.library.pattern)
-                practice
+                PageTitle(title)
+                PatternInfo(pattern: pattern).padding(Style.inset).card()
+                lesson
+                if isCurrent || model.library.stage(of: pattern) == .done {
+                    practice
+                    sentences
+                } else {
+                    Text("You can practice this one when its week comes.").note().frame(maxWidth: .infinity)
+                }
             }
             .padding(.horizontal, Style.margin).padding(.vertical, 8)
             .frame(maxWidth: 720).frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
         .page()
-        .onAppear { model.meetPattern() }
+        .onAppear { if isCurrent { model.meetPattern() } }
+        .onDisappear { reader.stop() }
     }
 
-    private func lesson(_ pattern: Pattern) -> some View {
+    private var lesson: some View {
         Link(destination: pattern.link) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -93,16 +106,143 @@ struct PatternScreen: View {
     }
 
     @ViewBuilder private var practice: some View {
-        let count = model.library.drills.count
-        if count > 0 { Button("Practice") { model.startDrills() }.buttonStyle(BigButton()) }
-        if model.isWritingDrills {
+        let count = model.library.drills(of: pattern).count, isWriting = model.isWritingDrills(pattern)
+        if count > 0 { Button("Practice") { reader.stop(); model.startDrills(pattern) }.buttonStyle(BigButton()) }
+        if isWriting {
             HStack(spacing: 10) { ProgressView(); Text("Writing sentences takes about a minute").note() }.frame(maxWidth: .infinity, minHeight: 44)
         } else if !model.hasKey {
             if count == 0 { Text("Practice sentences need a Claude API key. You can add one in Settings.").note().frame(maxWidth: .infinity) }
-        } else if model.lacksDrills {
-            Button(count == 0 ? "Write sentences" : "Write more sentences") { Task { await model.writeDrills() } }.buttonStyle(BigButton(isMain: count == 0))
+        } else if model.lacksDrills(pattern) {
+            Button(count == 0 ? "Write sentences" : "Write more sentences") { Task { await model.writeDrills(pattern) } }.buttonStyle(BigButton(isMain: count == 0))
         }
-        if let problem = model.drillProblem, !model.isWritingDrills { Text(problem).note().frame(maxWidth: .infinity) }
+        if let problem = model.drillProblem(pattern), !isWriting { Text(problem).note().frame(maxWidth: .infinity) }
+    }
+
+    @ViewBuilder private var sentences: some View {
+        let done = model.library.practiced(pattern)
+        if !done.isEmpty {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("Sentences you’ve practiced").font(.headline.bold())
+                    Spacer()
+                    Text("\(done.count)").note()
+                }
+                .padding(.horizontal, Style.inset).padding(.vertical, 14)
+                ForEach(done) { drill in
+                    RowDivider()
+                    Button { reader.read([("", drill.plain)]) } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(marked(drill.ko)).font(.body.weight(.medium)).foregroundStyle(.black)
+                                Text(drill.en).font(.subheadline.weight(.medium)).foregroundStyle(Style.secondary)
+                                if drill.missed != nil { Text("Missed last time").font(.footnote.bold()).foregroundStyle(Style.wrong) }
+                            }
+                            .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Image(systemName: "speaker.wave.2").font(.footnote.bold()).foregroundStyle(Style.secondary).accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, Style.inset).padding(.vertical, 12).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain).accessibilityHint("Reads it aloud")
+                }
+            }
+            .padding(.vertical, 8).card()
+        }
+    }
+}
+
+/// The marked part in the accent color.
+private func marked(_ ko: String) -> AttributedString {
+    Blanks.parts(of: ko).reduce(into: AttributedString()) { out, part in
+        var piece = AttributedString(part.text)
+        if part.isBlank { piece.foregroundColor = Style.accent; piece.font = .body.bold() }
+        out += piece
+    }
+}
+
+/// How much of the plan is done, a bar for each pattern.
+struct PlanBar: View {
+    @Environment(TrainerModel.self) private var model
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(Pattern.all) { pattern in
+                let stage = model.library.stage(of: pattern)
+                Capsule().fill(stage == .done ? Style.accent : stage == .current ? Style.accent.opacity(0.35) : Style.page).frame(height: 10)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// All twelve weeks of grammar, and how far along they are.
+struct PlanScreen: View {
+    @Environment(TrainerModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                PageTitle("\(Pattern.all.count)-week plan")
+                progress
+                VStack(spacing: 0) {
+                    ForEach(Array(Pattern.all.enumerated()), id: \.element.id) { i, pattern in
+                        if i > 0 { RowDivider() }
+                        NavigationLink(value: TodayScreen.Place.pattern(pattern.id)) { row(pattern, week: i + 1) }.buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 8).card()
+            }
+            .padding(.horizontal, Style.margin).padding(.vertical, 8)
+            .frame(maxWidth: 720).frame(maxWidth: .infinity)
+        }
+        .page()
+    }
+
+    private var progress: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text("\(model.library.patternsDone) of \(Pattern.all.count)").font(.largeTitle.bold()).foregroundStyle(Style.accent)
+                Text("patterns done").font(.callout.weight(.medium)).foregroundStyle(Style.secondary)
+            }
+            PlanBar()
+            if let next { Text(next).note() }
+        }
+        .padding(Style.inset).frame(maxWidth: .infinity, alignment: .leading).card()
+    }
+
+    private var next: String? {
+        if model.library.patternsDone == Pattern.all.count { return "You’ve finished the plan. Every pattern stays here to practice." }
+        if let day = model.library.nextPatternDay(after: model.today) { return "The next pattern comes \(Friendly.day(day, from: model.today))." }
+        return nil
+    }
+
+    private func row(_ pattern: Pattern, week: Int) -> some View {
+        let stage = model.library.stage(of: pattern), isCurrent = pattern == model.library.pattern
+        return HStack(spacing: 14) {
+            ZStack {
+                Circle().fill(stage == .done ? Style.accent : Style.page)
+                if stage == .current { Circle().strokeBorder(Style.accent, lineWidth: 2.5) }
+                if stage == .done { Image(systemName: "checkmark").font(.footnote.bold()) } else { Text("\(week)").font(.subheadline.bold()).monospacedDigit() }
+            }
+            .foregroundStyle(stage == .ahead ? Style.secondary : .black).frame(width: 36, height: 36).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(pattern.title).font(.headline.bold()).foregroundStyle(stage == .ahead ? Style.secondary : .black)
+                Text(pattern.meaning).font(.subheadline.weight(.medium)).foregroundStyle(Style.secondary)
+                if let note = note(pattern, isCurrent: isCurrent) { Text(note).font(.footnote.bold()).foregroundStyle(.black) }
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Style.secondary)
+        }
+        .padding(.horizontal, Style.inset).padding(.vertical, 12).contentShape(.rect)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Week \(week), \(pattern.title), \(pattern.meaning), \(stage == .done ? "done" : stage == .current ? "in progress" : "not started")\(note(pattern, isCurrent: isCurrent).map { ", " + $0 } ?? "")")
+    }
+
+    private func note(_ pattern: Pattern, isCurrent: Bool) -> String? {
+        let practiced = model.library.practiced(pattern), missed = practiced.count { $0.missed != nil }
+        let parts = [isCurrent ? "This week" : nil, practiced.isEmpty ? nil : "\(practiced.count) \(practiced.count == 1 ? "sentence" : "sentences")", missed == 0 ? nil : "\(missed) to review"]
+        let text = parts.compactMap { $0 }.joined(separator: " · ")
+        return text.isEmpty ? nil : text
     }
 }
 

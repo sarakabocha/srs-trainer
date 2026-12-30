@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-typedef enum { MENU, INTRO, SORTING, SORTED_ONE, GRILLING, SERVED_ONE, WRITING_ONE, FLASH, CHECKING, RUSHING, RUSHED_ONE, FINISHED } State;
+typedef enum { MENU, INTRO, SORTING, SORTED_ONE, GRILLING, STEP_DONE, SERVED_ONE, WRITING_ONE, FLASH, CHECKING, RUSHING, RUSHED_ONE, FINISHED } State;
 typedef enum { SORT, GRILL, RUSH, PARTS } Part;
 static State state;
 static Part part;
@@ -20,9 +20,9 @@ static int used_count;
 
 static bool right;       // the last answer
 static bool slipped;     // a wrong choice on the way to this form
+static int choice;       // the last one while grilling, or -1 for a form that was written
 static const char *choices[4];
 static int right_choice;
-static bool tried[4];
 typedef enum { CHOOSE_ENDING, CHANGE_STEM, JOIN } Stage;
 static Stage stage;
 
@@ -81,7 +81,6 @@ static int tray_of(const Verb *v) { return v->family == pair[0] ? 0 : v->family 
 
 static void open_stage(Stage s) {
     stage = s;
-    memset(tried, 0, sizeof tried);
     if (s == CHOOSE_ENDING) right_choice = ending_choices(order(), choices, &seed);
     else if (s == JOIN) right_choice = form_choices(order(), false, choices, &seed);
     else {
@@ -103,7 +102,6 @@ static void open_order(void) {
         else { state = GRILLING; open_stage(CHOOSE_ENDING); }
     } else {
         state = RUSHING;
-        memset(tried, 0, sizeof tried);
         right_choice = form_choices(order(), true, choices, &seed);
         // Eight seconds, and a little less with every order in a row
         patience = patience_full = 480 - (streak < 9 ? streak : 9) * 20;
@@ -273,7 +271,7 @@ void grill_draw_top(void) {
         verb_cue(verb(), order()->ending, b, sizeof b);
         lines[n++] = (Line){ b, LARGE, RED };
         lines[n++] = (Line){ verb()->ko, HUGE_TEXT, INK };
-        customer(tried[0] || tried[1] || tried[2] || tried[3] ? PUZZLED : NORMAL, lines, n);
+        customer(state != STEP_DONE ? NORMAL : choice == right_choice ? HAPPY : PUZZLED, lines, n);
     }
     if (state == SORTED_ONE || state == SERVED_ONE) sign(right ? "맛있어요! Delicious!" : order()->again ? "Now you know this one" : "This one comes back later");
     else if (state == WRITING_ONE) sign("Close the lid to stamp it");
@@ -312,21 +310,55 @@ static void draw_trays(void) {
     }
 }
 
+// Which of the six endings was chosen; the last has two names.
+static int ending_of(const char *name) {
+    for (int i = 0; i < ENDINGS; i++) if (!strcmp(name, ending_name(i, false)) || !strcmp(name, ending_name(i, true))) return i;
+    return 0;
+}
+
+// Under the grill between two steps: the right answer, why, and what was chosen instead.
+static void draw_step_done(void) {
+    char why[128], instead[128];
+    const char *mine = choices[choice];
+    Line lines[3];
+    int n = 0;
+    lines[n++] = (Line){ choices[right_choice], LARGE, INK };
+    if (stage == CHANGE_STEM) {
+        stem_reason(verb(), order()->ending, why, sizeof why);
+        snprintf(instead, sizeof instead, "You chose “%s”", mine);
+    } else {
+        int e = ending_of(mine);
+        // Between 는데 and (으)ㄴ데 it's not the meaning that decides
+        if (e == order()->ending && choice != right_choice) snprintf(why, sizeof why, verb()->adjective ? "A description takes this, an action takes 는데" : "An action takes this, a description takes (으)ㄴ데");
+        else snprintf(why, sizeof why, "It %s", ending_meaning(order()->ending));
+        if (e == order()->ending) snprintf(instead, sizeof instead, "You chose %s", mine);
+        else snprintf(instead, sizeof instead, "You chose %s, which %s", mine, ending_meaning(e));
+    }
+    lines[n++] = (Line){ why, SMALL, SOFT };
+    if (choice != right_choice) lines[n++] = (Line){ instead, SMALL, RED };
+    draw_box(&bottom_screen, 8, 62, 240, 80, WHITE, EDGE);
+    draw_lines(&bottom_screen, 14, 64, 228, 75, lines, n);
+    button(lower, "Next", true);
+}
+
 static void draw_grill(void) {
     Screen *s = &bottom_screen;
     const Color bars = RGB(0x7B6866), gold = RGB(0xE0A92F);
     draw_box(s, 8, 6, 240, 52, RGB(0x5B4A48), RGB(0x3E302F));
     for (int x = 22; x < 240; x += 12) draw_fill(s, x, 12, 3, 40, bars);
-    draw_box(s, 18, 14, 90, 36, WHITE, stage == CHANGE_STEM ? RED : gold);
-    draw_box(s, 130, 14, 108, 36, WHITE, stage == CHOOSE_ENDING ? RED : gold);
+    // What's being asked for has a red edge until it's there
+    bool done = state == STEP_DONE, no_ending = stage == CHOOSE_ENDING && !done;
+    draw_box(s, 18, 14, 90, 36, WHITE, stage == CHANGE_STEM && !done ? RED : gold);
+    draw_box(s, 130, 14, 108, 36, WHITE, no_ending ? RED : gold);
     draw_center(s, LARGE, 119, 20, "+", WHITE);
     char stem[32];
     snprintf(stem, sizeof stem, "%.*s", (int)strlen(verb()->ko) - 3, verb()->ko); // without 다
-    const Line left = { stage == JOIN ? form()->stem : stem, LARGE, INK }, end = { stage == CHOOSE_ENDING ? "?" : ending_name(order()->ending, verb()->adjective), LARGE, stage == CHOOSE_ENDING ? RED : INK };
+    const Line left = { stage == JOIN || (stage == CHANGE_STEM && done) ? form()->stem : stem, LARGE, INK }, end = { no_ending ? "?" : ending_name(order()->ending, verb()->adjective), LARGE, no_ending ? RED : INK };
     draw_lines(s, 20, 16, 86, 32, &left, 1);
     draw_lines(s, 132, 16, 104, 32, &end, 1);
+    if (done) { draw_step_done(); return; }
     draw_center(s, SMALL, 128, 62, stage == CHOOSE_ENDING ? "Which ending does it need?" : stage == CHANGE_STEM ? "What happens to the stem?" : "How do they join?", INK);
-    for (int i = 0; i < 4; i++) if (!tried[i]) label(steps[i], choices[i], stage == JOIN ? LARGE : BUTTON, false);
+    for (int i = 0; i < 4; i++) label(steps[i], choices[i], stage == JOIN ? LARGE : BUTTON, false);
     button(skip, "Skip", false);
 }
 
@@ -396,7 +428,7 @@ void grill_draw_bottom(void) {
         draw_chip();
         break;
     case SORTED_ONE: draw_trays(); button(next_one, "Next", true); break;
-    case GRILLING: draw_grill(); break;
+    case GRILLING: case STEP_DONE: draw_grill(); break;
     case WRITING_ONE: draw_paper(); break;
     case RUSHING: {
         draw_box(s, 8, 6, 240, 62, WHITE, EDGE);
@@ -406,11 +438,22 @@ void grill_draw_bottom(void) {
         break;
     }
     case SERVED_ONE: case RUSHED_ONE: {
-        draw_picture(s, &big[number_of(verb()->ko) / ANIMALS % DISHES][right ? 2 : 0], 64, right ? 26 : 8);
-        draw_center(s, LARGE, 128, right ? 132 : 100, right ? "Order up!" : order()->again ? "Next time, then" : "One more try later", INK);
-        const Line line = { form()->rule, SMALL, SOFT };
-        if (!right && state == RUSHED_ONE) draw_lines(s, 14, 118, 228, 26, &line, 1);
-        if (!right) button(lower, state == RUSHED_ONE ? "Next customer" : "Go on", true);
+        // Only a right one in the rush goes on by itself
+        bool stays = !right || state == SERVED_ONE;
+        draw_picture(s, &big[number_of(verb()->ko) / ANIMALS % DISHES][right ? 2 : 0], 64, stays ? -3 : 26);
+        draw_center(s, LARGE, 128, stays ? 91 : 132, right ? "Order up!" : order()->again ? "Next time, then" : "One more try later", INK);
+        if (!stays) break;
+        char t[192] = "", why[128];
+        bool mistake = state == SERVED_ONE && choice >= 0 && choice != right_choice;
+        if (state == RUSHED_ONE) snprintf(t, sizeof t, "%s", form()->rule);
+        else if (choice >= 0 && stage == CHANGE_STEM && !form()->change) {
+            // Only why it stays: the rule of a change is on the top screen already
+            stem_reason(verb(), order()->ending, why, sizeof why);
+            if (mistake) snprintf(t, sizeof t, "Not “%s”: %s", choices[choice], why); else snprintf(t, sizeof t, "%s", why);
+        } else if (mistake) snprintf(t, sizeof t, stage == CHANGE_STEM ? "You chose “%s”" : "You chose %s", choices[choice]);
+        const Line line = { t, SMALL, mistake ? RED : SOFT };
+        if (*t) draw_lines(s, 14, 110, 228, 35, &line, 1);
+        button(lower, state == RUSHED_ONE ? "Next customer" : "Next", true);
         break;
     }
     case FINISHED: draw_finished(); break;
@@ -422,19 +465,19 @@ void grill_draw_bottom(void) {
 
 static int chosen(const Input *in, const Area at[4]) {
     const bool keys[4] = { in->y, in->x, in->b, in->a };
-    for (int i = 0; i < 4; i++) if (!tried[i] && (keys[i] || hit(in, at[i]))) return i;
+    for (int i = 0; i < 4; i++) if (keys[i] || hit(in, at[i])) return i;
     return -1;
 }
 
 static void serve(bool ok) {
     finish_order(ok);
     state = SERVED_ONE;
-    timer = 90;
 }
 
 static void put_on_tray(int i) {
     bool ok = i == tray_of(verb());
     Skill s = verb()->family < FAMILIES ? verb()->family : verb()->group == pair[0] || verb()->group == pair[1] ? verb()->group : i < 2 ? pair[i] : REGULAR;
+    play(ok ? RIGHT : WRONG_ONE);
     answer(s, -1, ok);
     finish_order(ok);
     state = SORTED_ONE;
@@ -450,6 +493,7 @@ static bool step_sorting(const Input *in, GrillStep *r) {
         grab_x = in->tx - chip_x;
         grab_y = in->ty - chip_y;
     }
+    if (in->touched && dragging) play(PICK_UP);
     if (!dragging) return false;
     int x = in->tx - grab_x, y = in->ty - grab_y;
     if (!in->touching) {
@@ -476,17 +520,15 @@ static bool step_grilling(const Input *in, GrillStep *r) {
     if (hit(in, skip)) { r->settle = true; next_part(); return true; }
     int c = chosen(in, steps);
     if (c < 0) return false;
-    bool ok = c == right_choice, first = !(tried[0] || tried[1] || tried[2] || tried[3]);
+    bool ok = c == right_choice;
     int ending = order()->ending;
-    if (first) {
-        Skill s = stage == CHOOSE_ENDING ? ENDING : stage == CHANGE_STEM ? verb()->group : ending < 2 ? VOWEL : ENDING;
-        answer(s, stage == CHOOSE_ENDING ? ending : -1, ok);
-    }
-    if (!ok) { tried[c] = slipped = true; return true; }
-    bool changes = form()->change >= 0;
-    if (stage == CHOOSE_ENDING) open_stage(changes ? CHANGE_STEM : JOIN);
-    else if (stage == CHANGE_STEM && ending < 2) open_stage(JOIN); // 아 or 어 is still to be found
-    else serve(!slipped);
+    choice = c;
+    if (!ok) slipped = true;
+    // After the stem, 아 or 어 is still to be found
+    bool last = stage == JOIN || (stage == CHANGE_STEM && ending > 1);
+    play(!ok ? WRONG_ONE : !last ? SIZZLE : slipped ? SO_SO : RIGHT);
+    answer(stage == CHOOSE_ENDING ? ENDING : stage == CHANGE_STEM ? verb()->group : ending < 2 ? VOWEL : ENDING, stage == CHOOSE_ENDING ? ending : -1, ok);
+    if (last) serve(!slipped); else state = STEP_DONE;
     return true;
 }
 
@@ -496,12 +538,14 @@ static void rush_over(bool ok) {
     finish_order(ok);
     streak = ok ? streak + 1 : 0;
     if (ok && streak % 5 == 0) { coins += 10; unsettled += 10; }
+    play(!ok ? WRONG_ONE : streak % 5 ? RIGHT : STREAK);
     state = RUSHED_ONE;
     timer = 45;
 }
 
 GrillStep grill_step(const Input *in) {
     GrillStep r = { 0 };
+    State before = state;
     switch (state) {
     case MENU:
         if (in->start || in->b || hit(in, back)) { r.closed = true; break; }
@@ -513,20 +557,25 @@ GrillStep grill_step(const Input *in) {
             r.draw = true;
             // Skipping all there was leads back to the menu
             if (next_part()) { if (all_right || missed_count) r.settle = true; else open_menu(); }
-        } else if (in->a || hit(in, upper)) { open_order(); r.draw = true; }
+        } else if (in->a || hit(in, upper)) { play(BELL); open_order(); r.draw = true; }
         break;
     case SORTING: r.draw = step_sorting(in, &r); break;
     case SORTED_ONE:
         if (in->a || hit(in, next_one)) { next_order(); r.draw = true; r.settle = state == INTRO || state == FINISHED; }
         break;
     case GRILLING: r.draw = step_grilling(in, &r); break;
+    case STEP_DONE:
+        if (!in->a && !hit(in, lower)) break;
+        state = GRILLING;
+        open_stage(stage == CHOOSE_ENDING && form()->change >= 0 ? CHANGE_STEM : JOIN);
+        r.draw = true;
+        break;
     case SERVED_ONE:
-        // A right one goes by itself; for a wrong one there's time to read
-        if (right ? --timer <= 0 || (timer < 70 && (in->a || in->touched)) : in->a || hit(in, lower)) { next_order(); r.draw = true; r.settle = state == INTRO || state == FINISHED; }
+        if (in->a || hit(in, lower)) { next_order(); r.draw = true; r.settle = state == INTRO || state == FINISHED; }
         break;
     case WRITING_ONE:
-        if (in->lid) { aside = bottom_screen; state = CHECKING; r.draw = true; }
-        else if (in->a || hit(in, pair_row[1])) { aside = bottom_screen; state = FLASH; timer = 30; r.draw = true; }
+        if (in->lid) { play(STAMP); aside = bottom_screen; state = CHECKING; r.draw = true; }
+        else if (in->a || hit(in, pair_row[1])) { play(STAMP); aside = bottom_screen; state = FLASH; timer = 30; r.draw = true; }
         else if (in->y || hit(in, pair_row[0])) r.draw = true;
         else r.bottom = ink(in);
         break;
@@ -534,8 +583,10 @@ GrillStep grill_step(const Input *in) {
     case CHECKING: {
         bool no = in->y || hit(in, pair_row[0]), yes = in->a || hit(in, pair_row[1]);
         if (!no && !yes) break;
+        play(yes ? RIGHT : WRONG_ONE);
         Skill s = verb()->family < FAMILIES || verb()->family == L_VERB ? verb()->family : order()->ending < 2 ? VOWEL : ENDING;
         answer(s, order()->ending, yes);
+        choice = -1;
         serve(yes);
         r.draw = true;
         break;
@@ -544,7 +595,10 @@ GrillStep grill_step(const Input *in) {
         int c = chosen(in, quick);
         patience--;
         if (c >= 0 || patience <= 0) { rush_over(c == right_choice); r.draw = true; }
-        else if (patience % 6 == 0) { draw_patience(); r.top = true; }
+        else {
+            if (patience * 4 < patience_full && patience % 30 == 0) play(TICK);
+            if (patience % 6 == 0) { draw_patience(); r.top = true; }
+        }
         break;
     }
     case RUSHED_ONE:
@@ -552,6 +606,7 @@ GrillStep grill_step(const Input *in) {
         break;
     case FINISHED: if (in->a || in->start || hit(in, closing)) { open_menu(); r.draw = true; } break;
     }
+    if (state == FINISHED && before != FINISHED) play(FINISH);
     if (r.draw) ink_lift();
     return r;
 }
@@ -559,6 +614,6 @@ GrillStep grill_step(const Input *in) {
 int grill_right(void) { return state == SORTING ? tray_of(verb()) : right_choice; }
 
 const char *grill_view(void) {
-    static const char *names[] = { "verbs", "verbs-intro", "sorting", "sorted", "grilling", "grilled", "verb-writing", "verb-stamping", "verb-checking", "rushing", "rushed", "verbs-end" };
+    static const char *names[] = { "verbs", "verbs-intro", "sorting", "sorted", "grilling", "grilled-step", "grilled", "verb-writing", "verb-stamping", "verb-checking", "rushing", "rushed", "verbs-end" };
     return names[state];
 }

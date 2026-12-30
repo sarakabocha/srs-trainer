@@ -19,6 +19,7 @@ unsigned number_of(const char *ko); // the same for a word every time, for its a
 void sign(const char *t);
 void button(Area a, const char *t, bool main);
 void button_with(Area a, const Picture *p, const char *t, bool main);
+void play(Sound sound); // whatever changes on a touch without a sound of its own gets a tap
 bool ink(const Input *in); // draws with the pen on the ticket; true if something changed
 void ink_lift(void);
 

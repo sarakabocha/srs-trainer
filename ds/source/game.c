@@ -41,6 +41,13 @@ static Recipe recipes[2];
 static int recipe_count, recipe_at;
 static bool cooked_right;
 
+static bool played, drawn; // in this step
+
+void play(Sound sound) {
+    played = true;
+    if (setup.play) setup.play(sound);
+}
+
 // MARK: Customers
 
 unsigned number_of(const char *ko) {
@@ -333,6 +340,7 @@ static void ticket(bool stamped) {
 }
 
 static void draw_bottom(bool keep_ink) {
+    drawn = true;
     Screen *s = &bottom_screen;
     static Color saved[236 * 102];
     if (view == VERBS) { grill_draw_bottom(); return; }
@@ -564,6 +572,7 @@ static bool step_gossip(const Input *in) {
     if (is_asking()) {
         int c = chosen(in);
         if (c < 0) return false;
+        play(c == right_choice ? RIGHT : WRONG_ONE);
         if (c != right_choice) { tried[c] = missed = true; return true; }
         if (!missed) earn(10);
         solved++;
@@ -586,6 +595,7 @@ static bool step_cooking(const Input *in) {
     int c = chosen(in);
     if (c < 0) return false;
     cooked_right = c == right_choice;
+    play(cooked_right ? RIGHT : WRONG_ONE);
     note_about(recipes[recipe_at].ko, "cook", cooked_right ? "right" : "missed");
     // One that wasn't known may come again another day
     if (cooked_right) { cook_done(recipes[recipe_at].ko); earn(10); } else save();
@@ -623,6 +633,7 @@ static void rate(Rating r) {
     bool first = session.rated[c->word] < 0;
     char t[32];
     rated = r;
+    play(r == KNEW ? RIGHT : r == VAGUELY ? SO_SO : WRONG_ONE);
     note(practicing ? "practice" : "see", names[r]);
     if (first) {
         bool moved = true;
@@ -639,6 +650,7 @@ static void rate(Rating r) {
 
 static void judge(bool right) {
     again = !right;
+    play(right ? RIGHT : WRONG_ONE);
     note("write", right ? "right" : "missed");
     signed char *first = &session.rated[session_card(&session)->word];
     if (kind == WRITE_ONLY && *first < 0) {
@@ -657,6 +669,7 @@ static void after_serving(void) {
 }
 
 static void start_session(void) {
+    play(BELL);
     if (practicing) day = practice;
     customers = 0;
     memset(served_count, 0, sizeof served_count);
@@ -731,7 +744,7 @@ bool game_start(const Setup *s) {
     return true;
 }
 
-Changes game_step(const Input *in, long time) {
+static Changes step(const Input *in, long time) {
     Changes c = { 0 };
     View before = view;
     const Card *card = session_card(&session);
@@ -791,8 +804,8 @@ Changes game_step(const Input *in, long time) {
         hint = can_hint() && (in->x || hit(in, row3[1]));
         clear = in->y || hit(in, can_hint() ? row3[0] : row2[0]);
         // The lid closes over the ticket, and the answer above is pressed onto it
-        if (in->lid) { view = COMPARING; keep = true; }
-        else if (in->a || hit(in, can_hint() ? row3[2] : row2[1])) { view = STAMPING; timer = 30; keep = true; }
+        if (in->lid) { play(STAMP); view = COMPARING; keep = true; }
+        else if (in->a || hit(in, can_hint() ? row3[2] : row2[1])) { play(STAMP); view = STAMPING; timer = 30; keep = true; }
         else if (!hint && !clear) c.bottom = ink(in);
         else ink_lift();
         break;
@@ -825,6 +838,7 @@ Changes game_step(const Input *in, long time) {
         break;
     }
     if (hint) hinted = true;
+    if (view == CLOSED && before != CLOSED) play(FINISH);
 
     // The red flash covers the ink
     if (view == STAMPING && before == WRITING) aside = bottom_screen;
@@ -843,6 +857,14 @@ Changes game_step(const Input *in, long time) {
     }
     c.stay_awake = view == WRITING || (view == VERBS && grill_is_writing());
     c.quit = before == OPEN && view == OPEN && in->start; // not when START has just skipped back to it
+    return c;
+}
+
+Changes game_step(const Input *in, long time) {
+    const char *before = game_view();
+    played = drawn = false;
+    Changes c = step(in, time);
+    if ((in->touched || in->a || in->b || in->x || in->y || in->start) && !played && !c.quit && (drawn || game_view() != before)) play(TAP);
     return c;
 }
 

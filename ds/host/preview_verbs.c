@@ -29,6 +29,10 @@ static bool at(const char *view) { return !strcmp(game_view(), view); }
 static void expect(bool ok, const char *what) { if (!ok) { failed++; printf("FAILED: %s (at %s)\n", what, game_view()); } }
 
 
+static int heard[SOUNDS];
+static Sound last;
+static void listen(Sound s) { heard[s]++; last = s; }
+
 static void rest(int n) { while (n--) step((Input){ 0 }); }
 
 static void answer(bool ok) {
@@ -46,7 +50,7 @@ static void sort_all(int wrong) {
     for (int guard = 0; guard < 30 && at("sorting"); guard++) {
         bool ok = guard != wrong;
         if (guard < 2) shoot("sorting");
-        drag((grill_right() + !ok) % 3); expect(at("sorted"), "A verb lands on a tray");
+        drag((grill_right() + !ok) % 3); expect(at("sorted") && last == (ok ? RIGHT : WRONG_ONE), "A verb lands on a tray, and sounds like it");
         if (guard < 2 || !ok) shoot(ok ? "sorted" : "sorted-wrong");
         tap(128, 34);
     }
@@ -54,6 +58,7 @@ static void sort_all(int wrong) {
 
 static void grill_all(int wrong) {
     for (int guard = 0, slips = 0; guard < 200 && (at("grilling") || at("verb-writing")); guard++) {
+        bool ok = true;
         if (at("verb-writing")) {
             shoot("write");
             for (int i = 0; i < 9; i++) step((Input){ .touched = !i, .touching = true, .tx = 40 + i * 6, .ty = 60 + i * 4 });
@@ -62,12 +67,15 @@ static void grill_all(int wrong) {
             expect(at("verb-checking"), "Then the answer shows"); shoot("check");
             tap(190, 165);
         } else {
-            bool ok = slips++ != wrong;
+            ok = slips++ != wrong;
             if (guard < 8) shoot("grilling");
             answer(ok);
-            if (!ok) { expect(at("grilling"), "A wrong step can be tried again"); shoot("grilling-wrong"); answer(true); }
+            expect(at("grilled-step") || at("grilled"), "Every answer stops to say why");
         }
-        if (at("grilled")) { shoot("grilled"); rest(91); if (at("grilled")) tap(128, 165); }
+        const char *here = game_view();
+        shoot(ok ? here : "grilled-wrong");
+        rest(200); expect(at(here), "It waits for Next");
+        tap(128, 165); expect(!at(here), "Next goes on");
     }
 }
 
@@ -84,7 +92,7 @@ static void rush_all(int wrong, int slow) {
 int main(int argc, char **argv) {
     if (argc < 5) return 1;
     out = argv[4];
-    Setup s = { .art = argv[1], .card = argv[2], .time = now = day_parse(argv[3]) * 86400L + 36000, .seed = 3 };
+    Setup s = { .art = argv[1], .card = argv[2], .time = now = day_parse(argv[3]) * 86400L + 36000, .seed = 3, .play = listen };
     if (!game_start(&s)) return puts("The art can't be read"), 1;
     const Library *l = game_library();
     int sessions = l->sessions, coins = l->coins;
@@ -96,13 +104,13 @@ int main(int argc, char **argv) {
     OPEN_GRILL(); tap(128, 166); expect(at("open"), "So does Back");
 
     // A whole round without a mistake
-    OPEN_GRILL(); tap(128, 60); expect(at("verbs-intro"), "Sorting has a title screen"); shoot("intro-sort");
+    OPEN_GRILL(); tap(128, 60); expect(at("verbs-intro") && last == TAP, "Sorting has a title screen"); shoot("intro-sort");
     tap(128, 60); sort_all(-1);
     expect(at("verbs-intro") && l->coins == coins + 60, "Six sorted, and saved"); shoot("intro-grill");
     tap(128, 60); grill_all(-1);
     expect(at("verbs-intro") && l->coins == coins + 110, "Five grilled"); shoot("intro-rush");
     tap(128, 60); rush_all(-1, -1);
-    expect(at("verbs-end") && l->coins == coins + 230, "Ten served, with two streaks of five"); shoot("end");
+    expect(at("verbs-end") && l->coins == coins + 230 && last == FINISH && heard[STREAK] == 2 && !heard[WRONG_ONE], "Ten served, with two streaks of five"); shoot("end");
     tap(128, 160); expect(at("verbs"), "Back to the menu");
 
     // Only one part, with mistakes: what's missed comes again once and earns nothing then
@@ -136,6 +144,10 @@ int main(int argc, char **argv) {
         tap(128, 60); tap(128, 60); sort_all(i % 7); tap(128, 60); grill_all(i % 9); tap(128, 60); rush_all(i % 11, i % 5);
         expect(at("verbs-end"), "Another round"); tap(128, 160);
     }
+    int before = heard[TAP];
+    for (int i = 0; i < 5; i++) tap(4, 4);
+    expect(heard[TAP] == before, "Touching nothing makes no sound");
+    for (int i = 0; i < SOUNDS; i++) expect(heard[i], "Every sound is heard");
     printf("verbs: %d failed\n", failed);
     return failed != 0;
 }

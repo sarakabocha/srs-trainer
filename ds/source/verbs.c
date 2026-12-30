@@ -151,6 +151,22 @@ const char *ending_name(int ending, bool adjective) {
     return ending == 5 && adjective ? "(으)ㄴ데" : names[ending];
 }
 
+const char *ending_meaning(int ending) {
+    static const char *meanings[ENDINGS] = { "is for now, or in general", "is for the past", "means “if” or “when”", "means “will”", "means “and”", "means “but”, or sets the scene" };
+    return meanings[ending];
+}
+
+void stem_reason(const Verb *v, int ending, char *out, size_t size) {
+    static const char *finals[] = { [D_VERB] = "ㄷ", [B_VERB] = "ㅂ", [S_VERB] = "ㅅ", [H_VERB] = "ㅎ" };
+    const Form *f = &v->forms[ending];
+    // The rule of a form that stays the same is about its ending, so these are their own
+    if (f->change > 0) snprintf(out, size, "%s", f->rule);
+    else if (v->family == REGULAR) snprintf(out, size, "%s is regular, so its %s always stays", v->ko, finals[v->group]);
+    else if (v->family == L_VERB) snprintf(out, size, "ㄹ drops out before ㄴ, but not here");
+    else if (v->family == REU_VERB || v->family == EU_VERB) snprintf(out, size, "%s only changes before 아 or 어", v->group == REU_VERB ? "르" : "ㅡ");
+    else snprintf(out, size, "%s only changes before a vowel", finals[v->group]);
+}
+
 void verb_meaning(const Verb *v, char *out, size_t size) { snprintf(out, size, v->adjective ? "to be %s" : "to %s", v->base); }
 
 void verb_cue(const Verb *v, int ending, char *out, size_t size) {

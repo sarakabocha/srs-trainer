@@ -3,6 +3,7 @@
 #include <filesystem.h>
 #include <nds.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/stat.h>
 #include <time.h>
 #include "game.h"
@@ -11,6 +12,33 @@ static void show(const Screen *s, int background) {
     DC_FlushRange(s, sizeof *s);
     dmaCopy(s->px, bgGetGfxPtr(background), sizeof *s);
 }
+
+static void *samples[SOUNDS];
+static long sizes[SOUNDS];
+
+// One that can't be read stays silent.
+static void load_sounds(void) {
+    static const char *names[SOUNDS] = { "tap", "pick", "right", "soso", "wrong", "stamp", "sizzle", "bell", "tick", "streak", "finish" };
+    soundEnable();
+    for (int i = 0; i < SOUNDS; i++) {
+        char path[48];
+        snprintf(path, sizeof path, "nitro:/sound/%s.bin", names[i]);
+        FILE *f = fopen(path, "rb");
+        if (!f) continue;
+        fseek(f, 0, SEEK_END);
+        long size = ftell(f);
+        rewind(f);
+        void *data = size > 0 ? malloc(size) : NULL;
+        if (data && fread(data, 1, size, f) == (size_t)size) {
+            DC_FlushRange(data, size); // the sound chip reads the memory itself
+            samples[i] = data;
+            sizes[i] = size;
+        } else free(data);
+        fclose(f);
+    }
+}
+
+static void play_sound(Sound s) { if (samples[s]) soundPlaySample(samples[s], SoundFormat_16Bit, sizes[s], 22050, 110, 64, false, 0); }
 
 static void stop(const char *why) {
     consoleDemoInit();
@@ -36,8 +64,9 @@ int main(void) {
     int top = bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0), bottom = bgInitSub(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
     lcdMainOnTop();
 
+    load_sounds();
     long now = time(NULL);
-    Setup setup = { .art = "nitro:", .card = card ? folder : NULL, .time = now, .seed = (unsigned)now };
+    Setup setup = { .art = "nitro:", .card = card ? folder : NULL, .time = now, .seed = (unsigned)now, .play = play_sound };
     if (!game_start(&setup)) { stop("The art can't be read."); return 1; }
     show(&top_screen, top);
     show(&bottom_screen, bottom);

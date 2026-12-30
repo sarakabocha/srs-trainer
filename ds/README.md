@@ -39,7 +39,7 @@ When there's nothing else to do, **Practice everything** goes through it all, an
 Conjugation practice with 120 verbs and adjectives and six endings. A round has three parts, which can also be played on their own:
 
 - **Sort the skewers**: drag six verbs to the tray that says what happens to them before 아/어요. Each round has two kinds of irregular verbs, and some that only look irregular.
-- **Grill the verb**: build five forms step by step: the ending, the stem, then the two together. The last one you write yourself.
+- **Grill the verb**: build five forms step by step: the ending, the stem, then the two together. After every step you see why it's right or wrong. The last one you write yourself.
 - **Rush hour**: ten quick orders with the verbs from before. A customer waits eight seconds, and a little less when you're on a streak.
 
 A missed verb comes again at the end of its part. After that it comes up more often, as do the kinds of verbs and the endings that go badly, and words from your own list. A right answer earns 10 coins, and every fifth in a row during rush hour 10 more. None of it changes a review date or counts as a session.
@@ -82,6 +82,7 @@ Needs [BlocksDS](https://blocksds.skylyrac.net) in `/opt/wonderful`.
 - `make preview` plays a day on the Mac and saves pictures of the screens, then checks practice of each kind and the verb grill
 - `python3 tools/bake_recipes.py` after a change to the iPhone app's Hanja lists
 - `python3 tools/bake_verbs.py` after adding a verb to the list in it. The iPhone app's tests compare the forms with its own rules.
+- `python3 tools/bake_sounds.py` after changing a sound effect. They're all made in there, not recorded.
 - `python3 tools/bake_art.py` after changing a picture in `art/`
 
 The lettering is [Jua](https://fonts.google.com/specimen/Jua) by Woowahan Brothers, under the SIL Open Font License. The Hanja are from [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), under the same license. Both are converted to small pictures for the game. The license texts are [OFL-Jua.txt](nitrofs/font/OFL-Jua.txt) and [OFL-NotoSansKR.txt](nitrofs/font/OFL-NotoSansKR.txt), and are also inside `stall.nds`.

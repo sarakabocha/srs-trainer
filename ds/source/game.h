@@ -15,11 +15,15 @@ typedef struct {
     bool stay_awake;  // closing the lid means something right now
 } Changes;
 
+// The sound effects, in the order of tools/bake_sounds.py.
+typedef enum { TAP, PICK_UP, RIGHT, SO_SO, WRONG_ONE, STAMP, SIZZLE, BELL, TICK, STREAK, FINISH, SOUNDS } Sound;
+
 typedef struct {
     const char *art;  // the folder with art/ and font/
     const char *card; // the folder with the word files, or NULL if there's no SD card
     long time; // seconds since 1970 by the DS's own clock, which has no time zone
     unsigned seed;
+    void (*play)(Sound sound); // called at once, before anything slow like saving; NULL for silence
     Day today; // set by the game
 } Setup;
 

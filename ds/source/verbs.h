@@ -35,6 +35,8 @@ void verbs_note(const Verb *v, Skill skill, int ending, bool right); // the endi
 
 const char *const *changes_of(Skill group); // four things that can happen to a stem
 const char *ending_name(int ending, bool adjective);
+const char *ending_meaning(int ending);
+void stem_reason(const Verb *v, int ending, char *out, size_t size); // why the stem changes there, or doesn't
 void verb_meaning(const Verb *v, char *out, size_t size);       // to listen
 void verb_cue(const Verb *v, int ending, char *out, size_t size); // if I listen
 

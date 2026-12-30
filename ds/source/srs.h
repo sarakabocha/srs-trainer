@@ -69,6 +69,7 @@ typedef struct {
 } Session;
 
 void session_start(Session *s, const Library *l, const Plan *plan, unsigned seed);
+void session_only(Session *s, Round round); // leaves out the other rounds, before it begins
 void session_free(Session *s);
 const Card *session_card(const Session *s); // NULL when finished
 bool session_rate(Session *s, Rating rating); // true if it counts for the schedule

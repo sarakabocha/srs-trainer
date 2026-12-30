@@ -17,13 +17,17 @@ enum { ANIMALS = 6 };
 typedef enum { NORMAL, HAPPY, PUZZLED } Mood;
 static Picture street, counter, worktop, pan, pan_open, plate[3], big[3], animal[ANIMALS][3];
 
-typedef enum { OPEN, MEETING, ASKING, RATING, SERVED, WRITING, STAMPING, COMPARING, GOSSIP, COOKING, COOKED, CLOSED } View;
+typedef enum { OPEN, MEETING, ASKING, RATING, SERVED, WRITING, STAMPING, COMPARING, GOSSIP, KITCHEN, COOKING, COOKED, CLOSED } View;
 static View view;
 static Library library;
 static Session session;
 static Plan day, practice; // `day` is what the stall opens for
 static Setup setup;
 static StoreResult loaded;
+// What this practice is made of. On a day with customers it's always EVERYTHING.
+typedef enum { EVERYTHING, REMEMBER, WRITE_ONLY, GOSSIP_ONLY, HANJA_ONLY } Kind;
+static Kind kind;
+static bool has_gossip, has_recipes; // for the opening screen
 static bool samples, hinted, save_failed, extra, practicing;
 static int timer, frame, served;     // served: 0 to 2, how full the plate is
 static char served_text[32];
@@ -160,6 +164,14 @@ static void draw_gossip(void) {
     draw_lines(s, 13, 7, 230, 78, &line, 1);
 }
 
+static void draw_kitchen(void) {
+    char t[48];
+    draw_title(&top_screen, 128, 33, "Cook up a word", RED);
+    draw_picture(&top_screen, &pan_open, 72, 78);
+    snprintf(t, sizeof t, recipe_count == 1 ? "1 new word from Hanja" : "%d new words from Hanja", recipe_count);
+    sign(save_failed ? "This couldn’t be saved" : t);
+}
+
 static void draw_cooking(void) {
     Screen *s = &top_screen;
     const Recipe *r = &recipes[recipe_at];
@@ -214,6 +226,7 @@ static void draw_top(void) {
         return;
     }
     if (view == GOSSIP) { draw_gossip(); return; }
+    if (view == KITCHEN) { draw_kitchen(); return; }
     if (view == COOKING || view == COOKED) { draw_cooking(); return; }
     const Word *w = current();
     if (!w) return;
@@ -254,6 +267,22 @@ static const Area four[4] = { { 8, 76, 117, 36 }, { 131, 76, 117, 36 }, { 8, 115
 static const Area skip = { 78, 154, 100, 30 };
 static const Area paper = { 10, 40, 236, 102 };
 
+// Practice of one kind, under the button for all of it. Returns how many there are.
+static int kinds(Kind out[4], Area at[4], Area *all) {
+    int n = 0;
+    out[n++] = REMEMBER;
+    out[n++] = WRITE_ONLY;
+    if (has_gossip) out[n++] = GOSSIP_ONLY;
+    if (has_recipes) out[n++] = HANJA_ONLY;
+    bool two_rows = n > 2;
+    *all = two_rows ? (Area){ 8, 8, 240, 104 } : upper;
+    for (int i = 0; i < n; i++) {
+        bool alone = i == n - 1 && i % 2 == 0;
+        at[i] = (Area){ i % 2 ? 131 : 8, two_rows ? 115 + i / 2 * 36 : lower.y, alone ? 240 : 117, two_rows ? 33 : lower.h };
+    }
+    return n;
+}
+
 static bool can_hint(void) { const Word *w = current(); return w && *w->hook && !hinted; }
 
 static void button(Area a, const char *t, bool main) {
@@ -263,9 +292,10 @@ static void button(Area a, const char *t, bool main) {
 
 static void button_with(Area a, const Picture *p, const char *t, bool main) {
     draw_button(&bottom_screen, a.x, a.y, a.w, a.h, main);
-    int y = a.y + (a.h - p->h - 5 - font_line(BUTTON)) / 2;
+    int y = a.y + (a.h - p->h - 5 - font_line(BUTTON)) / 2, gap = 5;
+    if (y < a.y + 4) { y -= 4; gap = 1; } // a tight fit: the pictures have some air around them
     draw_picture(&bottom_screen, p, a.x + (a.w - p->w) / 2, y);
-    draw_center(&bottom_screen, BUTTON, a.x + a.w / 2, y + p->h + 5, t, INK);
+    draw_center(&bottom_screen, BUTTON, a.x + a.w / 2, y + p->h + gap, t, INK);
 }
 
 static void card(int height, const Line *lines, int count) {
@@ -318,9 +348,12 @@ static void draw_bottom(bool keep_ink) {
             button_with(practice.review_count ? upper : whole, &pan_open, extra ? "Meet new customers" : "Open the stall", true);
             if (practice.review_count) button(lower, "Practice", false);
         } else if (practice.review_count) {
-            char t[32];
-            snprintf(t, sizeof t, practice.review_count == 1 ? "Practice 1 word" : "Practice %d words", practice.review_count);
-            button_with(whole, &pan_open, t, true);
+            static const char *names[] = { [REMEMBER] = "Remember", [WRITE_ONLY] = "Write", [GOSSIP_ONLY] = "Gossip", [HANJA_ONLY] = "Hanja" };
+            Kind which[4];
+            Area at[4], all;
+            int n = kinds(which, at, &all);
+            button_with(all, &pan_open, "Practice everything", true);
+            for (int i = 0; i < n; i++) button(at[i], names[which[i]], false);
         } else {
             const Line l[] = { { "All done for today", LARGE, INK }, { "Press START to leave", SMALL, SOFT } };
             draw_lines(s, 20, 20, 216, 150, l, 2);
@@ -360,6 +393,7 @@ static void draw_bottom(bool keep_ink) {
         else { card(136, &line, 1); button(row2[0], "Skip", false); button(row2[1], line_at + 1 < scene->count ? "Go on" : "The end", true); }
         break;
     }
+    case KITCHEN: button_with(upper, &big[2], "Start cooking", true); button(lower, "Skip", false); break;
     case COOKING: {
         const Line line = { "What are you cooking up?", LARGE, INK };
         card(67, &line, 1);
@@ -378,14 +412,16 @@ static void draw_bottom(bool keep_ink) {
     }
     case CLOSED: {
         static const char *names[3] = { "Forgot", "Vaguely", "Knew it" };
+        // Writing is only right or not
         for (int i = 0; i < 3; i++) {
+            if (kind == WRITE_ONLY && i == 1) continue;
             char t[16];
-            Area a = { thirds[i].x, 8, 76, 120 };
+            Area a = { kind == WRITE_ONLY ? 49 + i / 2 * 82 : thirds[i].x, 8, 76, 120 };
             draw_box(s, a.x, a.y, a.w, a.h, WHITE, EDGE);
             draw_picture(s, &plate[i], a.x + 14, 14);
             snprintf(t, sizeof t, "%d", served_count[i]);
             draw_center(s, TITLE, a.x + 38, 65, t, INK);
-            draw_center(s, SMALL, a.x + 38, 100, names[i], SOFT);
+            draw_center(s, SMALL, a.x + 38, 100, kind == WRITE_ONLY ? (i ? "Got it" : "Missed it") : names[i], SOFT);
         }
         button(closing, "Close up", true);
         break;
@@ -440,6 +476,11 @@ static void plan_day(void) {
     extra = !day.review_count && !day.fresh_count;
     if (extra) day = library_extra(&library, setup.today);
     practice = library_practice_plan(&library, setup.seed + library.sessions);
+    has_gossip = has_recipes = false;
+    if (has_day() || !practice.review_count) return; // only asked for when there's nothing but practice
+    Recipe any;
+    has_gossip = story_next(&story, &library);
+    has_recipes = cook_recipes(&library, NULL, 0, &any, 1, setup.seed);
 }
 
 // MARK: After the last customer
@@ -454,9 +495,16 @@ static void open_blank(void) {
     if (is_asking()) choice_count = story_choices(story_line(), solved, &library, &seed, choices, &right_choice);
 }
 
+// The end of the day, or back to choosing what to practice.
+static void leave(void) {
+    if (kind == EVERYTHING) { view = CLOSED; return; }
+    plan_day();
+    view = OPEN;
+}
+
 static void open_recipe(void) {
     choose_again();
-    if (recipe_at >= recipe_count) { view = CLOSED; return; }
+    if (recipe_at >= recipe_count) { leave(); return; }
     const Recipe *r = &recipes[recipe_at];
     view = COOKING;
     right_choice = r->right;
@@ -472,12 +520,15 @@ static void start_cooking(void) {
     for (int i = n - 1; i > 0; i--) { int j = chance(&seed, i + 1), t = first[i]; first[i] = first[j]; first[j] = t; }
     recipe_count = cook_recipes(&library, first, n, recipes, 2, seed);
     recipe_at = 0;
-    open_recipe();
+    // Someone who chose Hanja on the opening screen needn't be asked again
+    if (recipe_count && kind == EVERYTHING) view = KITCHEN; else open_recipe();
 }
+
+static void after_gossip(void) { if (kind == GOSSIP_ONLY) leave(); else start_cooking(); }
 
 static void start_gossip(void) {
     scene = story_next(&story, &library);
-    if (!scene) { start_cooking(); return; }
+    if (!scene) { after_gossip(); return; }
     line_at = -1;
     view = GOSSIP;
 }
@@ -490,7 +541,7 @@ static int chosen(const Input *in) {
 }
 
 static bool step_gossip(const Input *in) {
-    if (in->start || hit(in, line_at < 0 ? lower : is_asking() ? skip : row2[0])) { start_cooking(); return true; }
+    if (in->start || hit(in, line_at < 0 ? lower : is_asking() ? skip : row2[0])) { after_gossip(); return true; }
     if (is_asking()) {
         int c = chosen(in);
         if (c < 0) return false;
@@ -507,7 +558,7 @@ static bool step_gossip(const Input *in) {
     scene->heard = setup.time;
     note_about(scene->id, "heard", "-");
     save();
-    start_cooking();
+    after_gossip();
     return true;
 }
 
@@ -531,6 +582,7 @@ static void show_card(void) {
     note("done", "-");
     earned = 0;
     earn(customers * 10);
+    if (kind != EVERYTHING) { view = CLOSED; return; }
     // The day is saved, so whatever comes now can be left at any time
     start_gossip();
 }
@@ -569,6 +621,13 @@ static void rate(Rating r) {
 static void judge(bool right) {
     again = !right;
     note("write", right ? "right" : "missed");
+    signed char *first = &session.rated[session_card(&session)->word];
+    if (kind == WRITE_ONLY && *first < 0) {
+        // Nobody asked how well it was remembered, so this is what counts at the end
+        *first = right ? KNEW : FORGOT;
+        served_count[*first]++;
+        customers++;
+    }
     serve(right ? 2 : 0, right ? "Order up!" : "One more try later");
 }
 
@@ -576,6 +635,37 @@ static void after_serving(void) {
     if (session_card(&session)->round == SEE) session_rate(&session, rated);
     else session_next(&session, again);
     show_card();
+}
+
+static void start_session(void) {
+    if (practicing) day = practice;
+    customers = 0;
+    memset(served_count, 0, sizeof served_count);
+    session_start(&session, &library, &day, setup.seed + library.sessions * 977 + frame);
+    if (kind == REMEMBER) session_only(&session, SEE);
+    if (kind == WRITE_ONLY) session_only(&session, WRITE);
+    show_card();
+}
+
+static void step_open(const Input *in) {
+    if (loaded != STORE_OK) return;
+    kind = EVERYTHING;
+    if (has_day()) {
+        practicing = practice.review_count && (in->x || hit(in, lower));
+        if (practicing || in->a || hit(in, practice.review_count ? upper : whole)) start_session();
+        return;
+    }
+    if (!practice.review_count) return;
+    Kind which[4];
+    Area at[4], all;
+    int n = kinds(which, at, &all);
+    practicing = true;
+    if (in->a || hit(in, all)) { start_session(); return; }
+    for (int i = 0; i < n; i++) if (hit(in, at[i])) {
+        kind = which[i];
+        if (kind == GOSSIP_ONLY) start_gossip(); else if (kind == HANJA_ONLY) start_cooking(); else start_session();
+        return;
+    }
 }
 
 bool game_start(const Setup *s) {
@@ -622,14 +712,7 @@ Changes game_step(const Input *in, long time) {
     frame++;
     switch (view) {
     case OPEN:
-        practicing = practice.review_count && (has_day() ? in->x || hit(in, lower) : in->a || hit(in, whole));
-        if (loaded == STORE_OK && (practicing || (has_day() && (in->a || hit(in, practice.review_count ? upper : whole))))) {
-            if (practicing) day = practice;
-            customers = 0;
-            memset(served_count, 0, sizeof served_count);
-            session_start(&session, &library, &day, setup.seed + library.sessions * 977 + frame);
-            show_card();
-        }
+        step_open(in);
         break;
     case MEETING:
         if (in->a || hit(in, whole)) {
@@ -671,6 +754,10 @@ Changes game_step(const Input *in, long time) {
         else if (in->a || hit(in, row2[1])) judge(true);
         break;
     case GOSSIP: c.top = step_gossip(in); break;
+    case KITCHEN:
+        if (in->start || hit(in, lower)) leave();
+        else if (in->a || hit(in, upper)) open_recipe();
+        break;
     case COOKING: c.top = step_cooking(in); break;
     case COOKED: if (in->a || hit(in, closing_row)) { recipe_at++; open_recipe(); } break;
     case CLOSED:
@@ -689,20 +776,20 @@ Changes game_step(const Input *in, long time) {
         draw_bottom(keep || (hint && view == WRITING));
         c.top = c.bottom = true;
         inked = false;
-    } else if (frame % 30 == 0 && !in->touching && view != OPEN && view != CLOSED) {
+    } else if (frame % 30 == 0 && !in->touching && view != OPEN && view != KITCHEN && view != CLOSED) {
         // Not while the pen is down: drawing the top screen costs a frame, which would leave a corner in the line.
         // The title takes too long to draw this often.
         draw_top();
         c.top = true;
     }
     c.stay_awake = view == WRITING;
-    c.quit = view == OPEN && in->start;
+    c.quit = before == OPEN && view == OPEN && in->start; // not when START has just skipped back to it
     return c;
 }
 
 const Library *game_library(void) { return &library; }
 
 const char *game_view(void) {
-    static const char *names[] = { "open", "meeting", "asking", "rating", "served", "writing", "stamping", "comparing", "gossip", "cooking", "cooked", "closed" };
+    static const char *names[] = { "open", "meeting", "asking", "rating", "served", "writing", "stamping", "comparing", "gossip", "kitchen", "cooking", "cooked", "closed" };
     return names[view];
 }

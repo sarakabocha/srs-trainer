@@ -107,6 +107,11 @@ int main(int argc, char **argv) {
     int missed = session_card(&s)->word;
     session_next(&s, true); CHECK(s.count == 9 && s.cards[8].word == missed);
     while (session_card(&s)) session_next(&s, false);
+    // Practice of one kind keeps a single round
+    session_start(&s, &l, &p, 7); session_only(&s, WRITE);
+    CHECK(s.count == 3 && s.cards[0].round == WRITE && s.cards[2].round == WRITE);
+    session_start(&s, &l, &p, 7); session_only(&s, SEE);
+    CHECK(s.count == 3 && s.cards[0].round == SEE && s.cards[2].round == SEE);
     session_free(&s);
     library_finish(&l, sunday); library_finish(&l, sunday); library_finish(&l, sunday + 1); CHECK(l.streak == 2 && l.sessions == 3);
     library_finish(&l, sunday + 5); CHECK(l.streak == 1);

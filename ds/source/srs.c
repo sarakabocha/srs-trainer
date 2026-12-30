@@ -227,6 +227,12 @@ void session_start(Session *s, const Library *l, const Plan *p, unsigned seed) {
     for (int i = 0; i < n; i++) put(s, s->count, (Card){ words[i], WRITE });
 }
 
+void session_only(Session *s, Round round) {
+    int n = 0;
+    for (int i = 0; i < s->count; i++) if (s->cards[i].round == round) s->cards[n++] = s->cards[i];
+    s->count = n;
+}
+
 void session_free(Session *s) {
     free(s->cards);
     free(s->rated);

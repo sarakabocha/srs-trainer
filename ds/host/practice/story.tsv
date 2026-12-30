@@ -1,0 +1,5 @@
+#story	1
+scene	A	0	The school lunch
+line	영호	오늘 **급식** 먹었어?	Did you have the school lunch today?	급식
+line	민지	아니, **과제** 했어.	No, I did my assignment.	과제
+#end	3

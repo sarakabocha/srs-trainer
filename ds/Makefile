@@ -31,3 +31,6 @@ preview:
 	@rm -rf build/preview && mkdir -p build/preview build/host
 	@$(HOST) host/preview.c source/srs.c source/store.c source/draw.c source/cook.c source/story.c source/game.c -o build/host/preview
 	@build/host/preview nitrofs - 2026-12-29 build/preview
+	@rm -rf build/host/practice && mkdir -p build/host/practice && cp host/practice/*.tsv build/host/practice
+	@$(HOST) host/preview_practice.c source/srs.c source/store.c source/draw.c source/cook.c source/story.c source/game.c -o build/host/preview_practice
+	@build/host/preview_practice nitrofs build/host/practice 2026-12-29 build/preview

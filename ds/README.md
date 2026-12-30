@@ -28,10 +28,15 @@ With an old export from the web app, `words.tsv` only adds words, and the ones t
 
 **Practice** on the opening screen works any day, also when nothing is due. It takes up to 20 words you've already started. Remembering a word early leaves its review date alone, and a forgotten word comes back tomorrow, as in the iPhone app.
 
+When there's nothing else to do, **Practice everything** goes through it all, and the buttons below it practice one kind:
+
+- **Remember** and **Write** take the same words, for one round only. Each earns 10 coins a word and counts as a session. Writing leaves review dates alone.
+- **Gossip** and **Hanja** are the two parts described below. Each is only there when it has something to play.
+
 ## After the last customer
 
 - **Overheard gossip** is a part of the week's story from the iPhone app. Two customers tell it, and you choose the words that are missing. It comes once all its words have been met. When you've heard every part, the one heard longest ago comes again. New parts need a sync, or `prepare_words.py` with a new backup.
-- **Cook up a word** gives you two new words made of Hanja from words you've met, such as 월급 from the 급 in 급식. One you solve doesn't come back, here or in the iPhone app. This works without a sync.
+- **Cook up a word** starts with a title screen, where you can skip it, and gives you two new words made of Hanja from words you've met, such as 월급 from the 급 in 급식. One you solve doesn't come back, here or in the iPhone app. This works without a sync.
 
 A right answer earns 10 coins, in the story only at the first try. Neither changes when a word is reviewed. Both can be skipped, as the day is already saved.
 
@@ -44,7 +49,7 @@ Everything works with the stylus. The buttons:
 - **Y** is "Forgot" or "Missed it", and clears the ticket while writing
 - **X** gives a hint, and starts practice from the opening screen while customers are waiting
 - **Y**, **X**, **B** and **A** choose one of four answers, from the upper left to the lower right
-- **START** skips the story or a recipe, and leaves from the opening screen
+- **START** skips the story, a recipe or the title screen before the recipes, and leaves from the opening screen
 - **Closing the lid** while writing stamps the order
 
 ## Files on the SD card, in `srs-trainer`
@@ -60,7 +65,7 @@ Needs [BlocksDS](https://blocksds.skylyrac.net) in `/opt/wonderful`.
 
 - `make` builds `stall.nds`
 - `make test` checks the review rules, the save files and the word converter
-- `make preview` plays a day on the Mac and saves pictures of the screens
+- `make preview` plays a day on the Mac and saves pictures of the screens, then checks practice of each kind
 - `python3 tools/bake_recipes.py` after a change to the iPhone app's Hanja lists
 - `python3 tools/bake_art.py` after changing a picture in `art/`
 

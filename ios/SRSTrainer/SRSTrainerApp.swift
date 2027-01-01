@@ -1,4 +1,5 @@
 import SwiftUI
+import enum TrainerCore.WordLink // all of it would bring a second Scene
 
 @main
 struct SRSTrainerApp: App {
@@ -29,6 +30,8 @@ struct RootView: View {
         .tint(.black)
         .task { await model.loadHanja() }
         .onChange(of: phase, initial: true) { if phase == .active { model.refreshDay() } } // it can start out active
+        // From the widget. A session under way isn't interrupted.
+        .onOpenURL { if !model.isPracticing, let ko = WordLink.word(in: $0) { path = [.word(ko)] } }
         .alert(model.notice?.title ?? "", isPresented: Binding { model.notice != nil } set: { if !$0 { model.notice = nil } }) {
         } message: { Text(model.notice?.message ?? "") }
     }

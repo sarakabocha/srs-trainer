@@ -23,7 +23,7 @@ struct SessionScreen: View {
                                 PatternCard(pattern: model.library.pattern)
                             } else if card.round == .use {
                                 if let drill = model.library.drill(card.ko) {
-                                    if model.kind(of: drill) == .build { BuildCard(drill: drill) } else { DrillCard(drill: drill, kind: model.kind(of: drill)) }
+                                    if model.kind(of: drill) == .build { BuildCard(drill: drill) } else { DrillCard(drill: drill) }
                                 }
                             } else if let word = model.library.words[card.ko] {
                                 switch card.round {
@@ -209,6 +209,8 @@ private struct SayCard: View {
     @State private var text = ""
     @State private var outcome: Outcome?
     @State private var isHinted = false
+    /// One miss a card, with the first wrong answer.
+    @State private var isLogged = false
     @State private var listener = Listener()
 
     var body: some View {
@@ -262,14 +264,22 @@ private struct SayCard: View {
         if word.hook != nil, !isHinted {
             Button("Hint") { withAnimation(.snappy) { isHinted = true } }.buttonStyle(BigButton(isMain: false))
         } else {
-            Button("Show answer") { listener.stop(); outcome = .shown }.buttonStyle(BigButton(isMain: false))
+            Button("Show answer") { listener.stop(); log(nil); outcome = .shown }.buttonStyle(BigButton(isMain: false))
         }
     }
 
-    private func check() {
+    private func check() { check(isSpoken: false) }
+    private func check(isSpoken: Bool) {
         guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         listener.stop()
         outcome = Answer.matches(text, word.ko) ? .right : .wrong
+        // What was heard may not be what was said
+        if outcome == .wrong, !isSpoken { log(text) }
+    }
+
+    private func log(_ typed: String?) {
+        if !isLogged { model.log(word.ko, .say, typed: typed, answer: word.ko) }
+        isLogged = true
     }
 
     private func listen() {
@@ -278,7 +288,7 @@ private struct SayCard: View {
         Task {
             await listener.start { Answer.matches($0, word.ko) } onAnswer: { heard in
                 text = heard.first { Answer.matches($0, word.ko) } ?? heard[0]
-                check()
+                check(isSpoken: true)
             }
         }
     }

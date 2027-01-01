@@ -35,6 +35,8 @@ public struct Library: Equatable, Sendable {
 
     public internal(set) var scenes: [Scene] = []
     public internal(set) var grammar = GrammarProgress()
+    /// Wrong answers, the oldest first.
+    public internal(set) var misses: [Miss] = []
     /// Words worked out from their Hanja, so they aren't asked again.
     public var guessed: Set<String> = []
     /// What has been read of the DSi's log.
@@ -99,7 +101,10 @@ public struct Library: Equatable, Sendable {
         return true
     }
 
-    public mutating func remove(_ ko: String) { words[ko] = nil }
+    public mutating func remove(_ ko: String) {
+        words[ko] = nil
+        misses.removeAll { $0.isWord && $0.id == ko }
+    }
 
     /// Fixes a typo without losing progress. False if the new spelling is another word's.
     @discardableResult
@@ -110,6 +115,7 @@ public struct Library: Equatable, Sendable {
         word.ko = ko; word.en = en
         words[old] = nil
         words[ko] = word
+        for i in misses.indices where misses[i].isWord && misses[i].id == old { misses[i].id = ko }
         return true
     }
 
@@ -138,6 +144,7 @@ public struct Library: Equatable, Sendable {
         if word.isWaiting { word.introduced = day }
         Schedule.rate(&word, rating, on: day, isReturning: isReturning, calendar: calendar)
         words[ko] = word
+        if rating == .hard { log(Miss(day: day, kind: .meaning, id: ko)) }
     }
 
     /// Practice ahead of time. Knowing a word early says little, so its review stays put; a forgotten one comes back tomorrow.
@@ -146,6 +153,7 @@ public struct Library: Equatable, Sendable {
         guard let word = words[ko], !word.isWaiting else { return }
         let next = word.nextReview ?? "", tomorrow = Days.adding(1, to: day, calendar: calendar)
         if next <= day || (rating == .hard && next > tomorrow) { rate(ko, rating, on: day, calendar: calendar) }
+        else if rating == .hard { log(Miss(day: day, kind: .meaning, id: ko)) }
     }
 
     public mutating func finishSession(on day: Day, calendar: Calendar = .current) {
@@ -202,6 +210,8 @@ public struct Library: Equatable, Sendable {
             if wasEmpty || other.step > grammar.step { grammar = other; grammar.drills = mine }
             addDrills(other.drills)
         }
+        let missed = file.misses.filter { !misses.contains($0) }
+        if !missed.isEmpty { misses = Array((misses + missed).sorted { $0.day < $1.day }.suffix(Self.missLimit)) }
         sessions = max(sessions, file.sessions)
         if (file.lastDate ?? "") > (lastDate ?? "") { lastDate = file.lastDate; streak = file.streak }
         if wasEmpty, let limit = file.weeklyLimit { weeklyLimit = limit; dsi = file.dsi }

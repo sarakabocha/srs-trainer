@@ -9,13 +9,14 @@ A spaced repetition vocabulary trainer for Korean, for iPhone and Nintendo DSi.
 It also has:
 
 - **Weekly grammar** — practice one grammar pattern a week, with sentences written by Claude (requires API key). The 47-week plan shows your progress and lets you practice past weeks again. Each pattern links out to a lesson on [HowToStudyKorean](https://www.howtostudykorean.com/) for a full explanation and more learning. This project isn't affiliated with the site.
+- **Trouble spots** — see the words and grammar you miss most, with your wrong answers next to the right ones.
 - **Guess the word** — work out new words from Hanja you already know
 - **Memory hooks** — add a sound-alike or odd picture to a word, or ask Claude for ideas (requires API key)
 - **Practice all** — go through every word you've started, even when nothing is due
 - **Meaning lookup** — fill in a word's meaning from the built-in dictionary
 - **Sync with the DSi** — add the reviews made in the DSi game, and send it your latest words
 
-Your words and progress stay on the phone, so save a backup from Settings now and then.
+Your words, progress and mistakes stay on the phone, so save a backup from Settings now and then.
 
 To run it, open `ios/SRSTrainer.xcodeproj` in Xcode. To run the tests:
 

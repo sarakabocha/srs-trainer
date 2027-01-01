@@ -24,8 +24,8 @@ public struct Pattern: Identifiable, Equatable, Sendable {
     public let takesNouns: Bool
     /// Which words to write sentences with, where the usual mix of verbs doesn't suit it.
     public let wish: String?
-    /// What to ask for. Some are only worth asking whole, others only in part.
-    public let asks: Set<Drill.Kind>
+    /// Places of endings that mean the same, so any of them is right.
+    let alike: [[Int]]
     /// The tails differ in meaning, so another one is wrong.
     let isStrict: Bool
     /// How it shows in a text, with | between different ways, and the final consonant the block before that must have.
@@ -41,11 +41,11 @@ public struct Pattern: Identifiable, Equatable, Sendable {
 
     init(_ id: String, _ title: String, _ meaning: String, use: String, models: [String], ko: String, en: String, situation: String, lesson: Int, link: String,
          endings: [Ending], tails: [String], ending: String, marker: String, final: Int? = nil, takesAdjectives: Bool = false,
-         nouns: Bool = false, wish: String? = nil, asks: Set<Drill.Kind> = [.form, .whole, .build], strict: Bool = false) {
+         nouns: Bool = false, wish: String? = nil, alike: [[Int]] = [], strict: Bool = false) {
         self.id = id; self.title = title; self.meaning = meaning; self.use = use; self.models = models; self.ko = ko; self.en = en
         self.situation = situation; self.lesson = lesson; self.link = URL(string: "https://www.howtostudykorean.com/" + link)!
         self.endings = endings; self.tails = tails; self.ending = ending; self.marker = marker; self.final = final; self.takesAdjectives = takesAdjectives
-        (takesNouns, self.wish, self.asks, isStrict) = (nouns, wish, asks, strict)
+        (takesNouns, self.wish, self.alike, isStrict) = (nouns, wish, alike, strict)
     }
 
     /// Where the pattern is used in a text, with its verb: 전화하려던 참이었어.
@@ -78,8 +78,9 @@ extension Pattern {
 
 /// A sentence that uses the week's pattern.
 public struct Drill: Codable, Identifiable, Equatable, Sendable {
-    /// What's left out: the verb's form, the whole pattern, or everything, to be put together from pieces.
-    public enum Kind: Equatable, Sendable { case form, whole, build }
+    /// What's left out: the verb's form, or everything, to be put together from pieces. What follows the form is never asked for,
+    /// since several endings would fit.
+    public enum Kind: Equatable, Sendable { case form, build }
     public enum Part: Equatable, Sendable { case text(String), blank }
 
     public let id: String
@@ -114,25 +115,24 @@ public struct Drill: Codable, Identifiable, Equatable, Sendable {
     private var base: Base? { grammar?.base(verb) }
     /// Those that attach alike have the same one.
     var sort: String? { base?.kind }
-    /// How it's asked when any way will do.
-    public var usual: Kind { grammar?.asks.contains(.form) == false ? .whole : .form }
     /// The verb with the whole pattern.
     public var whole: String { Blanks.parts(of: ko).first(where: \.isBlank)?.text ?? "" }
     private var grammar: Pattern? { Pattern.all.first { $0.id == pattern } }
-    private var ending: Ending? {
+    private var ending: Ending? { place.flatMap { grammar?.endings[$0] } }
+    /// Which of the pattern's endings it has.
+    private var place: Int? {
         guard let grammar, let base else { return nil }
-        return grammar.endings.first { ending in base.form(ending).map { form in grammar.tails.contains { form + $0 == whole } } ?? false }
+        return grammar.endings.firstIndex { ending in base.form(ending).map { form in grammar.tails.contains { form + $0 == whole } } ?? false }
     }
 
     /// What is asked for.
     public func answer(_ kind: Kind) -> String {
         switch kind {
         case .build: return plain
-        case .whole: return whole
         case .form:
-            let first = String(whole.prefix { $0 != " " })
-            // 걷다 보니: the first word alone would be the dictionary form
-            return first == verb ? whole : first
+            guard let grammar, let ending, let form = base?.form(ending) else { return whole }
+            // 걷다 보니: the first word alone would be the dictionary form, which is on the card
+            return form == verb && !grammar.isStrict ? whole : form
         }
     }
 
@@ -144,14 +144,15 @@ public struct Drill: Codable, Identifiable, Equatable, Sendable {
         }
     }
 
-    /// Any of the pattern's own endings will do, such as 참이었어요 for 참이었어. If they differ in meaning, only 요 may.
+    /// Endings that would fit the sentence as well as its own, such as 쉬려무나 for 쉬렴, are right too.
+    /// So is the whole pattern typed out, though only its first word is asked for.
     public func isRight(_ typed: String, _ kind: Kind) -> Bool {
-        if Answer.matches(typed, answer(kind)) { return true }
-        guard kind != .build else { return orders.contains { Answer.matches(typed, $0) } }
-        guard let grammar, let ending, let form = base?.form(ending) else { return false }
-        func polite(_ text: String) -> String { text.hasSuffix("요") ? String(text.dropLast()) : text }
-        return grammar.tails.filter { !grammar.isStrict || polite(form + $0) == polite(whole) }.contains { tail in
-            Answer.matches(typed, form + tail) || (kind == .form && answer(.form) != whole && Answer.matches(typed, String((form + tail).prefix { $0 != " " })))
+        if Answer.matches(typed, answer(kind)) || (kind == .form && Answer.matches(typed, whole)) { return true }
+        guard kind == .form else { return orders.contains { Answer.matches(typed, $0) } }
+        guard let grammar, let place, let base else { return false }
+        let alike = grammar.alike.first { $0.contains(place) } ?? [place]
+        return alike.compactMap { base.form(grammar.endings[$0]) }.contains { form in
+            (form != verb && Answer.matches(typed, form)) || (!grammar.isStrict && grammar.tails.contains { Answer.matches(typed, form + $0) })
         }
     }
 
@@ -164,7 +165,7 @@ public struct Drill: Codable, Identifiable, Equatable, Sendable {
     /// A wrong form to leave over.
     public var decoy: String? {
         guard let ending, let base, let right = base.form(ending) else { return nil }
-        let first = answer(.form).split(separator: " ").first.map(String.init) ?? ""
+        let first = String(whole.prefix { $0 != " " })
         let wrong = base.mistake(ending) + first.dropFirst(right.count)
         return pieces.contains(wrong) ? nil : wrong
     }
@@ -238,7 +239,7 @@ extension Library {
         }.map(\.element)
     }
 
-    /// Three forms of different kinds, one whole pattern and one sentence to build. One of the forms is from an earlier week,
+    /// Four forms of different kinds and one sentence to build. One of the forms is from an earlier week,
     /// unless the round is to go over `reviewed`, a pattern of its own.
     public func drillRound(reviewing reviewed: Pattern? = nil) -> [(id: String, kind: Drill.Kind)] {
         var pool = Self.inTurn(drills(of: reviewed ?? pattern))
@@ -247,10 +248,9 @@ extension Library {
         let due = pool.filter { $0.used == nil || $0.missed != nil }
         if due.count >= Self.drillsPerRound { pool = due }
         let build = pool.firstIndex(where: \.canBuild).map { pool.remove(at: $0) }
-        let whole = pool.isEmpty ? nil : pool.removeFirst()
         let earlier = reviewed != nil ? nil : Self.inTurn(grammar.drills.filter { $0.pattern != pattern.id }).first
         var forms: [Drill] = [], kinds: [String] = []
-        let wanted = Self.drillsPerRound - (build == nil ? 0 : 1) - (whole == nil ? 0 : 1) - (earlier == nil ? 0 : 1)
+        let wanted = Self.drillsPerRound - (build == nil ? 0 : 1) - (earlier == nil ? 0 : 1)
         while forms.count < wanted, !pool.isEmpty {
             // A missed one keeps its turn, whatever its kind
             let i = pool.firstIndex { $0.missed != nil } ?? pool.firstIndex { drill in drill.sort.map { !kinds.contains($0) } ?? false } ?? 0
@@ -258,7 +258,7 @@ extension Library {
             forms.append(drill)
             if let kind = drill.sort { kinds.append(kind) }
         }
-        return (forms + [earlier].compactMap { $0 }).map { ($0.id, $0.usual) } + [(whole, (reviewed ?? pattern).asks.contains(.whole) ? .whole : .form), (build, .build)].compactMap { drill, kind in drill.map { ($0.id, kind) } }
+        return (forms + [earlier].compactMap { $0 }).map { ($0.id, .form) } + [build].compactMap { $0 }.map { ($0.id, .build) }
     }
 
     /// Missed on an earlier day.

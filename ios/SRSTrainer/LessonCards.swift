@@ -13,6 +13,7 @@ struct SceneCard: View {
     @State private var current: Int? = 0
     @State private var isChecked = false
     @State private var isSolved = false
+    @State private var isLogged = false
     @State private var reader = Reader()
 
     init(scene: TrainerCore.Scene, bank: [String]) {
@@ -138,7 +139,15 @@ struct SceneCard: View {
     }
 
     private func check() {
-        if filled.indices.allSatisfy(isRight) { solve() } else { withAnimation(.snappy) { isChecked = true } }
+        if filled.indices.allSatisfy(isRight) { solve(); return }
+        withAnimation(.snappy) { isChecked = true }
+        // Only the first try says what isn't known
+        guard !isLogged else { return }
+        isLogged = true
+        let words = scene.lines.flatMap(\.words)
+        for (i, place) in filled.enumerated() where !isRight(i) && i < words.count {
+            model.log(words[i], .sentence, typed: place.map { bank[$0] }, answer: scene.answers[i])
+        }
     }
 
     private func solve() { withAnimation(.snappy) { isChecked = false; isSolved = true; current = nil } }
@@ -190,6 +199,8 @@ struct SentenceCard: View {
     @State private var text = ""
     @State private var result: PracticeSentence.Check?
     @State private var isMissed = false
+    /// One miss a card, with the first wrong answer.
+    @State private var isLogged = false
     @State private var reader = Reader()
 
     init(word: Word, sentence: PracticeSentence) {
@@ -204,6 +215,16 @@ struct SentenceCard: View {
             PromptCard {
                 Text(marked(sentence.ko, blank: !isOver)).font(.title2.weight(.medium)).foregroundStyle(.black).lineSpacing(5)
                     .accessibilityLabel(Blanks.parts(of: sentence.ko).map { $0.isBlank && !isOver ? "blank" : $0.text }.joined())
+                // Which form is wanted, without saying which word
+                if !isOver, sentence.isConjugated(word.ko) {
+                    HStack(spacing: 8) {
+                        if let ending = sentence.ending(of: word.ko) {
+                            Text("Ending").font(.subheadline.weight(.medium)).foregroundStyle(Style.secondary)
+                            Text(ending).font(.headline.bold()).foregroundStyle(.black)
+                        } else { Text("Not in its basic form").font(.subheadline.weight(.medium)).foregroundStyle(Style.secondary) }
+                    }
+                    .padding(.horizontal, 20).padding(.vertical, 9).background(Style.page, in: .capsule).accessibilityElement(children: .combine)
+                }
                 if isOver {
                     Text(marked(sentence.en, blank: false)).font(.callout.weight(.medium)).foregroundStyle(Style.secondary).transition(.opacity)
                 }
@@ -225,7 +246,7 @@ struct SentenceCard: View {
                         .background(.white, in: .capsule)
                         .onChange(of: text) { if !text.isEmpty { result = nil } }
                     HStack(spacing: 10) {
-                        Button("Show answer") { withAnimation(.snappy) { isMissed = true } }.buttonStyle(BigButton(isMain: false))
+                        Button("Show answer") { log(nil); withAnimation(.snappy) { isMissed = true } }.buttonStyle(BigButton(isMain: false))
                         Button("Check", action: check).buttonStyle(BigButton()).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }
@@ -245,6 +266,12 @@ struct SentenceCard: View {
     private func check() {
         guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         withAnimation(.snappy) { result = sentence.check(text, word: word.ko) }
+        if result == .wrong { log(text) }
+    }
+
+    private func log(_ typed: String?) {
+        if !isLogged { model.log(word.ko, .sentence, typed: typed, answer: sentence.answer) }
+        isLogged = true
     }
 
     private func marked(_ text: String, blank: Bool) -> AttributedString {

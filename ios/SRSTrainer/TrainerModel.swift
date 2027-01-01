@@ -89,7 +89,7 @@ final class TrainerModel {
         startGrammarWeek()
         let scene = rounds.contains(.scene) ? library.nextScene(meeting: meeting)?.id : nil
         // A full round goes with a scene. On other days only what was missed comes back
-        let drills = scene == nil ? library.missedDrills(on: today).map { (id: $0, kind: library.drill($0)?.usual ?? .form) } : library.drillRound()
+        let drills = scene == nil ? library.missedDrills(on: today).map { (id: $0, kind: Drill.Kind.form) } : library.drillRound()
         begin(Session(plan, rounds: rounds, scene: scene, pattern: newPattern, drills: drills.map(\.id), sentences: withSentences(words)), .regular)
         ask(drills)
         // Written during the first rounds, so nobody waits
@@ -103,6 +103,25 @@ final class TrainerModel {
         let words = library.learning
         guard !words.isEmpty else { return }
         begin(Session(.init(reviews: words, new: []), rounds: rounds.subtracting([.scene]), sentences: withSentences(words)), .everything)
+    }
+
+    var troubleWords: [TroubleWord] { library.troubleWords(on: today) }
+    var troubleGrammar: [TroubleGroup] { library.troubleGrammar(on: today) }
+    /// Sentences that haven't gone well since.
+    private var troubleDrills: [Drill] {
+        troubleGrammar.flatMap(\.items).filter { !$0.isFixed }.map(\.drill).reduce(into: []) { list, drill in if !list.contains(drill) { list.append(drill) } }
+    }
+
+    /// The words and sentences that go wrong most.
+    func practiceTrouble() {
+        let words = troubleWords.prefix(10).map(\.word), drills = hasGrammar ? troubleDrills.prefix(Library.drillsPerRound).map { (id: $0.id, kind: Drill.Kind.form) } : []
+        guard !words.isEmpty || !drills.isEmpty else { return }
+        begin(Session(.init(reviews: words, new: []), rounds: rounds.subtracting([.scene]), drills: drills.map(\.id), sentences: withSentences(words)), .everything)
+        ask(drills)
+    }
+
+    func log(_ word: String, _ kind: Miss.Kind, typed: String?, answer: String) {
+        change { $0.log(Miss(day: today, kind: kind, id: word, typed: typed, answer: answer)) }
     }
 
     private func begin(_ new: Session, _ kind: Kind) {
@@ -274,13 +293,18 @@ final class TrainerModel {
 
     func meetPattern() { if !library.hasMetPattern { change { $0.meetPattern(on: today) } } }
 
-    func finishDrill(_ drill: Drill, missed: Bool) {
-        change { $0.finishDrill(drill.id, missed: missed, on: today) }
+    /// `typed` is the wrong answer, if there was one.
+    func finishDrill(_ drill: Drill, missed: Bool, typed: String? = nil) {
+        let asked = kind(of: drill), place: Miss.Kind = asked == .form ? .form : .build
+        change {
+            $0.finishDrill(drill.id, missed: missed, on: today)
+            if missed { $0.log(Miss(day: today, kind: place, id: drill.id, typed: typed, answer: drill.answer(asked))) }
+        }
         if !drillResults.contains(where: { $0.drill.id == drill.id }) { drillResults.append((drill, !missed)) }
         if !missed, session?.isLastOfRound == true, drillResults.count > 2 {
             showsDrillResults = true
             // Without scenes there's no story to finish, so a round will do
-            if !rounds.contains(.scene), reviewed == nil { change { $0.finishPattern($0.pattern.id) } }
+            if !rounds.contains(.scene), reviewed == nil, kind == .regular || kind == .grammar { change { $0.finishPattern($0.pattern.id) } }
         } else { advance(repeating: missed) }
     }
 

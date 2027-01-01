@@ -3,7 +3,7 @@ import TrainerCore
 
 /// Home: what there is to do today, and how full the week is.
 struct TodayScreen: View {
-    enum Place: Hashable { case words, upNext, stories, settings, grammar, plan, pattern(String) }
+    enum Place: Hashable { case words, upNext, stories, settings, grammar, plan, trouble, pattern(String) }
 
     @Environment(TrainerModel.self) private var model
     @Binding var path: [Place]
@@ -20,6 +20,7 @@ struct TodayScreen: View {
                             VStack(spacing: 14) {
                                 todayCard
                                 if model.hasGrammar { grammarCard }
+                                troubleCard
                                 weekCard
                                 storyCard
                                 if model.canGuess { guessCard }
@@ -50,6 +51,7 @@ struct TodayScreen: View {
                 case .settings: SettingsScreen()
                 case .grammar: PatternScreen()
                 case .plan: PlanScreen()
+                case .trouble: TroubleScreen()
                 case .pattern(let id): PatternScreen(chosen: Pattern.all.first { $0.id == id })
                 }
             }
@@ -156,6 +158,12 @@ struct TodayScreen: View {
         .buttonStyle(.plain).card()
     }
 
+    @ViewBuilder private var troubleCard: some View {
+        let words = model.troubleWords.count, sentences = Set(model.hasGrammar ? model.troubleGrammar.flatMap(\.items).map(\.id) : []).count
+        let parts = [words == 0 ? nil : "\(words) \(words == 1 ? "word" : "words")", sentences == 0 ? nil : "\(sentences) grammar \(sentences == 1 ? "sentence" : "sentences")"].compactMap { $0 }
+        if !parts.isEmpty { action("Trouble spots", parts.joined(separator: ", ")) { path = [.trouble] } }
+    }
+
     @ViewBuilder private var storyCard: some View {
         if model.rounds.contains(.scene) {
             if model.isWritingStory {
@@ -236,6 +244,18 @@ struct WordLine: View {
 }
 
 enum Friendly {
+    /// "today", "yesterday", "5 days ago" or "on December 3".
+    static func past(_ day: Day, from today: Day) -> String {
+        guard let a = Days.date(of: day), let b = Days.date(of: today) else { return day }
+        let days = Calendar.current.dateComponents([.day], from: a, to: b).day ?? 0
+        switch days {
+        case ...0: return "today"
+        case 1: return "yesterday"
+        case ..<14: return "\(days) days ago"
+        default: return "on " + a.formatted(.dateTime.month(.wide).day())
+        }
+    }
+
     /// "today", "tomorrow", "in 5 days" or "on January 26".
     static func day(_ day: Day, from today: Day) -> String {
         guard let a = Days.date(of: today), let b = Days.date(of: day) else { return day }

@@ -152,7 +152,7 @@ struct PatternScreen: View {
 }
 
 /// The marked part in the accent color.
-private func marked(_ ko: String) -> AttributedString {
+func marked(_ ko: String) -> AttributedString {
     Blanks.parts(of: ko).reduce(into: AttributedString()) { out, part in
         var piece = AttributedString(part.text)
         if part.isBlank { piece.foregroundColor = Style.accent; piece.font = .body.bold() }
@@ -264,11 +264,11 @@ struct PlanScreen: View {
     }
 }
 
-/// A sentence with the verb's form, or the whole pattern, left out.
+/// A sentence with the verb's form left out.
 struct DrillCard: View {
     @Environment(TrainerModel.self) private var model
     let drill: Drill
-    let kind: Drill.Kind
+    private let kind = Drill.Kind.form
     @State private var text = ""
     @State private var isAnswered = false
     @State private var isShown = false
@@ -293,10 +293,10 @@ struct DrillCard: View {
             }
         } second: {
             if let isRight {
-                AfterDrill(drill: drill, isRight: isRight, reader: reader)
+                AfterDrill(drill: drill, isRight: isRight, typed: isShown ? nil : text, reader: reader)
             } else {
                 VStack(spacing: 10) {
-                    KoreanField(text: $text, placeholder: kind == .form ? "Type the missing word" : "Type it with the pattern", size: 20, returnKey: .go, onSubmit: check)
+                    KoreanField(text: $text, placeholder: "Type the missing word", size: 20, returnKey: .go, onSubmit: check)
                         .padding(.horizontal, 20).frame(minHeight: 56).background(.white, in: .capsule)
                     HStack(spacing: 10) {
                         Button("Show answer") { withAnimation(.snappy) { (isShown, isAnswered) = (true, true) } }.buttonStyle(BigButton(isMain: false))
@@ -313,7 +313,7 @@ struct DrillCard: View {
             switch part {
             case .text(let text): out += AttributedString(text)
             case .blank:
-                guard isRight != nil else { out += .blank(Style.accent, width: kind == .form ? 4 : 7); return }
+                guard isRight != nil else { out += .blank(Style.accent, width: 4); return }
                 var piece = AttributedString(drill.answer(kind))
                 piece.foregroundColor = Style.accent
                 piece.font = .title2.bold()
@@ -385,7 +385,7 @@ struct BuildCard: View {
             }
         } second: {
             if let isRight {
-                AfterDrill(drill: drill, isRight: isRight, reader: reader)
+                AfterDrill(drill: drill, isRight: isRight, typed: built, reader: reader)
             } else {
                 VStack(spacing: 10) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
@@ -490,11 +490,12 @@ private struct AfterDrill: View {
     @Environment(TrainerModel.self) private var model
     let drill: Drill
     let isRight: Bool
+    let typed: String?
     let reader: Reader
     var body: some View {
         HStack(spacing: 10) {
             HearButton(reader: reader, lines: [("", drill.plain)])
-            Button("Next") { reader.stop(); model.finishDrill(drill, missed: !isRight) }.buttonStyle(BigButton())
+            Button("Next") { reader.stop(); model.finishDrill(drill, missed: !isRight, typed: typed) }.buttonStyle(BigButton())
         }
     }
 }
@@ -517,7 +518,7 @@ struct DrillResults: View {
                         RowDivider()
                         HStack(spacing: 12) {
                             Text(result.drill.verb).font(.body.weight(.medium)).foregroundStyle(Style.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                            Text(result.drill.answer(result.drill.usual)).font(.headline.bold()).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(result.drill.answer(.form)).font(.headline.bold()).foregroundStyle(.black).frame(maxWidth: .infinity, alignment: .leading)
                             // As wide in every row, so the forms line up
                             Text("tomorrow").note().opacity(result.isRight ? 0 : 1).accessibilityLabel(result.isRight ? "Right" : "Comes back tomorrow")
                                 .overlay(alignment: .trailing) {

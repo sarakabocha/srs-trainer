@@ -101,7 +101,7 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
         for pattern in Pattern.all.dropFirst(12) {
             let word = try #require(Self.words[pattern.id], "\(pattern.id)")
             let drill = try #require(Drill(pattern, verb: word, situation: "s", ko: pattern.ko, en: pattern.en), "\(pattern.title)")
-            #expect(drill.isRight(drill.answer(.form), .form) && drill.isRight(drill.whole, .whole) && !drill.rule.isEmpty)
+            #expect(drill.isRight(drill.answer(.form), .form) && drill.isRight(drill.whole, .form) && !drill.rule.isEmpty)
             let decoy = try #require(drill.decoy, "\(pattern.title)")
             #expect(!drill.isRight(decoy, .form), "\(pattern.title) \(decoy)")
             #expect(!pattern.shapes.isEmpty)
@@ -121,13 +121,29 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
         #expect(form("ryeom", "듣다") == "들으렴" && form("ryeom", "만들다") == "만들렴")
     }
 
-    @Test func tailsThatDifferInMeaning() throws {
-        let pattern = Pattern.all.first { $0.id == "da-sipda" }!
-        let d = try #require(Drill(pattern, verb: "늦다", situation: "s", ko: "좀 **늦었다 싶었어**.", en: "e"))
-        #expect(d.isRight("늦었다 싶었어요", .whole))
-        #expect(!d.isRight("늦었다 싶으면", .whole))
-        let burida = Pattern.all.first { $0.id == "burida" }!
-        #expect(Drill(burida, verb: "고집", situation: "s", ko: burida.ko, en: "e")?.usual == .whole)
+    /// Whatever ending a sentence has, it's on the card and not asked for.
+    @Test func endingsAreNeverAskedFor() throws {
+        for pattern in Pattern.all { for ending in pattern.endings { for tail in pattern.tails {
+            let word = pattern.takesNouns ? (pattern.id == "je-hoe" ? "3" : "사과") : { if case .adjective = ending { "편하다" } else { "듣다" } }()
+            guard let form = pattern.base(word)?.form(ending) else { continue } // ~오니 takes no final consonant
+            let drill = try #require(Drill(pattern, verb: word, situation: "s", ko: "그때 **\(form)\(tail)**.", en: "e"), "\(pattern.title) \(form)\(tail)")
+            #expect(drill.isRight(form, .form) || form == word, "\(form)\(tail)")
+            if pattern.id == "da-boni" { continue } // see `blanks`
+            #expect(drill.answer(.form) == form, "\(form)\(tail)")
+            #expect(drill.parts(.form) == [.text("그때 "), .blank] + (tail.isEmpty ? [] : [.text(tail)]) + [.text(".")])
+        } } }
+    }
+
+    @Test func endingsThatMeanTheSame() throws {
+        func make(_ id: String, _ word: String, _ ko: String) throws -> Drill {
+            try #require(Drill(Pattern.all.first { $0.id == id }!, verb: word, situation: "s", ko: ko, en: "e"))
+        }
+        let rest = try make("ryeom", "쉬다", "오늘은 푹 **쉬렴**.")
+        #expect(rest.isRight("쉬려무나", .form) && !rest.isRight("쉬으렴", .form))
+        let like = try make("dapda", "너", "그 말 참 **너다워요**.")
+        #expect(like.isRight("너답네요", .form) && !like.isRight("너다운", .form) && !like.isRight("너답어요", .form))
+        let late = try make("da-sipda", "늦다", "좀 **늦었다 싶었어**.")
+        #expect(late.isRight("늦었다", .form) && late.isRight("늦었다 싶었어", .form) && !late.isRight("늦었다 싶으면", .form) && !late.isRight("늦다", .form))
     }
 
     @Test func otherWordsAreNotThePattern() {
@@ -155,9 +171,11 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
         let d = drill("먹다", "a")
         #expect(d.answer(.form) == "먹으려던")
         #expect(d.parts(.form) == [.text("막 그걸 "), .blank, .text(" 참이었어"), .text(".")])
-        #expect(d.parts(.whole) == [.text("막 그걸 "), .blank, .text(".")])
         let walk = try #require(Drill(Pattern.all[4], verb: "걷다", situation: "s", ko: "매일 **걷다 보니** 건강해졌어요.", en: "e"))
         #expect(walk.answer(.form) == "걷다 보니") // 걷다 alone would be the verb that's shown
+        #expect(walk.isRight("걷다 보니까", .form) && !walk.isRight("걷다", .form))
+        let guess = try #require(Drill(Pattern.all[2], verb: "듣다", situation: "s", ko: "음악을 **들을걸요**.", en: "e"))
+        #expect(guess.answer(.form) == "들을걸" && guess.isRight("들을걸요", .form))
     }
 
     @Test func answers() {
@@ -165,8 +183,7 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
         #expect(d.isRight("먹으려던", .form))
         #expect(d.isRight("먹으려던 참이었어", .form))
         #expect(!d.isRight("먹려던", .form))
-        #expect(d.isRight("먹으려던참이었어요", .whole))
-        #expect(!d.isRight("먹으려던", .whole))
+        #expect(d.isRight("먹으려던참이었어요", .form))
         #expect(!d.isRight("", .form))
     }
 
@@ -197,9 +214,9 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
         let l = library(), round = l.drillRound()
         #expect(round.count == 5)
         #expect(Set(round.map(\.id)).count == 5)
-        #expect(round.map(\.kind) == [.form, .form, .form, .whole, .build])
-        let kinds = round.prefix(3).compactMap { l.drill($0.id) }.compactMap { Verb($0.verb)?.kind }
-        #expect(Set(kinds.map { "\($0)" }).count == 3)
+        #expect(round.map(\.kind) == [.form, .form, .form, .form, .build])
+        let kinds = round.prefix(4).compactMap { l.drill($0.id) }.compactMap { Verb($0.verb)?.kind }
+        #expect(Set(kinds.map { "\($0)" }).count == 4)
     }
 
     @Test func sentencesDontRepeatUntilAllAreUsed() {
@@ -274,7 +291,7 @@ private func drill(_ verb: String, _ id: String, before: String = "막 그걸", 
         l.startGrammarWeek(on: "2027-01-03", calendar: calendar)
         l.addDrills(["먹다", "가다", "만들다", "듣다", "오다", "자다"].enumerated().map { drill($1, "n\($0)", before: "비가 \($1)", pattern: Pattern.all[1]) })
         let round = l.drillRound(reviewing: cham)
-        #expect(round.map(\.kind) == [.form, .form, .form, .whole, .build])
+        #expect(round.map(\.kind) == [.form, .form, .form, .form, .build])
         #expect(Set(round.map(\.id)).count == 5)
         #expect(round.allSatisfy { l.drill($0.id)?.pattern == cham.id })
         #expect(l.practiced(cham).isEmpty)

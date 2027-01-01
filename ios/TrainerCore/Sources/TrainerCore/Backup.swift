@@ -12,6 +12,7 @@ public struct Backup: Sendable {
     public var scenes: [Scene] = []
     public var grammar: GrammarProgress?
     public var dsi: LogPosition?
+    public var misses: [Miss] = []
     /// Entries that made no sense and were left out.
     public var unreadable = 0
     public var isNative: Bool { weeklyLimit != nil }
@@ -35,6 +36,7 @@ public struct Backup: Sendable {
         var guessed: [String]?
         var scenes: [Lossy<Scene>]?
         var grammar: Lossy<GrammarProgress>?
+        var misses: [Lossy<Miss>]?
         var dsi: LogPosition?
     }
 
@@ -57,6 +59,7 @@ public struct Backup: Sendable {
             dsi = bundle.dsi
             scenes = bundle.scenes?.compactMap(\.value) ?? []
             grammar = bundle.grammar?.value
+            misses = bundle.misses?.compactMap(\.value) ?? []
             unreadable = (bundle.stories?.count ?? 0) - stories.count
         } else if let plain = try? decoder.decode(Progress.self, from: data) {
             progress = plain
@@ -81,6 +84,7 @@ extension Library {
         var scenes: [Scene]
         var grammar: GrammarProgress
         var dsi: LogPosition?
+        var misses: [Miss]
     }
 
     public func encoded() throws -> Data {
@@ -88,7 +92,7 @@ extension Library {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         // The web app treats a word without a review date as due, so waiting words need none
         return try encoder.encode(File(progress: .init(words: words, sessions: sessions, streak: streak, lastDate: lastDate),
-                                       stories: stories, weeklyLimit: weeklyLimit, guessed: guessed.sorted(), scenes: scenes, grammar: grammar, dsi: dsi))
+                                       stories: stories, weeklyLimit: weeklyLimit, guessed: guessed.sorted(), scenes: scenes, grammar: grammar, dsi: dsi, misses: misses))
     }
 
     /// Restores exactly what was saved, with no pacing or renumbering.
@@ -103,6 +107,7 @@ extension Library {
         scenes = file.scenes
         grammar = file.grammar ?? GrammarProgress()
         dsi = file.dsi
+        misses = file.misses
         weeklyLimit = min(max(file.weeklyLimit ?? 10, Self.weeklyRange.lowerBound), Self.weeklyRange.upperBound)
     }
 }

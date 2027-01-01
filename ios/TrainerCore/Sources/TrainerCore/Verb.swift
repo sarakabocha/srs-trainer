@@ -272,3 +272,45 @@ struct Syllable {
     }
     var character: Character { Character(Unicode.Scalar(UInt32(0xAC00 + initial * 588 + vowel * 28 + final))!) }
 }
+
+// MARK: Naming an ending
+
+extension Verb {
+    /// The ending of a conjugated form as a textbook writes it: ~아/어서 for 부끄러워서. Nil if it can't be told.
+    public func ending(of text: String) -> String? {
+        let text = Library.clean(text)
+        guard text != ko else { return nil }
+        /// What follows, if it starts with one of these. "" stands for nothing following.
+        func rest(after start: String, _ allowed: [String]) -> String? {
+            guard text.hasPrefix(start) else { return nil }
+            let rest = String(text.dropFirst(start.count))
+            return allowed.contains { $0.isEmpty ? rest.isEmpty : rest.hasPrefix($0) } ? rest : nil
+        }
+        let stem = String(stem), dropped = form(.na(""))
+        let past = form(.ss(""))
+        if text.hasPrefix(past), text != past { return "~았/었" + text.dropFirst(past.count) }
+
+        if rest(after: stem, ["습니"]) != nil { return "~ㅂ/" + text.dropFirst(stem.count) }
+        if kind == .vowel || kind == .l, let rest = rest(after: Self.closing(dropped, with: Syllable.b), ["니다", "니까"]) { return "~ㅂ/습" + rest }
+
+        // 들 of 들다 is its stem as well as its ~(으)ㄹ form, so the ending decides
+        let future = form(.l("")), clear = ["게요", "걸", "까", "수록", "래", "뿐", "텐", "만"]
+        if let rest = rest(after: future, future == stem ? clear : clear + ["", " ", "게", "지", "거", "때"]) { return "~(으)ㄹ" + rest }
+        let present = form(.n(""))
+        if let rest = rest(after: present, ["다", "단"]), kind == .vowel || kind == .l { return "~ㄴ/는" + rest }
+        if let rest = rest(after: stem, ["는다", "는단"]) { return "~ㄴ/" + rest }
+        if let rest = rest(after: present, ["", " ", "데", "지", "가"]) { return "~(으)ㄴ" + rest }
+
+        // ㄹ is gone before these: 만드세요, 만드는
+        if let rest = rest(after: dropped, ["세", "시", "십", "니까"]) { return "~(으)" + rest }
+        if kind == .l, let rest = rest(after: dropped, ["는", "네", "느", "니"]) { return "~" + rest }
+        if let rest = rest(after: form(.eu("")), ["면", "며", "려", "러", "므로", "니까", "라고", "라는", "라면"]) { return "~(으)" + rest }
+        // 가 of 가다 is its stem as well as its ~아/어 form
+        let connected = form(.eo("")), clearer = ["", " ", "서", "요", "도", "야", "라", "봐", "보", "줘", "주", "버", "하", "해", "져", "졌", "지는", "지다", "지고", "진"]
+        if let rest = rest(after: connected, connected == stem ? clearer.filter { !["지는", "지다", "지고"].contains($0) } : clearer) {
+            // 가도록 and 가더라 go on the stem
+            if !(connected == stem && rest.hasPrefix("도록")) { return "~아/어" + rest }
+        }
+        return rest(after: stem, ["고", "지", "게", "거", "기", "네", "는", "던", "더", "도록", "자", "다", "구", "군", "냐", "느", "든", "겠", "잖", "니", "나"]).map { "~" + $0 }
+    }
+}

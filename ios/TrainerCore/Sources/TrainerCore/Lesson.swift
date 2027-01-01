@@ -33,6 +33,11 @@ public struct PracticeSentence: Codable, Equatable, Sendable {
             && !parts.contains { !$0.isBlank && $0.text.contains(answer) }
     }
 
+    /// What a verb or adjective has to end in. Nil if the word is asked for as it is, or the ending can't be told.
+    public func ending(of word: String) -> String? { Verb(word)?.ending(of: answer) }
+    /// It's asked for in a form of its own, not as it's written in the list.
+    public func isConjugated(_ word: String) -> Bool { word.hasSuffix("다") && !Answer.matches(answer, word) }
+
     public enum Check: Equatable, Sendable { case right, otherForm, wrong }
 
     /// Typing the particle after the blank as well is fine. The right word in another form gets a second chance.

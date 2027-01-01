@@ -3,7 +3,7 @@ import TrainerCore
 
 /// Home: what there is to do today, and how full the week is.
 struct TodayScreen: View {
-    enum Place: Hashable { case words, upNext, stories, settings, grammar, plan, pattern(String) }
+    enum Place: Hashable { case words, upNext, stories, settings, grammar, plan, pattern(String), word(String) }
 
     @Environment(TrainerModel.self) private var model
     @Binding var path: [Place]
@@ -46,6 +46,7 @@ struct TodayScreen: View {
                 switch place {
                 case .words: WordsScreen()
                 case .upNext: WordsScreen(tab: .next)
+                case .word(let ko): WordsScreen(showing: ko).id(ko)
                 case .stories: StoriesScreen()
                 case .settings: SettingsScreen()
                 case .grammar: PatternScreen()

@@ -15,7 +15,14 @@ struct WordsScreen: View {
     @State private var deleting: Word?
     @State private var isAdding = false
 
-    init(tab: Tab = .learning) { _tab = State(initialValue: tab) }
+    private let shown: String?
+
+    /// `showing`: a word to open and scroll to.
+    init(tab: Tab = .learning, showing ko: String? = nil) {
+        _tab = State(initialValue: tab)
+        _openRow = State(initialValue: ko)
+        shown = ko
+    }
 
     private var words: [Word] {
         let all = tab == .learning ? model.library.learning : model.library.waiting
@@ -24,6 +31,12 @@ struct WordsScreen: View {
     }
 
     var body: some View {
+        ScrollViewReader { list in
+            content.onAppear { if let shown { list.scrollTo(shown, anchor: .center) } }
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 TitleTabs(tab: $tab)

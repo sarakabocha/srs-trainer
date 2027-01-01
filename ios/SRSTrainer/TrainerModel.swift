@@ -2,6 +2,7 @@ import Foundation
 import LookupCore
 import Observation
 import TrainerCore
+import WidgetKit
 
 /// What the screens show: the words, today's plan and the session under way.
 @Observable
@@ -38,6 +39,7 @@ final class TrainerModel {
     }
 
     private var canSave = false
+    @ObservationIgnored private var widgetDeck: WidgetDeck?
     private let file = LibraryFile(url: .applicationSupportDirectory.appending(path: "library.json"))
 
     init() {
@@ -51,6 +53,7 @@ final class TrainerModel {
             try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
             library = try file.load()
             canSave = true
+            updateWidget()
             startGrammarWeek()
         } catch {
             notice = Notice(title: "Your words couldn’t be opened", message: "Nothing you do now will be kept, so your saved file stays as it is. Close the app and open it again.")
@@ -78,7 +81,16 @@ final class TrainerModel {
         do { try file.save(library) } catch {
             notice = Notice(title: "Couldn’t save", message: "Your latest change isn’t saved. Check that your iPhone has free space.")
         }
+        updateWidget()
         return result
+    }
+
+    /// The widget's own copy of the words. Without it the widget is only out of date, so a failure isn't worth a message.
+    private func updateWidget() {
+        let deck = WidgetDeck(library)
+        guard deck != widgetDeck, let store = WidgetStore.shared, (try? store.save(deck)) != nil else { return }
+        widgetDeck = deck
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: Session

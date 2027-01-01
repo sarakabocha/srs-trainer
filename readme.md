@@ -13,6 +13,7 @@ It also has:
 - **Guess the word** — work out new words from Hanja you already know
 - **Memory hooks** — add a sound-alike or odd picture to a word, or ask Claude for ideas (requires API key)
 - **Practice all** — go through every word you've started, even when nothing is due
+- **Words from Korean Lookup** — words bookmarked in the Korean Lookup app on the same phone join the waiting line by themselves
 - **Meaning lookup** — fill in a word's meaning from the built-in dictionary
 - **Sync with the DSi** — add the reviews made in the DSi game, and send it your latest words
 

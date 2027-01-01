@@ -28,7 +28,7 @@ struct RootView: View {
         .background { Color.clear.onGeometryChange(for: CGSize.self, of: \.size) { window = $0 }.ignoresSafeArea() }
         .tint(.black)
         .task { await model.loadHanja() }
-        .onChange(of: phase) { if phase == .active { model.refreshDay() } }
+        .onChange(of: phase, initial: true) { if phase == .active { model.refreshDay() } } // it can start out active
         .alert(model.notice?.title ?? "", isPresented: Binding { model.notice != nil } set: { if !$0 { model.notice = nil } }) {
         } message: { Text(model.notice?.message ?? "") }
     }

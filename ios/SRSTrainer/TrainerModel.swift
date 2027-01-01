@@ -62,8 +62,24 @@ final class TrainerModel {
     func refreshDay() {
         let now = Days.day(of: .now)
         if now != today { today = now }
+        receiveWords()
         // Not in the middle of a round
         if !isPracticing { startGrammarWeek() }
+    }
+
+    /// Words bookmarked in Korean Lookup join the end of the line; ones already here are left as they are.
+    private func receiveWords() {
+        guard canSave, let inbox = Inbox.shared else { return }
+        let items = inbox.items
+        guard !items.isEmpty else { return }
+        var new = library
+        for item in items { new.add(item.ko, item.en, on: today) }
+        do {
+            if new != library { try file.save(new); library = new }
+            inbox.remove(items)
+        } catch {
+            notice = Notice(title: "Couldn’t add your bookmarks", message: "The words from Korean Lookup will be tried again next time. Check that your iPhone has free space.")
+        }
     }
 
     var plan: Library.Plan { library.plan(on: today) }

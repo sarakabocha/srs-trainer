@@ -77,7 +77,8 @@ public struct WidgetStore: Sendable {
     public static let group = "group.local.srstrainer.app"
     /// Nil if the phone doesn't let the two share anything.
     public static var shared: WidgetStore? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group).map(WidgetStore.init)
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+            .map { WidgetStore(folder: $0.appending(path: "Library", directoryHint: .isDirectory)) }
     }
 
     private let folder: URL

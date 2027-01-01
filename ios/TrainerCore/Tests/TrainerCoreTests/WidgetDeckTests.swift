@@ -66,10 +66,31 @@ private func slots(_ count: Int, from date: Date = noon) -> [WidgetDeck.Slot] {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = WidgetStore(folder: folder), now = WidgetDeck.Slot(at: noon, calendar: calendar)
-        #expect(store.load() == WidgetDeck() && !store.isShown("급식", in: now))
-        try store.save(deck(3)); try store.show("급식", in: now)
-        #expect(store.load() == deck(3) && store.isShown("급식", in: now) && !store.isShown("수도", in: now))
-        #expect(!store.isShown("급식", in: .init(at: noon.addingTimeInterval(7200), calendar: calendar)))
+        let later = WidgetDeck.Slot(at: noon.addingTimeInterval(7200), calendar: calendar)
+        #expect(store.load() == WidgetDeck() && store.current(in: now, of: store.load()) == nil)
+        try store.move(by: 1, in: now) // nothing to move to
+        let d = deck(5), round = d.round(in: now).map(\.ko)
+        try store.save(d)
+        #expect(Set(round).count == 5 && round[0] == d.card(in: now)?.ko)
+        func up(_ slot: WidgetDeck.Slot) -> WidgetStore.Current? { store.current(in: slot, of: store.load()) }
+        #expect(up(now)?.card.ko == round[0] && up(now)?.isShown == false && up(now)?.hasOthers == true)
+
+        try store.show(round[0], in: now)
+        #expect(up(now)?.card.ko == round[0] && up(now)?.isShown == true)
+        #expect(up(later)?.isShown == false)
+        // Forward through all of them and around, each one hidden
+        for i in 1...5 {
+            try store.move(by: 1, in: now)
+            #expect(up(now)?.card.ko == round[i % 5] && up(now)?.isShown == false)
+        }
+        try store.move(by: -1, in: now)
+        #expect(up(now)?.card.ko == round[4] && up(now)?.isBack == true)
+        // The next slot starts with its own word, and a word that's gone isn't shown
+        #expect(up(later)?.card.ko == d.card(in: later)?.ko)
+        try store.save(WidgetDeck(cards: d.cards.filter { $0.ko != round[4] }))
+        #expect(up(now) != nil && up(now)?.card.ko != round[4])
+        try store.save(deck(1))
+        #expect(up(now)?.hasOthers == false)
     }
 
     @Test func linksCarryAnyWord() {
